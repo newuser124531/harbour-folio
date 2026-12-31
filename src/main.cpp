@@ -44,6 +44,7 @@ int forwardToInstance(const QDBusConnection &bus, const QStringList &args)
 int main(int argc, char **argv)
 {
     std::unique_ptr<QGuiApplication> app(SailfishApp::application(argc, argv));
+    // Keep the Sailjail data and settings namespace used by existing installs.
     app->setApplicationName(QStringLiteral("harbour-officefish"));
     app->setApplicationDisplayName(QStringLiteral("Newuser Folio"));
     app->setOrganizationName(QStringLiteral("newuser124531"));
@@ -70,7 +71,7 @@ int main(int argc, char **argv)
     view->rootContext()->setContextProperty(QStringLiteral("office"), &office);
     view->rootContext()->setContextProperty(QStringLiteral("officeLanguage"), &language);
     view->rootContext()->setContextProperty(QStringLiteral("documentActivation"), &activation);
-    view->setSource(SailfishApp::pathTo(QStringLiteral("qml/harbour-officefish.qml")));
+    view->setSource(SailfishApp::pathTo(QStringLiteral("qml/harbour-folio.qml")));
     if (view->status() == QQuickView::Error)
         return 1;
 

@@ -17,5 +17,5 @@ External document links open in another app after confirmation. The app
 also offers links to its source and release on GitHub.
 
 Download and update requests are handled by the browser or package installer
-you use. The [Newuser Folio release page](https://github.com/newuser124531/officefish/releases)
+you use. The [Newuser Folio release page](https://github.com/newuser124531/harbour-folio/releases)
 lists the available packages and matching source archives.

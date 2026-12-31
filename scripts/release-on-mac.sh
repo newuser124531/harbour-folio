@@ -22,7 +22,7 @@ bash "$project/scripts/build-on-mac.sh"
 work=$(mktemp -d "$project/out/.release.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 tar -xzf "$source_package" -C "$work"
-commit=$(bash "$work/OfficeFish-$version/scripts/publish-private.sh")
+commit=$(bash "$work/$archive_root/scripts/publish-private.sh")
 [[ $(gh api "repos/$repo/commits/$commit" --jq .sha) == "$commit" ]] || fail "The source commit is missing from GitHub."
 
 existing=$(gh api "repos/$repo/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")

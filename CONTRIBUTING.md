@@ -1,6 +1,6 @@
 # Contributing to Newuser Folio
 
-Use [GitHub Issues](https://github.com/newuser124531/officefish/issues)
+Use [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues)
 for reproducible bugs and feature requests. Include the Newuser Folio and
 Sailfish OS versions, the file format, the steps to reproduce and the
 expected result. A small sample without personal data is particularly

@@ -10,8 +10,8 @@ const payload = fs.readFileSync(payloadListing, 'utf8').trimEnd().split('\n');
 const header = fs.readFileSync(rpmHeader, 'utf8').trimEnd().split('\n');
 
 assert.deepEqual(header, [
-    'harbour-officefish', version, release, 'aarch64', 'officefish-build',
-    'https://github.com/newuser124531/officefish'
+    'harbour-folio', version, release, 'aarch64', 'officefish-build',
+    'https://github.com/newuser124531/harbour-folio'
 ]);
 
 const personal = [
@@ -29,7 +29,7 @@ function checkPaths(list, prefix) {
     }
 }
 
-const prefix = `OfficeFish-${version}/`;
+const prefix = `Newuser-Folio-${version}/`;
 checkPaths(source, prefix);
 checkPaths(payload, '/usr/');
 let files = 0;
@@ -45,8 +45,13 @@ for (const entry of source) {
         assert.ok(!personal.some(test => test.test(text)), `Private metadata in ${relative}`);
     }
 }
-assert.ok(payload.includes('/usr/bin/harbour-officefish'), 'The native executable is missing');
-assert.ok(payload.includes('/usr/share/applications/harbour-officefish.desktop'), 'The launcher is missing');
-assert.ok(payload.includes('/usr/share/licenses/harbour-officefish/UPSTREAM.md'), 'Source notices are missing');
+assert.ok(payload.includes('/usr/bin/harbour-folio'), 'The native executable is missing');
+assert.ok(payload.includes('/usr/share/applications/harbour-folio.desktop'), 'The launcher is missing');
+assert.ok(payload.includes('/usr/share/licenses/harbour-folio/UPSTREAM.md'), 'Source notices are missing');
+assert.ok(payload.includes('/usr/share/harbour-folio/qml/harbour-folio.qml'), 'The main QML file is missing');
+assert.ok(payload.includes('/usr/share/icons/hicolor/86x86/apps/harbour-folio.png'), 'The Folio icon is missing');
+assert.ok(payload.includes('/usr/libexec/harbour-folio/engine/x2t'), 'The native converter is missing');
+assert.ok(!payload.some(item => /(?:^|\/)harbour-officefish(?:\.desktop|\.png)?(?:\/|$)/.test(item)),
+          'An old package path remains in the RPM');
 assert.ok(!payload.some(item => /\.(apk|dex)$/i.test(item)), 'Unexpected Android component');
 console.log(`Verified ${files} source files, RPM metadata and ${payload.length} payload paths.`);

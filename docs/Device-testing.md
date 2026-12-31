@@ -6,6 +6,7 @@ documents in flight mode.
 
 | Check | Expected result |
 | --- | --- |
+| 0.2.22 package cutover | Close Folio, upgrade 0.2.21 through the canonical Harpoon source and check `rpm -q harbour-folio`. Confirm that `rpm -q harbour-officefish` reports it is absent. Check for a single Folio launcher, existing language settings, recent files and recovery drafts. Test a cold **Open with** and **Share → Open in Newuser Folio**, then open another file with Folio running. Repeat the upgrade with `rpm -Uvh` and verify a fresh install. |
 | 0.2.21 rebrand and upgrade | Upgrade 0.2.20 through the existing Harpoon entry. Check for one **Folio** launcher with the new icon and verify **Newuser Folio** in the library and About. Confirm that settings, recent files and recovery drafts are still present. Open a local file from the native chooser and via **Share → Open in Newuser Folio**. |
 | Picker, native **Open with**, **Share** and recent files | Each entry point opens the same local document. Multiple file requests queue while editing. Cancelling leaves the active document and edits intact. |
 | Create document and duplicate confirmation | Choose Text document, switch to Spreadsheet, then choose a format from each group. Create and reopen DOCX, ODT, RTF, XLSX, ODS, CSV, TSV, TXT, MD and a custom source name without an extension. Try an existing name in a writable folder and then cancel. |
@@ -56,7 +57,7 @@ Collect relevant logs using the Jolla’s SSH address. Review the output for
 file paths or other private details before sharing it.
 
 ```sh
-ssh "$JOLLA_SSH_TARGET" 'journalctl --user -b --no-pager | grep -Ei "harbour-officefish|officefish" | tail -80'
+ssh "$JOLLA_SSH_TARGET" 'journalctl --user -b --no-pager | grep -Ei "harbour-folio|harbour-officefish|officefish" | tail -80'
 ```
 
 ## P0 acceptance checks

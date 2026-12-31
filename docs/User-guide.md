@@ -1,6 +1,6 @@
 # Newuser Folio user guide
 
-The [screenshot gallery](https://github.com/newuser124531/officefish/tree/main/screenshots)
+The [screenshot gallery](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
 shows the library, document and workbook editors, source editor and PDF
 tools. The images show earlier versions of the interface.
 

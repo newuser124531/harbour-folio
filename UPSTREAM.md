@@ -12,7 +12,7 @@ terms for upstream graphical and documentation assets where applicable.
 ## Source for a release
 
 The source archive attached beside the RPM on the
-[Newuser Folio release page](https://github.com/newuser124531/officefish/releases)
+[Newuser Folio release page](https://github.com/newuser124531/harbour-folio/releases)
 contains the app source, Sailfish packaging, build scripts and tests used for
 that RPM. The source and RPM are listed together in `SHA256SUMS`. Follow
 [DEVELOPMENT.md](DEVELOPMENT.md) to rebuild the app with the pinned inputs
@@ -50,7 +50,7 @@ assets and native runtime.
 
 The RPM installs licence and attribution files from the pinned upstream
 sources and from the core and JavaScript distributions under
-`/usr/share/licenses/harbour-officefish/`. It preserves relative paths for
+`/usr/share/licenses/harbour-folio/`. It preserves relative paths for
 nested files, including the core `LICENSES/` directory and the notices for
 individual font families. The bundled fonts also retain their embedded
 copyright and licence metadata. [Additional runtime notices](packaging/notices/)

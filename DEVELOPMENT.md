@@ -11,8 +11,9 @@ in [UPSTREAM.md](UPSTREAM.md).
 ## Build and install
 
 The app displays **Newuser Folio** and launches from **Folio** in the app
-grid. Keep the RPM, executable, desktop file and Sailjail app identifier
-as `harbour-officefish` to support upgrades of existing installations.
+grid. The RPM, executable and desktop file use `harbour-folio`. Keep the
+existing Sailjail application profile and Qt settings identity so upgrades
+can read the existing settings, recent files and recovery drafts.
 
 Run the build from an extracted source ZIP or the matching Git checkout.
 
@@ -44,7 +45,9 @@ bash scripts/prerelease-on-mac.sh
 ```
 
 The script checks the source diff before building and checks that the packaged
-source matches the staged files. It advances the default branch and sets the
+source matches the staged files. For the repository cutover it verifies the
+existing repository ID, builds and checks the RPM, and then renames the
+repository in place. It advances the default branch and sets the
 version tag in one Git push. This preserves the gallery and other repository
 files outside the source package. It attaches the ARM64 RPM, matching source
 archive and `SHA256SUMS` to a GitHub prerelease, then verifies the release
@@ -59,16 +62,16 @@ RPM, its matching source archive and `SHA256SUMS`. In the GitHub release
 editor, update the notes for stable users, select **Latest** and save.
 
 To promote from the CLI, set `tag` to the tested version and run the same
-update against the existing release. The example promotes `v0.2.20`.
+update against the existing release. The example promotes `v0.2.22`.
 
 ```sh
-tag=v0.2.20
-gh release edit "$tag" --repo newuser124531/officefish \
+tag=v0.2.22
+gh release edit "$tag" --repo newuser124531/harbour-folio \
     --verify-tag --prerelease=false --latest
 ```
 
 Reuse the existing version tag and its verified assets. Check that
-[Latest release](https://github.com/newuser124531/officefish/releases/latest)
+[Latest release](https://github.com/newuser124531/harbour-folio/releases/latest)
 shows the promoted tag. That release is available through Harpoon's stable
 channel.
 

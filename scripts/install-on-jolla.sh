@@ -61,6 +61,6 @@ ssh -t "${ssh_options[@]}" "$phone" "
             pkcon install declarative-transferengine-qt5
         fi
         rpm -Uvh /home/defaultuser/Downloads/$rpm
-        rpm -q harbour-officefish
+        rpm -q harbour-folio
     '
 "

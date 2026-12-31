@@ -1,5 +1,12 @@
 # Newuser Folio version history
 
+## 0.2.22
+
+- Rename the GitHub repository, RPM, executable and launcher file to
+  `harbour-folio`. The launcher still reads **Folio**.
+- Replace the previous RPM during upgrades and keep the existing Sailjail
+  profile, D-Bus interface and settings identity.
+
 ## 0.2.21
 
 - Rebrand OfficeFish as Newuser Folio. Sailfish shows **Folio** and the new

@@ -24,4 +24,4 @@ remain open.
 
 [Reviewed FjordOffice source](https://github.com/fsilye/harbour-fjordoffice/tree/fefdf099d60831c9a52a91551ec484dfed4566cc) ·
 [FjordOffice device checklist](https://github.com/fsilye/harbour-fjordoffice/blob/fefdf099d60831c9a52a91551ec484dfed4566cc/docs/GJENSTAAR.md) ·
-[OfficeFish 0.2.16](https://github.com/newuser124531/officefish/tree/1e0dd29fb15fc8214cf7f9b288f41630ba0466d5)
+[OfficeFish 0.2.16](https://github.com/newuser124531/harbour-folio/tree/1e0dd29fb15fc8214cf7f9b288f41630ba0466d5)

@@ -3,7 +3,7 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/project-info.sh"
 cache="$project/.build/vendor"
-installed_runtime=/usr/libexec/harbour-officefish/engine
+installed_runtime="/usr/libexec/$name/engine"
 
 [[ $(uname -m) == aarch64 ]] || { echo "This build requires the ARM64 Sailfish SDK." >&2; exit 1; }
 [[ $EUID == 0 ]] || { echo "Run inside the disposable SDK container as root." >&2; exit 1; }
@@ -219,11 +219,11 @@ git -C "$engine_source" apply "$project/packaging/patches/offline-tools.patch" "
 git -C "$engine_source" apply "$project/packaging/patches/pdf-direct-editing.patch"
 git -C "$engine_source" apply "$project/packaging/patches/selection-editing.patch"
 git -C "$engine_source" apply "$project/packaging/patches/drawing-tracks.patch"
-cp "$project/packaging/harbour-officefish.spec" "$rpm_top/SPECS/"
+cp "$spec" "$rpm_top/SPECS/"
 # Use the same source layout for a release ZIP or a Git checkout.
-tar -czf "$rpm_top/SOURCES/OfficeFish-$version.tar.gz" -C "$project" \
+tar -czf "$rpm_top/SOURCES/$archive_root.tar.gz" -C "$project" \
     --sort=name --mtime=@946684800 --owner=0 --group=0 --numeric-owner --exclude=.DS_Store --exclude=.git \
-    --transform="flags=rh;s,^,OfficeFish-$version/," "${source_paths[@]}"
+    --transform="flags=rh;s,^,$archive_root/," "${source_paths[@]}"
 OFFICEFISH_FIDELITY_OUTPUT="$project/out/office-fidelity-$version-$release.tar.gz" \
     rpmbuild -bb --target=aarch64 \
         --define "_topdir $rpm_top" \
@@ -233,11 +233,14 @@ OFFICEFISH_FIDELITY_OUTPUT="$project/out/office-fidelity-$version-$release.tar.g
         --define "_officefish_runtime $installed_runtime" \
         --define "_officefish_engine_source $engine_source" \
         --define "_officefish_node $node_dir/bin/node" \
-        "$rpm_top/SPECS/harbour-officefish.spec"
+        "$rpm_top/SPECS/$name.spec"
 # Validate the actual build outputs before publishing them from the host.
 package="$rpm_top/RPMS/aarch64/$rpm"
-archive="$rpm_top/SOURCES/OfficeFish-$version.tar.gz"
+archive="$rpm_top/SOURCES/$archive_root.tar.gz"
 tar -tzf "$archive" > "$rpm_top/source-files.txt"
+# Inspect the built package headers so the old RPM is replaced in the upgrade transaction.
+rpm -qp --obsoletes "$package" | grep -Fx "harbour-officefish < 0.2.22"
+rpm -qp --provides "$package" | grep -Fx "harbour-officefish = $version-$release"
 rpm -qpl "$package" > "$rpm_top/payload-files.txt"
 rpm -qp --qf '%{NAME}\n%{VERSION}\n%{RELEASE}\n%{ARCH}\n%{BUILDHOST}\n%{URL}\n' \
     "$package" > "$rpm_top/rpm-header.txt"
@@ -247,5 +250,5 @@ rpm -qp --qf '%{NAME}\n%{VERSION}\n%{RELEASE}\n%{ARCH}\n%{BUILDHOST}\n%{URL}\n' 
 
 install -m 0644 "$rpm_top/RPMS/aarch64/$rpm" \
     "$project/out/$rpm"
-install -m 0644 "$rpm_top/SOURCES/OfficeFish-$version.tar.gz" "$project/out/$source_archive"
+install -m 0644 "$rpm_top/SOURCES/$archive_root.tar.gz" "$project/out/$source_archive"
 rpm -qp --qf '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}\n' "$project/out/$rpm"

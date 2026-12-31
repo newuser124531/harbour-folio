@@ -1,6 +1,6 @@
 # Newuser Folio
 
-![Newuser Folio icon](packaging/harbour-officefish.png)
+![Newuser Folio icon](packaging/harbour-folio.png)
 
 Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
@@ -24,12 +24,13 @@ See [Compatibility](docs/Compatibility.md) for the supported formats and save op
 **Harpoon.** Install the matching RPM from
 [Harpoon Releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
 Open Harpoon, pull down the app list, select **Add app** and paste
-`https://github.com/newuser124531/officefish`. Install or update through this
-entry. Enable prereleases for the entry to test a development build. Existing
-OfficeFish installations upgrade in place.
+`https://github.com/newuser124531/harbour-folio`. Install or update through this
+entry. Enable prereleases to test a development build. If you tracked the old
+OfficeFish repository, use the updated address above. The new RPM replaces
+the OfficeFish package in an upgrade transaction.
 
 **GitHub.** Download the ARM64 RPM from
-[the latest stable release](https://github.com/newuser124531/officefish/releases/latest)
+[the latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest)
 on your Sailfish device and open the download in **Settings → Transfers**.
 Newuser Folio targets Sailfish OS 5.2 on ARM64.
 See [Installation and updates](docs/Installation.md) for the full steps.
@@ -39,7 +40,7 @@ See [Installation and updates](docs/Installation.md) for the full steps.
 Open **Folio** from the app grid and choose **Open file**, **Create document**
 or a recent file. Tap **Edit** to make changes and **Done** to return to
 reading. The [user guide](docs/User-guide.md) covers the editor, file options
-and workflows shown in the [screenshot gallery](https://github.com/newuser124531/officefish/tree/main/screenshots).
+and workflows shown in the [screenshot gallery](https://github.com/newuser124531/harbour-folio/tree/main/screenshots).
 
 ## Development and maintenance
 
@@ -51,7 +52,7 @@ That disclosure applies to my contributions.
 
 Newuser Folio is provided without warranty, to the extent permitted by law.
 The full terms are in the [licence](LICENSE). Please report reproducible
-problems through [GitHub Issues](https://github.com/newuser124531/officefish/issues).
+problems through [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues).
 
 ## Credits and licence
 
@@ -71,7 +72,7 @@ licences and notices. See [LICENSE](LICENSE) and [UPSTREAM.md](UPSTREAM.md).
 | --- | --- |
 | [Installation and updates](docs/Installation.md) | [Build and release](DEVELOPMENT.md) |
 | [User guide](docs/User-guide.md) | [Architecture](docs/Architecture.md) |
-| [Screenshots](https://github.com/newuser124531/officefish/tree/main/screenshots) | [Maintenance](DEVELOPMENT.md#maintenance) |
+| [Screenshots](https://github.com/newuser124531/harbour-folio/tree/main/screenshots) | [Maintenance](DEVELOPMENT.md#maintenance) |
 | [Language coverage](docs/Languages.md) | [Dependencies](UPSTREAM.md) |
 | [Compatibility](docs/Compatibility.md) | [Contributing](CONTRIBUTING.md) |
 | [Privacy](docs/Privacy.md) | [Security](SECURITY.md) |

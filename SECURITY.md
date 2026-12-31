@@ -8,7 +8,7 @@ See [GitHub's private reporting guide](https://docs.github.com/en/code-security/
 Include the affected release, Sailfish OS version, the observed impact and
 the steps needed to investigate. Remove personal information from sample
 documents and logs. Ordinary bugs belong in
-[GitHub Issues](https://github.com/newuser124531/officefish/issues).
+[GitHub Issues](https://github.com/newuser124531/harbour-folio/issues).
 
 The build verifies pinned dependencies, audits the editor's locked npm
 build dependencies and runs format and engine checks. The release process

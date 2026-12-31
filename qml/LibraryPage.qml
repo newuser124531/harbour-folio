@@ -101,7 +101,7 @@ Page {
                     Button {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "Source for this release"
-                        onClicked: Qt.openUrlExternally("https://github.com/newuser124531/officefish/releases/tag/v"
+                        onClicked: Qt.openUrlExternally("https://github.com/newuser124531/harbour-folio/releases/tag/v"
                                                       + Qt.application.version)
                     }
                 }

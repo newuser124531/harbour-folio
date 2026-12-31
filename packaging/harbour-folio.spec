@@ -1,11 +1,13 @@
-Name:           harbour-officefish
-Version:        0.2.21
+Name:           harbour-folio
+Version:        0.2.22
 Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
-URL:            https://github.com/newuser124531/officefish
-Source0:        OfficeFish-%{version}.tar.gz
+URL:            https://github.com/newuser124531/harbour-folio
+Source0:        Newuser-Folio-%{version}.tar.gz
 ExclusiveArch:  aarch64
+Provides:       harbour-officefish = %{version}-%{release}
+Obsoletes:      harbour-officefish < 0.2.22
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  ninja
@@ -29,7 +31,7 @@ The bundled components retain their own licences, which are installed
 with the upstream source references.
 
 %prep
-%setup -q -n OfficeFish-%{version}
+%setup -q -n Newuser-Folio-%{version}
 
 %build
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=%{_prefix} \
@@ -48,7 +50,7 @@ cmake --build build --parallel 2 --target officefish-format-checks officefish-in
 ./build/officefish-format-checks "$PWD"
 ./build/officefish-input-checks
 ./build/officefish-system-checks
-"%{_officefish_node}" tests/check-page-anchor.cjs qml/DocumentCanvas.qml qml/harbour-officefish.qml
+"%{_officefish_node}" tests/check-page-anchor.cjs qml/DocumentCanvas.qml qml/harbour-folio.qml
 "%{_officefish_node}" tests/check-presentation.cjs qml/PresentationNavigation.js
 "%{_officefish_node}" tests/check-word-tools.cjs src/word-tools.js
 "%{_officefish_node}" tests/check-offline-tools.cjs packaging/patches/offline-tools.patch
@@ -56,9 +58,9 @@ cmake --build build --parallel 2 --target officefish-format-checks officefish-in
 "%{_officefish_node}" tests/check-pdf-direct-editing.cjs "%{_officefish_engine_source}/src/pdf.js"
 "%{_officefish_node}" tests/check-slide-object-editing.cjs "%{_officefish_engine_source}/src/engine.js"
 "%{_officefish_node}" tests/check-drawing-tracks.cjs "%{_officefish_engine_source}/src/engine.js" "%{_officefish_engine_source}/src/pdf.js"
-bash tests/check-rpm-licences.sh "%{buildroot}%{_prefix}/libexec/harbour-officefish/engine" \
+bash tests/check-rpm-licences.sh "%{buildroot}%{_prefix}/libexec/%{name}/engine" \
     "%{buildroot}%{_datadir}/licenses/%{name}"
-bash tests/smoke.sh "%{buildroot}%{_prefix}/libexec/harbour-officefish/engine" \
+bash tests/smoke.sh "%{buildroot}%{_prefix}/libexec/%{name}/engine" \
     "$PWD/build/upstream-engine/eo-render" "%{_officefish_vendor}/document-templates" \
     "%{_officefish_node}" "$PWD/build/officefish-engine-converter-check"
 

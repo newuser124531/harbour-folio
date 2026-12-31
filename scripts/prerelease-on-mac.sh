@@ -2,10 +2,12 @@
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/project-info.sh"
-repo=newuser124531/officefish
+repo=newuser124531/harbour-folio
+old_repo=newuser124531/officefish
+repo_id=1506377626
 owner=${repo%%/*}
 email=362872423+newuser124531@users.noreply.github.com
-base=f153c691da51a57246e058c412661205d656854e
+base=a4f255a7080e793861f360c434e91445f687733a
 tag="v$version"
 package="$project/out/$rpm"
 source_package="$project/out/$source_archive"
@@ -13,9 +15,17 @@ source_package="$project/out/$source_archive"
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 [[ $# == 0 || ($# == 1 && $1 == --reuse-build) ]] || fail "Usage: $0 [--reuse-build]"
 [[ $(gh api user --jq .login) == "$owner" ]] || fail "Sign in to GitHub CLI as $owner."
-[[ $(gh api "repos/$repo" --jq .visibility) == public ]] || fail "Could not verify the public release repository."
-branch=$(gh api "repos/$repo" --jq .default_branch)
-[[ -n "$branch" ]] || fail "Could not find the default branch."
+# A repository ID survives a rename, so a retry can use either URL.
+metadata=$(gh api "repositories/$repo_id" --jq '[.full_name, .default_branch, .visibility, .permissions.admin] | @tsv')
+IFS=$'\t' read -r current_repo branch visibility admin <<< "$metadata"
+[[ "$current_repo" == "$old_repo" || "$current_repo" == "$repo" ]] || fail "Unexpected repository name."
+[[ "$visibility" == public && "$admin" == true && -n "$branch" ]] || fail "Could not verify the public release repository or admin access."
+
+verify_repo() {
+    [[ $(gh api "repos/$1" --jq '.id') == "$repo_id" &&
+       $(gh api "repos/$1" --jq '.visibility') == public ]] || fail "Could not verify repository $1."
+}
+verify_repo "$current_repo"
 
 # Resolve any pre-existing tag through Git, where an absent ref is distinct
 # from a transport or authentication failure.
@@ -23,12 +33,19 @@ mkdir -p "$project/out"
 work=$(mktemp -d "$project/out/.prerelease.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 gitcmd=(git -c credential.helper= -c 'credential.helper=!gh auth git-credential')
-remote="https://github.com/$repo.git"
+remote="https://github.com/$current_repo.git"
+if [[ "$current_repo" == "$old_repo" ]]; then
+    if gh api --include "repos/$repo" > "$work/destination" 2> "$work/destination-error"; then
+        fail "The destination repository name is already in use."
+    fi
+    grep -Eq '^HTTP/[^ ]+ 404([[:space:]]|$)' "$work/destination" || fail "Could not check whether the destination name is available."
+fi
 "${gitcmd[@]}" clone --quiet --single-branch --branch "$branch" "$remote" "$work/git"
 git -C "$work/git" cat-file -e "$base^{commit}" || fail "The recorded source base is missing."
 git -C "$work/git" merge-base --is-ancestor "$base" HEAD || fail "The default branch diverged from the recorded source base."
 
 repo_checkout="$work/git"
+original_head=$(git -C "$repo_checkout" rev-parse HEAD)
 git -C "$repo_checkout" rm -rq --ignore-unmatch -- "${source_paths[@]}"
 COPYFILE_DISABLE=1 tar -cf - --exclude=.DS_Store --exclude=.git -C "$project" "${source_paths[@]}" |
     COPYFILE_DISABLE=1 tar -xf - -C "$repo_checkout"
@@ -43,7 +60,7 @@ fi
 if [[ $# == 0 ]]; then
     bash "$project/scripts/build-on-mac.sh"
 else
-    grep -Fxq "harbour-officefish $version-$release aarch64" "$project/out/build.log" ||
+    grep -Fxq "$name $version-$release aarch64" "$project/out/build.log" ||
         fail "The build log does not confirm the requested RPM."
     grep -Eq '^Verified [0-9]+ source files, RPM metadata and [0-9]+ payload paths\.$' "$project/out/release-scan.txt" ||
         fail "The package privacy scan did not complete."
@@ -51,7 +68,7 @@ fi
 [[ -s "$package" && -s "$source_package" && -s "$project/out/release-scan.txt" ]] ||
     fail "The build did not produce the RPM, source and verification report."
 tar -xzf "$source_package" -C "$work"
-compiled="$work/OfficeFish-$version"
+compiled="$work/$archive_root"
 for path in "${source_paths[@]}"; do
     diff -qr -x .DS_Store -x .git "$compiled/$path" "$repo_checkout/$path" ||
         fail "The built sources differ from the staged release sources."
@@ -72,16 +89,33 @@ else
             git -C "$repo_checkout" -c core.hooksPath=/dev/null commit --quiet -m "Newuser Folio $version prerelease"
     fi
     commit=$(git -C "$repo_checkout" rev-parse HEAD)
-    [[ $(gh api "repos/$repo" --jq .visibility) == public ]] || fail "Repository visibility changed."
+fi
+
+# Change the GitHub URL only after the source and RPM checks have passed.
+if [[ "$current_repo" != "$repo" ]]; then
+    live_ref=$("${gitcmd[@]}" ls-remote --exit-code --heads "$remote" "refs/heads/$branch")
+    [[ "$live_ref" == "$original_head"$'\t'"refs/heads/$branch" ]] || fail "The default branch moved during the build."
+    verify_repo "$current_repo"
+    renamed=$(gh api -X PATCH "repos/$current_repo" -f "name=${repo#*/}" --jq '[.id, .full_name, .visibility] | @tsv')
+    [[ "$renamed" == "$repo_id"$'\t'"$repo"$'\t'public ]] || fail "Could not confirm the repository rename."
+fi
+verify_repo "$repo"
+git -C "$repo_checkout" remote set-url origin "https://github.com/$repo.git"
+if [[ ! -s "$work/tag" ]]; then
     "${gitcmd[@]}" -C "$repo_checkout" push --atomic origin "$commit:refs/heads/$branch" "$commit:refs/tags/$tag"
 fi
 
 (cd "$project/out" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
 cat > "$work/notes.md" <<NOTES
 Native Sailfish OS ARM64 test release (RPM release $release).
-OfficeFish is now Newuser Folio. Look for Folio and the new folio icon in
-the Sailfish app grid. The harbour-officefish RPM upgrades the existing
-installation and uses the same Harpoon entry.
+The GitHub repository and the RPM are now named harbour-folio. Close Folio
+before upgrading. The new RPM replaces harbour-officefish in the upgrade
+transaction and uses the existing settings and recovery drafts. The
+launcher is still named Folio.
+
+For Harpoon, track https://github.com/$repo and enable prereleases.
+See the [installation guide](https://github.com/$repo/blob/$tag/docs/Installation.md)
+for upgrading from an older package or tracking entry.
 
 [Version history](https://github.com/$repo/blob/$tag/CHANGELOG.md) and the
 [feature tracker](https://github.com/$repo/blob/$tag/docs/OfficeFish-Feature-Tracker.md)
@@ -96,7 +130,7 @@ if gh release view "$tag" --repo "$repo" --json isDraft --jq '.isDraft' > "$work
     [[ $(cat "$work/existing") == false ]] || fail "A draft already exists for $tag. Inspect the draft before publishing."
     printf 'Checking the existing %s release and its assets.\n' "$tag"
 else
-    [[ $(gh api "repos/$repo" --jq .visibility) == public ]] || fail "Repository visibility changed."
+    verify_repo "$repo"
     gh release create "$tag" "$package" "$source_package" "$work/SHA256SUMS" \
         --repo "$repo" --verify-tag --title "Newuser Folio $version" --prerelease --latest=false --notes-file "$work/notes.md"
 fi

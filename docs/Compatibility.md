@@ -1,6 +1,6 @@
 # Compatibility
 
-OfficeFish targets Sailfish OS 5.2 on ARM64. The table describes the
+Newuser Folio targets Sailfish OS 5.2 on ARM64. The table describes the
 supported editing and output paths.
 
 | Format | Workflows |
@@ -9,7 +9,7 @@ supported editing and output paths.
 | DOC | Read and edit an imported copy. Save as DOCX or export to ODT or PDF. |
 | DOCM, DOTX, OTT, FODT | Import and edit, then save a standard DOCX or ODT copy. |
 | XLSX, ODS | Create workbooks, edit cells and formulas, and save in the original format. XLSX is the reference format for advanced tables, pivot tables, and validation rules. ODS interoperability for these features needs separate testing. |
-| XLS | Read, edit and save legacy workbooks. OfficeFish checks the staged XLS round trip before replacing the original and offers XLSX or ODS for unsupported content. |
+| XLS | Read, edit and save legacy workbooks. Newuser Folio checks the staged XLS round trip before replacing the original and offers XLSX or ODS for unsupported content. |
 | XLSM, XLTX, OTS, XLSB, FODS | Import and edit, then save a standard XLSX or ODS copy. |
 | CSV, TSV, TAB, PSV | Pick the delimiter, encoding and decimal mark in the import preview. Edit as a grid or as raw text. The preview shows complete sampled rows. A normal save keeps the selected dialect. |
 | PPTX, ODP | Create and edit presentations. Add tables, choose layouts and designs, edit notes, and set transitions. PPTX is the reference format for theme and transition round trips. |

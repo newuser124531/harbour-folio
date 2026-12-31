@@ -54,7 +54,7 @@ QString writeError(const QFileDevice &file)
     if (file.error() == QFileDevice::ResourceError)
         return QStringLiteral("There is insufficient storage to write this file.");
     if (file.error() == QFileDevice::PermissionsError)
-        return QStringLiteral("OfficeFish does not have permission to write here.");
+        return QStringLiteral("Newuser Folio does not have permission to write here.");
     return QStringLiteral("Could not write the file. %1").arg(file.errorString());
 }
 
@@ -146,7 +146,7 @@ bool writeNewFile(const QString &source, const QString &target, QString *message
     if (error != ENOSYS && error != EINVAL && error != EOPNOTSUPP) {
         *message = error == EEXIST ? QStringLiteral("A file with that name already exists.")
                  : error == ENOSPC || error == EDQUOT ? QStringLiteral("There is insufficient storage to write this file.")
-                 : error == EACCES || error == EROFS ? QStringLiteral("OfficeFish does not have permission to write here.")
+                 : error == EACCES || error == EROFS ? QStringLiteral("Newuser Folio does not have permission to write here.")
                  : QStringLiteral("Could not move the copy into this folder.");
         return false;
     }

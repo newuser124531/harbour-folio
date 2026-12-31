@@ -1,4 +1,12 @@
-# OfficeFish version history
+# Newuser Folio version history
+
+## 0.2.21
+
+- Rebrand OfficeFish as Newuser Folio. Sailfish shows **Folio** and the new
+  icon in the app grid.
+- Keep the `harbour-officefish` package and app identity for in-place
+  upgrades through the existing Harpoon entry.
+- Update the user, installation and development guides.
 
 ## 0.2.20
 

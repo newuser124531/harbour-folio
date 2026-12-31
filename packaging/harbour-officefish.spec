@@ -1,7 +1,7 @@
 Name:           harbour-officefish
-Version:        0.2.20
+Version:        0.2.21
 Release:        1
-Summary:        Offline document editing for Sailfish OS
+Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
 URL:            https://github.com/newuser124531/officefish
 Source0:        OfficeFish-%{version}.tar.gz
@@ -23,7 +23,7 @@ Requires:       qt5-qtdeclarative-import-multimedia
 %global debug_package %{nil}
 
 %description
-OfficeFish uses the on-device Euro-Office engine and Sailfish Silica controls.
+Newuser Folio uses the on-device Euro-Office engine and Sailfish Silica controls.
 It opens and edits local office documents without a network service.
 The bundled components retain their own licences, which are installed
 with the upstream source references.

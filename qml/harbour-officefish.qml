@@ -89,7 +89,10 @@ ApplicationWindow {
         CoverBackground {
             Label {
                 anchors.centerIn: parent
-                text: "OfficeFish"
+                width: parent.width - 2 * Theme.paddingMedium
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: "Newuser Folio"
             }
         }
     }

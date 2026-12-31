@@ -70,13 +70,13 @@ Page {
                     id: aboutColumn
                     width: parent.width
                     spacing: Theme.paddingMedium
-                    PageHeader { title: "About OfficeFish" }
+                    PageHeader { title: "About Newuser Folio" }
                     Label {
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "OfficeFish %1\nCopyright © 2026 OfficeFish contributors."
+                        text: "Newuser Folio %1\nCopyright © 2026 OfficeFish contributors."
                               .arg(Qt.application.version)
                     }
                     Label {
@@ -84,14 +84,14 @@ Page {
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "OfficeFish provides native, offline editing on Sailfish OS using Euro-Office, which is based on ONLYOFFICE by Ascensio System SIA."
+                        text: "Newuser Folio provides native, offline editing on Sailfish OS using Euro-Office, which is based on ONLYOFFICE by Ascensio System SIA."
                     }
                     Label {
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "You may redistribute OfficeFish under the GNU AGPL v3. It comes without warranty. Bundled components retain their own copyright and licence notices."
+                        text: "You may redistribute Newuser Folio under the GNU AGPL v3. It comes without warranty. Bundled components retain their own copyright and licence notices."
                     }
                     Button {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -117,12 +117,12 @@ Page {
         anchors.topMargin: !home.isLandscape && Screen.hasCutouts ? Screen.topCutout.height : 0
         id: libraryHeader
         width: home.width
-        PageHeader { title: "OfficeFish" }
+        PageHeader { title: "Newuser Folio" }
         Label {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * x
             visible: !!office.interruptedOpen && !home.openNoticeDismissed
-            text: visible ? "OfficeFish stopped while opening %1.".arg(office.interruptedOpen) : ""
+            text: visible ? "Newuser Folio stopped while opening %1.".arg(office.interruptedOpen) : ""
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
             color: Theme.highlightColor

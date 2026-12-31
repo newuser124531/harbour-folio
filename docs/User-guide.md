@@ -1,4 +1,4 @@
-# OfficeFish user guide
+# Newuser Folio user guide
 
 The [screenshot gallery](https://github.com/newuser124531/officefish/tree/main/screenshots)
 shows the library, document and workbook editors, source editor and PDF
@@ -6,8 +6,9 @@ tools. The images show earlier versions of the interface.
 
 ## Open and create
 
-- Choose **Open file** or a recent file in the library. In compatible native
-  Sailfish apps, use **Open with → OfficeFish** or **Share → Open in OfficeFish**.
+- Launch **Folio** and choose **Open file** or a recent file in the library.
+  In compatible native Sailfish apps, choose **Folio** in **Open with**, or
+  **Open in Newuser Folio** in **Share**.
 - Choose **Create document** to create a file in a folder you select.
   **Start from an existing document** makes an independent copy of a DOCX,
   ODT, XLSX, ODS, PPTX or ODP template. **Custom text file** lets you set the

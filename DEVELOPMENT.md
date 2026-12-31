@@ -1,6 +1,6 @@
 # Build and release
 
-OfficeFish targets Sailfish OS 5.2.0.15 ARM64 and Qt 5.6.3. Use the local
+Newuser Folio targets Sailfish OS 5.2.0.15 ARM64 and Qt 5.6.3. Use the local
 Sailfish Docker image
 `ghcr.io/sailfishos-open/docker-sailfishos-builder-aarch64:5.2.0.15`.
 The scripts default to the recorded image ID. Set `OFFICEFISH_SDK_IMAGE`
@@ -10,6 +10,10 @@ in [UPSTREAM.md](UPSTREAM.md).
 
 ## Build and install
 
+The app displays **Newuser Folio** and launches from **Folio** in the app
+grid. Keep the RPM, executable, desktop file and Sailjail app identifier
+as `harbour-officefish` to support upgrades of existing installations.
+
 Run the build from an extracted source ZIP or the matching Git checkout.
 
 ```sh
@@ -18,7 +22,7 @@ bash scripts/build-on-mac.sh
 
 The build writes the RPM, its matching source archive, build log, dependency
 audit and release scan under `out/`. It can reuse the dependency cache from
-earlier OfficeFish sources under `~/Developer`.
+earlier builds under `~/Developer`.
 
 With Developer Mode and SSH enabled, set `JOLLA_SSH_TARGET` to your phone's
 SSH target in `defaultuser@host` form. Then run the install script.

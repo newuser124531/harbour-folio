@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/project-info.sh"
 repo=newuser124531/officefish
 owner=${repo%%/*}
 email=362872423+newuser124531@users.noreply.github.com
-base=b56f83e363c5d55f7eed1bb300739d12eb89c4f6
+base=f153c691da51a57246e058c412661205d656854e
 tag="v$version"
 package="$project/out/$rpm"
 source_package="$project/out/$source_archive"
@@ -69,7 +69,7 @@ else
     [[ $status == 2 ]] || fail "Could not check the remote release tag."
     if ! git -C "$repo_checkout" diff --cached --quiet; then
         TZ=UTC GIT_AUTHOR_NAME="$owner" GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_NAME="$owner" GIT_COMMITTER_EMAIL="$email" \
-            git -C "$repo_checkout" -c core.hooksPath=/dev/null commit --quiet -m "OfficeFish $version prerelease"
+            git -C "$repo_checkout" -c core.hooksPath=/dev/null commit --quiet -m "Newuser Folio $version prerelease"
     fi
     commit=$(git -C "$repo_checkout" rev-parse HEAD)
     [[ $(gh api "repos/$repo" --jq .visibility) == public ]] || fail "Repository visibility changed."
@@ -79,10 +79,9 @@ fi
 (cd "$project/out" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
 cat > "$work/notes.md" <<NOTES
 Native Sailfish OS ARM64 test release (RPM release $release).
-Improves PDF drawing movement and fill colour, spreadsheet chart movement,
-and Word and OpenDocument picture movement and resizing. Home keeps its
-heading visible. Tool submenus use Sailfish page navigation and the editor
-toolbar keeps a consistent layout during editing.
+OfficeFish is now Newuser Folio. Look for Folio and the new folio icon in
+the Sailfish app grid. The harbour-officefish RPM upgrades the existing
+installation and uses the same Harpoon entry.
 
 [Version history](https://github.com/$repo/blob/$tag/CHANGELOG.md) and the
 [feature tracker](https://github.com/$repo/blob/$tag/docs/OfficeFish-Feature-Tracker.md)
@@ -99,7 +98,7 @@ if gh release view "$tag" --repo "$repo" --json isDraft --jq '.isDraft' > "$work
 else
     [[ $(gh api "repos/$repo" --jq .visibility) == public ]] || fail "Repository visibility changed."
     gh release create "$tag" "$package" "$source_package" "$work/SHA256SUMS" \
-        --repo "$repo" --verify-tag --title "OfficeFish $version" --prerelease --latest=false --notes-file "$work/notes.md"
+        --repo "$repo" --verify-tag --title "Newuser Folio $version" --prerelease --latest=false --notes-file "$work/notes.md"
 fi
 
 # Check the tag API after propagation, then verify the exact bytes users install.

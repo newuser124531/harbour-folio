@@ -36,7 +36,7 @@ int forwardToInstance(const QDBusConnection &bus, const QStringList &args)
     const QDBusMessage reply = bus.call(forward, QDBus::Block, 5000);
     if (reply.type() == QDBusMessage::ReplyMessage)
         return 0;
-    qWarning() << "OfficeFish could not activate the running instance:" << reply.errorMessage();
+    qWarning() << "Newuser Folio could not activate the running instance:" << reply.errorMessage();
     return 1;
 }
 }
@@ -45,6 +45,7 @@ int main(int argc, char **argv)
 {
     std::unique_ptr<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setApplicationName(QStringLiteral("harbour-officefish"));
+    app->setApplicationDisplayName(QStringLiteral("Newuser Folio"));
     app->setOrganizationName(QStringLiteral("newuser124531"));
     app->setApplicationVersion(QStringLiteral(OFFICEFISH_VERSION));
     QStringList args = app->arguments().mid(1);
@@ -82,7 +83,7 @@ int main(int argc, char **argv)
         return forwardToInstance(bus, args);
 
     if (!registered)
-        qWarning() << "OfficeFish D-Bus activation unavailable:" << bus.lastError().message();
+        qWarning() << "Newuser Folio D-Bus activation unavailable:" << bus.lastError().message();
 
     if (!dbusLaunch) {
         view->show();

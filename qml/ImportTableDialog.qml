@@ -95,7 +95,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 visible: dialog.preview.sampled === true
-                text: "The preview shows complete rows from the start of the file. OfficeFish checks the full table when it opens."
+                text: "The preview shows complete rows from the start of the file. Newuser Folio checks the full table when it opens."
             }
             Repeater {
                 model: dialog.preview.preview || []

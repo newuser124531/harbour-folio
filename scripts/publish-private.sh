@@ -30,7 +30,7 @@ done
 git add -- "${source_paths[@]}"
 if ! git diff --cached --quiet; then
     TZ=UTC GIT_AUTHOR_NAME="$owner" GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_NAME="$owner" GIT_COMMITTER_EMAIL="$email" \
-        git commit --quiet -m "OfficeFish $version"
+        git commit --quiet -m "Newuser Folio $version"
     [[ $(gh api "repos/$repo" --jq .private) == true ]]
     git "${git_args[@]}" push origin "HEAD:refs/heads/$branch"
 fi

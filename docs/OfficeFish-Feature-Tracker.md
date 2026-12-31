@@ -1,4 +1,4 @@
-# OfficeFish feature tracker
+# Newuser Folio feature tracker
 
 **Baseline:** OfficeFish 0.2.3 and main at commit 59b41ee, reviewed on 22 December 2026. **Target:** a native Sailfish OS office suite with offline viewing, editing, creation and export. The tables retain that baseline. The reviews record implementation, acceptance checks and additions to the tracker.
 

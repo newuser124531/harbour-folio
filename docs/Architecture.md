@@ -1,6 +1,6 @@
 # Architecture
 
-OfficeFish uses Sailfish Silica and Qt Quick for its native interface. A
+Newuser Folio uses Sailfish Silica and Qt Quick for its native interface. A
 C++ worker manages Euro-Office sessions and the local converter. Source
 files have a separate editor with local parsing and previews.
 

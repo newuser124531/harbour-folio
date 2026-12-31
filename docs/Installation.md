@@ -1,7 +1,10 @@
 # Installation and updates
 
-OfficeFish targets Sailfish OS 5.2 on 64-bit ARM devices (`aarch64`).
+Newuser Folio targets Sailfish OS 5.2 on 64-bit ARM devices (`aarch64`).
 Check your Sailfish OS version in **Settings → About product**.
+Newuser Folio is the new name for OfficeFish. Use the same Harpoon entry
+to upgrade. The `harbour-officefish` package keeps settings, recent files
+and recovery drafts in their existing locations.
 
 ## Harpoon
 
@@ -12,9 +15,9 @@ Check your Sailfish OS version in **Settings → About product**.
    See the [Harpoon installation guide](https://github.com/JuhaniLehtimaeki/Harpoon#installing).
 3. Open Harpoon, pull down its app list and choose **Add app**. Paste
    `https://github.com/newuser124531/officefish`.
-4. Open the OfficeFish entry and tap **Install**. Return to the same entry
-   for stable updates. Enable prereleases in the OfficeFish entry's settings
-   when you want to try a test build.
+4. Open the entry for this repository and tap **Install**. Return to the same
+   entry for updates. Enable prereleases in its settings to install a test
+   build.
 
 ## Direct from GitHub
 
@@ -28,7 +31,8 @@ Check your Sailfish OS version in **Settings → About product**.
 3. Enable **Allow untrusted software** in **Settings → Untrusted software**,
    then tap the downloaded RPM in **Settings → Transfers** and confirm.
    See [Sailfish OS package installation help](https://docs.sailfishos.org/Support/Help_Articles/System_Monitor/).
-4. Open **OfficeFish** from the app grid. Repeat with a newer RPM to update.
+4. Open **Folio** from the app grid after installing 0.2.21 or later. Repeat
+   with a newer RPM to update.
    You can turn off **Allow untrusted software** after manual installation.
 
 See [Development](../DEVELOPMENT.md) for building from the matching source

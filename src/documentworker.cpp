@@ -365,12 +365,12 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
     const bool mislabelled = !forceText && !detected.source() && !detected.extensions.contains(suffix);
     const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     if (cache.isEmpty() || !QDir().mkpath(cache)) {
-        fail(QStringLiteral("OfficeFish could not prepare its private workspace."));
+        fail(QStringLiteral("Newuser Folio could not prepare its private workspace."));
         return;
     }
     auto workspace = std::make_unique<QTemporaryDir>(cache + "/document-XXXXXX");
     if (!workspace->isValid()) {
-        fail(QStringLiteral("OfficeFish could not create a document workspace. %1").arg(workspace->errorString()));
+        fail(QStringLiteral("Newuser Folio could not create a document workspace. %1").arg(workspace->errorString()));
         return;
     }
 
@@ -413,7 +413,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
     } else {
         original = fingerprint(actual);
         if (original.isEmpty()) {
-            fail(QStringLiteral("OfficeFish could not read the complete document."));
+            fail(QStringLiteral("Newuser Folio could not read the complete document."));
             return;
         }
         if (mislabelled && !draft.valid()) {
@@ -508,7 +508,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
         if (pdfViewer && inputPath == actual) {
             inputPath = QDir(workspace->path()).filePath("view.pdf");
             if (!QFile::copy(actual, inputPath) || fingerprint(inputPath) != original) {
-                fail(QStringLiteral("The PDF changed while OfficeFish was opening it."));
+                fail(QStringLiteral("The PDF changed while Newuser Folio was opening it."));
                 return;
             }
         }
@@ -520,7 +520,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
             return;
         }
         if (result != eo::DrawingDocument::Opened || drawing->GetPageCount() < 1) {
-            fail(QStringLiteral("OfficeFish could not read this fixed-layout document."));
+            fail(QStringLiteral("Newuser Folio could not read this fixed-layout document."));
             return;
         }
         QVariantList sizes;
@@ -555,7 +555,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
             emit operationFinished({}, true);
             emit passwordNeeded(path, !password.isEmpty());
         } else {
-            qWarning("OfficeFish open failed for %s with engine result %d", qPrintable(detected.id), status);
+            qWarning("Newuser Folio open failed for %s with engine result %d", qPrintable(detected.id), status);
             fail(QStringLiteral("%1 (engine code %2)").arg(engineOpenError(status)).arg(status));
         }
         return;
@@ -563,12 +563,12 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
     if (detected.kind == "pdf" && engine->Execute(L"eoEngine.kind") == "pdf") {
         if (!loadBridge(*engine, QStringLiteral("pdf-notes.js"))) {
             emit stateChanged({}, true);
-            fail(QStringLiteral("OfficeFish could not load its PDF annotation tools."));
+            fail(QStringLiteral("Newuser Folio could not load its PDF annotation tools."));
             return;
         }
-        run(*engine, "setCommentUser", {"officefish", "OfficeFish"});
+        run(*engine, "setCommentUser", {"officefish", "Newuser Folio"});
     } else if (detected.kind == "word" && !loadBridge(*engine, QStringLiteral("word-tools.js"))) {
-        fail(QStringLiteral("OfficeFish could not load its text editing tools."));
+        fail(QStringLiteral("Newuser Folio could not load its text editing tools."));
         return;
     }
     setSession();
@@ -988,11 +988,11 @@ void DocumentWorker::enablePdfEditing()
         }
         fail(status == eo::Document::ERROR_PASSWORD
             ? QStringLiteral("This PDF is open for reading because the editor requires a password.")
-            : QStringLiteral("OfficeFish could not start editing this PDF."));
+            : QStringLiteral("Newuser Folio could not start editing this PDF."));
         return;
     }
     if (pdf)
-        run(*editor, "setCommentUser", {"officefish", "OfficeFish"});
+        run(*editor, "setCommentUser", {"officefish", "Newuser Folio"});
     session_->engine = std::move(editor);
     session_->kind = pdf ? QStringLiteral("pdf") : QStringLiteral("word");
     session_->pdfCanEdit = false;
@@ -1002,7 +1002,7 @@ void DocumentWorker::enablePdfEditing()
     if (refresh(true))
         emit operationFinished({}, false);
     else
-        fail(QStringLiteral("OfficeFish could not read the PDF editing layout."));
+        fail(QStringLiteral("Newuser Folio could not read the PDF editing layout."));
 }
 
 void DocumentWorker::edit(const QString &command, const QVariantList &args)
@@ -1232,7 +1232,7 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
         redraw = true;
     } else if (supportsComments(session_->formatId) && (command == "comments" || CommentEdits.contains(command))) {
         if (command != "comments") {
-            run(engine, "setCommentUser", {"officefish", "OfficeFish"});
+            run(engine, "setCommentUser", {"officefish", "Newuser Folio"});
             error = run(engine, command, args);
             redraw = true;
         }
@@ -2389,7 +2389,7 @@ bool DocumentWorker::buildOutput(const QString &path, const QString &format, int
         *error = QStringLiteral("This document needs an export format that retains its protection.");
         return false;
     }
-    const QString unavailable = QStringLiteral("OfficeFish could not produce the requested %1 output.").arg(format.toUpper());
+    const QString unavailable = QStringLiteral("Newuser Folio could not produce the requested %1 output.").arg(format.toUpper());
     bool ready = false;
     if (session_->source) {
         const auto &source = *session_->source;

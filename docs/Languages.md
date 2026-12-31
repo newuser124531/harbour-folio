@@ -1,7 +1,7 @@
 # Language coverage
 
 Pull down the library menu and open **Language**. Choose a language or
-**Follow system**, then restart OfficeFish. The 47 choices match AtlasFish
+**Follow system**, then restart Newuser Folio. The 47 choices match AtlasFish
 and DriveFish. The library and common editor controls have translations.
 Specialised controls and messages use British English where translations
 are still pending.

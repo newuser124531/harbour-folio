@@ -1,11 +1,12 @@
 # Device testing
 
 Install the release candidate on an ARM64 Sailfish device. For a Harpoon
-prerelease, enable prereleases in the OfficeFish entry. Open the sample
+prerelease, enable prereleases in the entry for this repository. Open the sample
 documents in flight mode.
 
 | Check | Expected result |
 | --- | --- |
+| 0.2.21 rebrand and upgrade | Upgrade 0.2.20 through the existing Harpoon entry. Check for one **Folio** launcher with the new icon and verify **Newuser Folio** in the library and About. Confirm that settings, recent files and recovery drafts are still present. Open a local file from the native chooser and via **Share → Open in Newuser Folio**. |
 | Picker, native **Open with**, **Share** and recent files | Each entry point opens the same local document. Multiple file requests queue while editing. Cancelling leaves the active document and edits intact. |
 | Create document and duplicate confirmation | Choose Text document, switch to Spreadsheet, then choose a format from each group. Create and reopen DOCX, ODT, RTF, XLSX, ODS, CSV, TSV, TXT, MD and a custom source name without an extension. Try an existing name in a writable folder and then cancel. |
 | Same-format save and export | Edit and reopen DOCX, ODT, XLSX, ODS, RTF and XLS. Export a legacy DOC as DOCX or ODT. Reopen exported files in an independent reader. |

@@ -1,7 +1,7 @@
-# Contributing to OfficeFish
+# Contributing to Newuser Folio
 
 Use [GitHub Issues](https://github.com/newuser124531/officefish/issues)
-for reproducible bugs and feature requests. Include the OfficeFish and
+for reproducible bugs and feature requests. Include the Newuser Folio and
 Sailfish OS versions, the file format, the steps to reproduce and the
 expected result. A small sample without personal data is particularly
 helpful for format and layout bugs. File security reports through the

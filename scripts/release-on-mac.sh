@@ -32,16 +32,14 @@ fi
 
 (cd "$project/out" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
 cat > "$work/notes.md" <<EOF
-Private test release. Updates the pinned Euro-Office JavaScript build
-dependencies and requires a clean npm audit before building or reusing
-editor assets.
+Private Sailfish OS ARM64 test release (RPM release $release).
 
-The attached \`$source_archive\` contains the exact OfficeFish source and build scripts
+The attached \`$source_archive\` contains the exact Newuser Folio source and build scripts
 used for this RPM. [Upstream sources and licences](https://github.com/$repo/blob/$commit/UPSTREAM.md)
 lists the matching dependency revisions and build inputs. SHA256SUMS covers the
 RPM and the source archive.
 EOF
 [[ $(gh api "repos/$repo" --jq .private) == true ]] || fail "Could not verify that $repo is private."
 gh release create "$tag" "$package" "$source_package" "$work/SHA256SUMS" \
-    --repo "$repo" --target "$commit" --title "OfficeFish $version" \
+    --repo "$repo" --target "$commit" --title "Newuser Folio $version" \
     --prerelease --notes-file "$work/notes.md"

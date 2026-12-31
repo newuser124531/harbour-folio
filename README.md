@@ -1,8 +1,10 @@
-# OfficeFish
+# Newuser Folio
 
-OfficeFish is a native, offline office suite for Sailfish OS. Create, read and
-edit local documents, spreadsheets, presentations, PDFs and source files
-from a single library.
+![Newuser Folio icon](packaging/harbour-officefish.png)
+
+Newuser Folio, formerly OfficeFish, is a native, offline office suite for
+Sailfish OS. Create, read and edit local documents, spreadsheets,
+presentations, PDFs and source files from a single library.
 
 ## Features
 
@@ -22,19 +24,19 @@ See [Compatibility](docs/Compatibility.md) for the supported formats and save op
 **Harpoon.** Install the matching RPM from
 [Harpoon Releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
 Open Harpoon, pull down the app list, select **Add app** and paste
-`https://github.com/newuser124531/officefish`. Open the OfficeFish entry and
-install or update to the stable release. Enable prereleases in the OfficeFish
-entry when you want to test a development build.
+`https://github.com/newuser124531/officefish`. Install or update through this
+entry. Enable prereleases for the entry to test a development build. Existing
+OfficeFish installations upgrade in place.
 
 **GitHub.** Download the ARM64 RPM from
-[the latest stable OfficeFish release](https://github.com/newuser124531/officefish/releases/latest)
+[the latest stable release](https://github.com/newuser124531/officefish/releases/latest)
 on your Sailfish device and open the download in **Settings → Transfers**.
-OfficeFish targets Sailfish OS 5.2 on ARM64.
+Newuser Folio targets Sailfish OS 5.2 on ARM64.
 See [Installation and updates](docs/Installation.md) for the full steps.
 
 ## Getting Started
 
-Open OfficeFish from the app grid and choose **Open file**, **Create document**
+Open **Folio** from the app grid and choose **Open file**, **Create document**
 or a recent file. Tap **Edit** to make changes and **Done** to return to
 reading. The [user guide](docs/User-guide.md) covers the editor, file options
 and workflows shown in the [screenshot gallery](https://github.com/newuser124531/officefish/tree/main/screenshots).
@@ -43,29 +45,29 @@ and workflows shown in the [screenshot gallery](https://github.com/newuser124531
 
 - I developed my contributions with AI assistance.
 - I'm not a software developer by profession.
-- I will maintain and update OfficeFish.
+- I will maintain and update Newuser Folio.
 
 That disclosure applies to my contributions.
 
-OfficeFish is provided without warranty, to the extent permitted by law.
+Newuser Folio is provided without warranty, to the extent permitted by law.
 The full terms are in the [licence](LICENSE). Please report reproducible
 problems through [GitHub Issues](https://github.com/newuser124531/officefish/issues).
 
 ## Credits and licence
 
-OfficeFish is an independent, unofficial project. It uses Sailfish Silica,
+Newuser Folio is an independent, unofficial project. It uses Sailfish Silica,
 Qt Quick, C++ and the [Euro-Office](https://github.com/Euro-Office) editing
 engine, which is based on [ONLYOFFICE](https://github.com/ONLYOFFICE) by
-Ascensio System SIA. OfficeFish is unendorsed by Jolla, Euro-Office and
+Ascensio System SIA. Newuser Folio is unendorsed by Jolla, Euro-Office and
 ONLYOFFICE. Trademarks and media rights belong to their respective owners.
 
-OfficeFish source is licensed under the GNU Affero General Public License
+Newuser Folio source is licensed under the GNU Affero General Public License
 version 3 only (`AGPL-3.0-only`). Bundled components retain their own
 licences and notices. See [LICENSE](LICENSE) and [UPSTREAM.md](UPSTREAM.md).
 
 ## Documentation
 
-| Using OfficeFish | Developing OfficeFish |
+| Using Newuser Folio | Developing Newuser Folio |
 | --- | --- |
 | [Installation and updates](docs/Installation.md) | [Build and release](DEVELOPMENT.md) |
 | [User guide](docs/User-guide.md) | [Architecture](docs/Architecture.md) |

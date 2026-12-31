@@ -7,7 +7,7 @@ Page {
     property string preferenceError
 
     function choose(code) {
-        preferenceError = officeLanguage.select(code) ? "" : "OfficeFish could not save the language setting."
+        preferenceError = officeLanguage.select(code) ? "" : "Newuser Folio could not save the language setting."
     }
 
     SilicaListView {
@@ -27,7 +27,7 @@ Page {
                 width: parent.width - 2 * x
                 visible: officeLanguage.restartNeeded || !!page.preferenceError
                 color: page.preferenceError ? Theme.errorColor : Theme.secondaryColor
-                text: page.preferenceError || qsTranslate("OfficeFish", "Restart OfficeFish to apply")
+                text: page.preferenceError || qsTranslate("OfficeFish", "Restart Newuser Folio to apply")
                 wrapMode: Text.WordWrap
             }
         }

@@ -20,7 +20,7 @@ Item {
     property var reviewChanges
     property var pickPicture
     property var takePicture
-    property var drawConnector
+    property var drawShape
     property var drawOnDocument
     property var changeReflow
     property var openWatermark
@@ -57,7 +57,7 @@ Item {
     Component { id: measurement; MeasurementDialog {} }
     Component { id: pageSetup; PageSetup {} }
     Component { id: drawingStyles; DrawingStylePage {} }
-    Component { id: objectTools; ObjectTools { drawConnector: tools.drawConnector } }
+    Component { id: objectTools; ObjectTools { drawShape: tools.drawShape } }
     Component {
         id: wordLink
         Dialog {
@@ -484,11 +484,7 @@ Item {
             ToolRow {
                 title: "Insert picture"
                 visible: (tools.inTab("Insert")) && (tools.rich || tools.workbook)
-                onClicked: {
-                    var pick = tools.pickPicture
-                    tools.dismiss()
-                    pick()
-                }
+                onClicked: tools.pickPicture()
             }
             ToolRow {
                 title: "Take a photo"

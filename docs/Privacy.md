@@ -1,8 +1,9 @@
 # Privacy
 
 Newuser Folio opens and edits files on the device with a bundled engine. Sailjail
-grants access to Documents, Downloads, removable media, sharing, the camera
-and Internet. The camera starts when you choose **Take a photo**.
+grants access to Documents, Downloads, Pictures, removable media, sharing,
+the camera and Internet. Folio reads the picture you select with **Insert
+picture**. The camera starts when you choose **Take a photo**.
 
 The app keeps recent files, reading positions and preferences on the device.
 Use **Clear recent files** from the library menu to clear the recent list.

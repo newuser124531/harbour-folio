@@ -26,8 +26,10 @@ size, undo, redo and the gesture icon for object selection.
 In text documents, **Tools** groups Insert, Layout, References, Review,
 and View. Additional groups appear for selected tables, pictures, and
 headers or footers. **Insert** includes tables, drawings, and
-**Draw a signature**. In **Shapes and charts**, draw a line or connector
-by tapping its two endpoints. Insert a signature or sketch at the cursor, then
+**Draw a signature**. **Insert picture** opens the Sailfish file picker.
+Choose a line, connector or shape to return to the document. Tap two ends
+for a line or opposite corners for a shape. Press **Back** to cancel.
+Insert a signature or sketch at the cursor, then
 drag its body or resize handle. In continuous scrolling, drag a floating
 shape to another page. Hold the drag near the top or bottom edge to scroll.
 Swipe right from the left edge of a Tools submenu, or tap its back chevron,

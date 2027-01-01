@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 1.0.1 — Harbour release candidate
+
+- Grant Folio access to Pictures so local images can be inserted from the Sailfish picker.
+- Return to the document when choosing a line, connector or shape. Tap its two ends or opposite corners to place it.
+
 ## 1.0.0 — Harbour release candidate
 
 - Package the 0.2.35 editor for testing on ARM64 Sailfish OS before Jolla Store submission.

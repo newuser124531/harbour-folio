@@ -8,6 +8,7 @@ Page {
     property var choices: []
     property var currentValue
     property bool searchable: false
+    property bool popOnChoice: true
     property var choose
     property string query: ""
 
@@ -62,7 +63,8 @@ Page {
                     enabled: !office.busy
                     onClicked: {
                         Qt.inputMethod.hide()
-                        pageStack.pop()
+                        if (picker.popOnChoice)
+                            pageStack.pop()
                         picker.choose(choice)
                     }
                 }

@@ -161,7 +161,7 @@ ApplicationWindow {
                                               : sheet ? canvas.sectionCount : doc.pageCount || 0
             readonly property real currentZoom: source ? sourceEditor.zoom : canvas.zoom
             backNavigation: !office.busy && !office.operationPending && !hasUnsavedChanges
-                            && !cellEditing && !composing && !activePanel && !searchVisible && !selectingObjects
+                            && !cellEditing && !composing && !activePanel && !searchVisible && !selectingObjects && !placement
             Component.onDestruction: {
                 if (source && sourceEditor && sourceEditor.pending)
                     sourceEditor.flush()
@@ -193,7 +193,7 @@ ApplicationWindow {
             readonly property bool canWatermark: editing && doc.kind === "word"
                                                 && (doc.saveFormat === "docx" || doc.saveFormat === "odt")
             readonly property bool guardedBackSwipe: !backNavigation && !office.busy && !activePanel
-                                                       && (hasUnsavedChanges || office.operationPending || searchVisible || selectingObjects)
+                                                       && (hasUnsavedChanges || office.operationPending || searchVisible || selectingObjects || !!placement)
             property bool editing: false
             property string message: ""
             property bool errorMessage: false
@@ -215,8 +215,9 @@ ApplicationWindow {
             property real inkWidth: 0.6
             property var focusedPdfField: null
             property string placement: ""
-            property var connectorStart: null
-            property string connectorPreset: "bentConnector3"
+            property var drawingStart: null
+            property string drawingPreset: ""
+            readonly property bool drawingLine: drawingPreset === "line" || drawingPreset === "bentConnector3"
             property string signatureImage: ""
             property bool placingNote: false
             property var pdfAreaStart: null
@@ -341,11 +342,12 @@ ApplicationWindow {
                 activePanel = panel
             }
 
-            function hidePanel(resumeTyping) {
+            function hidePanel(resumeTyping, returnToDocument) {
                 var restore = resumeTyping && resumeTypingFromPanel
                 resumeTypingFromPanel = false
                 activePanel = null
-                if (pageStack.currentPage && pageStack.currentPage.officeToolSubmenu)
+                if (pageStack.currentPage && pageStack.currentPage !== page
+                        && (returnToDocument || pageStack.currentPage.officeToolSubmenu))
                     pageStack.pop(page)
                 if (!restore || status !== PageStatus.Active || !editing)
                     return
@@ -420,7 +422,7 @@ ApplicationWindow {
                 add("deleteSelection", "Delete selection", "Editing", editable && canDeleteSelection, "Select editable text, cells or an object",
                     function() { selectionAction("delete") }, "remove rubbish bin trash")
                 add("line", "Draw a line", "Objects", (rich || workbook || slide || pdf) && editable, editReason,
-                    function() { beginConnector("line") })
+                    function() { beginDrawing("line") })
                 add("pdfBox", "Insert PDF text box", "PDF", pdf && editable, editReason, function() { pdfAction("text") })
                 add("pdfPages", "Organise PDF pages", "PDF", pdf && editable, editReason, function() { pdfAction("pages") })
                 add("slideBrowse", "Browse and reorder slides", "Presentations", slide, "Open a presentation", showSlideBrowser)
@@ -449,8 +451,8 @@ ApplicationWindow {
                     "Open a text document with tracked changes in editing mode", function() { pageStack.push(reviewChangesPage) })
                 add("comments", "Threaded comments", "Review", (rich || workbook) && editable && !!doc.commentsAvailable,
                     "Edit a document or workbook that supports comments", function() { pageStack.push(commentsPage) })
-                add("picture", "Insert picture", "Objects", (rich || workbook || slide) && editable, "Edit a document that supports pictures",
-                    function() { pageStack.push(picturePicker) })
+                add("picture", "Insert picture", "Objects", (rich || workbook || slide || pdf) && editable,
+                    "Edit a document that supports pictures", pickPicture)
                 add("photo", "Take a photo", "Objects", (rich || workbook || slide) && editable, "Edit a document that supports pictures", takePicture)
                 add("objects", "Shapes and charts", "Objects", (rich || workbook || slide) && editable, "Edit a document that supports objects",
                     function() { pageStack.push(objectCommandPage) })
@@ -1084,26 +1086,31 @@ ApplicationWindow {
                 })
             }
 
-            function beginConnector(preset) {
-                connectorPreset = pdf || preset === "line" ? "line" : "bentConnector3"
-                hidePanel()
+            function beginDrawing(preset) {
+                if (!editing || !controlsEnabled)
+                    return
+                hidePanel(false, true)
                 stopDocumentInput()
-                connectorStart = null
-                placement = "connector"
-                message = connectorPreset === "line" ? "Tap the first end of the line" : "Tap the first end of the connector"
+                inkMode = ""
+                placingNote = false
+                selectionStep = 0
+                drawingPreset = preset
+                drawingStart = null
+                placement = "drawing"
             }
 
-            function placeConnector(index, x, y) {
-                if (!connectorStart || connectorStart.page !== index || connectorStart.sheet !== activeSheetId) {
-                    connectorStart = {page:index, sheet:activeSheetId, x:x, y:y}
-                    message = "Tap the other end on the same page or sheet"
+            function placeDrawing(index, x, y) {
+                if (!drawingStart || drawingStart.page !== index || drawingStart.sheet !== activeSheetId) {
+                    drawingStart = {page:index, sheet:activeSheetId, x:x, y:y}
                     return
                 }
-                var first = connectorStart
-                connectorStart = null
+                var first = drawingStart
+                if (drawingLine ? first.x === x && first.y === y : first.x === x || first.y === y)
+                    return
+                drawingStart = null
                 placement = ""
                 selectingObjects = true
-                office.edit("drawConnector", [index, first.x, first.y, x, y, connectorPreset])
+                office.edit("drawShape", [index, first.x, first.y, x, y, drawingPreset])
             }
 
             function tapDocument(index, x, y, repeats) {
@@ -1133,8 +1140,8 @@ ApplicationWindow {
                 }
                 if (placement === "pdfRedaction" || placement === "pdfField") {
                     markPdfArea(index, x, y)
-                } else if (placement === "connector") {
-                    placeConnector(index, x, y)
+                } else if (placement === "drawing") {
+                    placeDrawing(index, x, y)
                 } else if (placement === "pdfText") {
                     placement = ""
                     openEditorAfterPoint = true
@@ -1748,6 +1755,11 @@ ApplicationWindow {
                 }
             }
 
+            function pickPicture() {
+                hidePanel(false, true)
+                pageStack.push(picturePicker, {targetPage: (slide || pdf) ? pageIndex : -1})
+            }
+
             function takePicture() {
                 var path = office.prepareCameraPhoto()
                 if (path)
@@ -1801,7 +1813,7 @@ ApplicationWindow {
                     VerticalScrollDecorator {}
                 }
             }
-            Component { id: objectCommandPage; ObjectTools { slideIndex: page.slide ? page.pageIndex : -1; drawConnector: page.beginConnector } }
+            Component { id: objectCommandPage; ObjectTools { drawShape: page.beginDrawing } }
             Component {
                 id: toolSubmenu
                 Page {
@@ -1896,10 +1908,11 @@ ApplicationWindow {
                 id: picturePicker
                 FilePickerPage {
                     title: "Choose a picture"
+                    property int targetPage: -1
                     onSelectedContentPropertiesChanged: {
                         var path = selectedContentProperties ? selectedContentProperties.filePath : ""
                         if (path)
-                            office.edit("insertPicture", [path, (page.slide || page.pdf) ? page.pageIndex : -1])
+                            office.edit("insertPicture", [path, targetPage])
                     }
                 }
             }
@@ -1922,9 +1935,9 @@ ApplicationWindow {
                         pageStack.push(watermarkEditor)
                     } : null
                     exportDocument: page.showExport
-                    pickPicture: function() { pageStack.push(picturePicker) }
+                    pickPicture: page.pickPicture
                     takePicture: page.takePicture
-                    drawConnector: page.beginConnector
+                    drawShape: page.beginDrawing
                     reviewChanges: function() { pageStack.push(reviewChangesPage) }
                     chooseFunction: page.insertFunction
                     chooseSelection: function() { page.selectionStep = 1 }
@@ -2945,6 +2958,21 @@ ApplicationWindow {
                 onHeightChanged: if (editorInput.activeFocus) caretTimer.restart()
             }
 
+            Rectangle {
+                parent: canvas
+                readonly property point start: page.drawingStart && page.drawingStart.sheet === page.activeSheetId
+                    ? canvas.overlayPoint(page.drawingStart) : Qt.point(-1, -1)
+                visible: page.placement === "drawing" && start.x >= 0 && start.y >= 0
+                         && start.x < canvas.width && start.y < canvas.height
+                width: Theme.paddingMedium
+                height: width
+                radius: width / 2
+                x: start.x - radius
+                y: start.y - radius
+                z: 6
+                color: Theme.highlightColor
+            }
+
             Repeater {
                 model: page.pdf && page.editing ? page.missingPdfFields : []
                 delegate: Rectangle {
@@ -3092,14 +3120,18 @@ ApplicationWindow {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * x
                     visible: (!page.opened && office.busy) || !!page.message || page.selectionStep > 0 || page.placingNote
-                             || page.placement === "pdfField" || page.placement === "pdfRedaction" || canvas.sheetFillMode
-                    color: !office.busy && page.errorMessage ? Theme.errorColor : Theme.secondaryColor
+                             || page.placement === "pdfField" || page.placement === "pdfRedaction"
+                             || page.placement === "drawing" || canvas.sheetFillMode
+                    color: page.placement !== "drawing" && !office.busy && page.errorMessage ? Theme.errorColor : Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeSmall
                     text: !page.opened && office.busy ? qsTranslate("OfficeFish", "Opening…")
                           : canvas.sheetFillMode ? "Drag the corner to fill."
                           : page.placingNote ? "Tap to place note"
                           : (page.placement === "pdfRedaction" || page.placement === "pdfField")
                             ? (page.pdfAreaStart ? "Tap opposite corner" : "Tap first corner")
+                          : page.placement === "drawing"
+                            ? (page.drawingLine ? (page.drawingStart ? "Tap the other end" : "Tap the first end")
+                                                : (page.drawingStart ? "Tap the opposite corner" : "Tap the first corner"))
                           : page.selectionStep === 1 ? "Tap selection start"
                           : page.selectionStep === 2 ? "Tap selection end" : page.message
                     textFormat: Text.PlainText
@@ -3524,18 +3556,14 @@ ApplicationWindow {
                     Column {
                         id: objectRows
                         width: parent.width
-                        ToolRow { title: "Insert picture"; onClicked: { page.hidePanel(); pageStack.push(picturePicker) } }
+                        ToolRow { title: "Insert picture"; onClicked: page.pickPicture() }
                         ToolRow { title: "Take a photo"; onClicked: { page.hidePanel(); page.takePicture() } }
                         Repeater {
                             model: [{label:"Rectangle", id:"rect"}, {label:"Ellipse", id:"ellipse"},
                                     {label:"Arrow", id:"rightArrow"}, {label:"Triangle", id:"triangle"}]
                             delegate: ToolRow {
                                 title: modelData.label
-                                onClicked: {
-                                    page.hidePanel()
-                                    page.selectingObjects = true
-                                    office.edit("pdfShape", [modelData.id, page.pageIndex])
-                                }
+                                onClicked: page.beginDrawing(modelData.id)
                             }
                         }
                         ToolRow {
@@ -3567,7 +3595,7 @@ ApplicationWindow {
                         ToolRow { title: "Text box"; onClicked: page.pdfAction("text") }
                         ToolRow { title: "Draw a signature"; onClicked: page.pdfAction("sign") }
                         ToolRow { title: "Shapes and pictures"; onClicked: page.pdfAction("objects") }
-                        ToolRow { title: "Draw a line"; onClicked: page.beginConnector() }
+                        ToolRow { title: "Draw a line"; onClicked: page.beginDrawing("line") }
                         SectionTitle { text: "Edit" }
                         ToolRow { title: "Form fields"; onClicked: page.pdfAction("forms") }
                         ToolRow { title: "Add a fillable field"; onClicked: page.pdfAction("field") }
@@ -3676,12 +3704,9 @@ ApplicationWindow {
                     onShowSlideList: page.showSlideBrowser()
                     onShowNotes: page.openPanel("Speaker notes", speakerNotes)
                     onEditSlide: page.editSlide(command, args)
-                    drawConnector: page.beginConnector
+                    drawShape: page.beginDrawing
                     onTakePicture: { page.hidePanel(); page.takePicture() }
-                    onPickPicture: {
-                        page.hidePanel()
-                        pageStack.push(picturePicker)
-                    }
+                    onPickPicture: page.pickPicture()
                 }
             }
             Component {

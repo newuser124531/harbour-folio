@@ -100,13 +100,14 @@ cat > pdf-text-box.js <<'JS'
 JS
 cat > pdf-shape.js <<'JS'
 (function () {
-    eoEngine.setCurrentPage(0);
-    eoEngine.insertShape("rect");
+    eoEngine.drawShape(0, 25, 30, 55, 50, "rect");
     var frame = JSON.parse(eoEngine.getState()).drawings[0];
     if (!frame)
         throw new Error("The inserted rectangle has no selection.");
     var point = frame.points;
     var x = (point[0] + point[4]) / 2, y = (point[1] + point[5]) / 2;
+    if (Math.abs(x - 40) > 1 || Math.abs(y - 40) > 1)
+        throw new Error("The PDF rectangle was placed away from the chosen corners.");
     eoEngine.pdfSelectObject(0, x, y);
     eoEngine.setShapeFill("2288CC");
     var colour = JSON.parse(eoEngine.drawingColors());

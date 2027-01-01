@@ -219,22 +219,22 @@
  		state["dirtyPages"][page] = true;
  	};
  
-+	engine["drawConnector"] = function (page, x1, y1, x2, y2) {
++	engine["drawShape"] = function (page, x1, y1, x2, y2, preset) {
 +		engine["clearPdfObject"]();
 +		var info = doc.GetPageInfo(page);
 +		var count = (info.drawings || []).length + (info.annots || []).length;
 +		viewer.currentPage = page;
-+		api.StartAddShape("line", true);
++		api.StartAddShape(preset, true);
 +		try {
 +			engine["mouse"](0, page, x1, y1, 1, false, false);
 +			engine["mouse"](1, page, x2, y2, 1, false, false);
 +			engine["mouse"](2, page, x2, y2, 1, false, false);
 +		} finally {
 +			if (api.isStartAddShape)
-+				api.StartAddShape("line", false);
++				api.StartAddShape(preset, false);
 +		}
 +		if ((info.drawings || []).length + (info.annots || []).length <= count)
-+			throw new Error("The PDF editor did not create the line.");
++			throw new Error("The PDF editor did not create the drawing.");
 +		state["dirtyPages"][page] = true;
 +	};
 +
@@ -268,8 +268,8 @@
  
  	// Route the two points through the same tool that draws connectors in the editor.
 -	engine["drawConnector"] = function (page, x1, y1, x2, y2) {
-+	engine["drawConnector"] = function (page, x1, y1, x2, y2, preset) {
-+		preset = preset === "line" ? "line" : "bentConnector3";
++	engine["drawShape"] = function (page, x1, y1, x2, y2, preset) {
++		// The app supplies a supported shape or connector preset.
  		engine["finishComposingText"]();
 -		api.StartAddShape("bentConnector3", true);
 +		api.StartAddShape(preset, true);
@@ -290,8 +290,8 @@
  
 -	engine["drawConnector"] = edit(function (page, x1, y1, x2, y2) {
 -		if (api.asc_startAddShape("bentConnector3") === false)
-+	engine["drawConnector"] = edit(function (page, x1, y1, x2, y2, preset) {
-+		preset = preset === "line" ? "line" : "bentConnector3";
++	engine["drawShape"] = edit(function (page, x1, y1, x2, y2, preset) {
++		// The app supplies a supported shape or connector preset.
 +		if (api.asc_startAddShape(preset) === false)
  			throw Error("This worksheet protects its objects.");
  		try {

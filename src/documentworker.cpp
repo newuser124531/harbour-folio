@@ -1405,17 +1405,6 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             error = run(engine, "setCurrentPage", {session_->page});
         }
         redraw = true;
-    } else if (command == "pdfShape" && session_->kind == "pdf" && args.size() == 2) {
-        static const QSet<QString> shapes = {"rect", "ellipse", "line", "rightArrow", "triangle"};
-        const int index = args.last().toInt();
-        if (!shapes.contains(args.first().toString()) || index < 0 || index >= engine.GetPageCount()) {
-            fail(QStringLiteral("Choose a shape and an available PDF page."));
-            return;
-        }
-        error = run(engine, "setCurrentPage", {index});
-        if (error.isEmpty())
-            error = run(engine, "insertShape", {args.first()});
-        redraw = true;
     } else if (command == "highlight" && session_->kind == "pdf") {
         error = run(engine, "markup", {"highlight", "FFEB3B"});
         redraw = true;
@@ -1473,24 +1462,29 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
         if (error.isEmpty())
             session_->page = destination;
         redraw = true;
-    } else if (command == "drawConnector" && (args.size() == 5 || args.size() == 6) && !session_->delimited) {
-        const QString preset = args.value(5, "bentConnector3").toString();
-        if (preset != "bentConnector3" && preset != "line") {
-            fail(QStringLiteral("Choose a supported line style."));
+    } else if (command == "drawShape" && args.size() == 6 && !session_->delimited) {
+        static const QSet<QString> shapes = {"rect", "roundRect", "ellipse", "triangle", "rightArrow", "textRect"};
+        const QString preset = args.last().toString();
+        const bool line = preset == "line" || (preset == "bentConnector3" && session_->kind != "pdf");
+        if (!line && !shapes.contains(preset)) {
+            fail(QStringLiteral("Choose a supported shape."));
             return;
         }
         const int index = args.first().toInt();
         const QRectF bounds(QPointF(), session_->pageSizes.value(index).toSizeF());
         const QPointF first(args.at(1).toDouble(), args.at(2).toDouble());
         const QPointF last(args.at(3).toDouble(), args.at(4).toDouble());
-        if (!bounds.contains(first) || !bounds.contains(last) || first == last) {
-            fail(QStringLiteral("Choose two different points inside the same page or sheet."));
+        const bool hasSize = line ? first != last : first.x() != last.x() && first.y() != last.y();
+        if (!bounds.contains(first) || !bounds.contains(last) || !hasSize) {
+            fail(QStringLiteral("Choose two points inside the same page or sheet."));
             return;
         }
         if (session_->kind == "slide")
             error = run(engine, "gotoSlide", {index});
         if (error.isEmpty())
             error = run(engine, command, args);
+        if (error.isEmpty())
+            session_->page = index;
         redraw = true;
     } else if (DrawingEdits.contains(command) && !session_->delimited) {
         const auto selected = session_->kind == "pdf" ? session_->state.value("pdfDrawing").toBool()
@@ -1551,10 +1545,10 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             error = QStringLiteral("Choose a supported chart type.");
         }
         redraw = true;
-    } else if ((command == "insertShape" || command == "insertChartByName" || command == "changeChartByName"
+    } else if ((command == "insertChartByName" || command == "changeChartByName"
                 || command == "setChartTitles" || command == "setChartRange")
                && session_->kind != "pdf" && !session_->delimited) {
-        if (session_->kind == "slide" && (command == "insertShape" || command == "insertChartByName")) {
+        if (session_->kind == "slide" && command == "insertChartByName") {
             const int index = args.value(1, page).toInt();
             if (index >= 0 && index < engine.GetPageCount())
                 error = run(engine, "gotoSlide", {index});
@@ -1646,10 +1640,15 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
                && (session_->kind == "word" || session_->kind == "slide" || session_->kind == "pdf"
                    || (session_->kind == "sheet" && !session_->delimited))) {
         const QFileInfo file(args.first().toString());
-        QImageReader reader(file.canonicalFilePath());
+        QFile input(file.canonicalFilePath());
+        if (!file.isFile() || !input.open(QIODevice::ReadOnly)) {
+            fail(QStringLiteral("Folio could not read the selected picture."));
+            return;
+        }
+        QImageReader reader(&input);
         reader.setAutoTransform(true);
         const QSize pixels = reader.size();
-        if (!file.isFile() || !pixels.isValid() || qint64(pixels.width()) * pixels.height() > 64000000) {
+        if (!pixels.isValid() || qint64(pixels.width()) * pixels.height() > 64000000) {
             fail(QStringLiteral("Choose a supported local picture of up to 64 megapixels."));
             return;
         }

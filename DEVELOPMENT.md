@@ -44,10 +44,10 @@ OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
 ```
 
 The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
-runs inside the container. For 1.0.0, inspect these files in `out/harbour/`:
+runs inside the container. For 1.0.1, inspect these files in `out/harbour/`:
 
-- `harbour-folio-1.0.0-1.aarch64.rpm`
-- `Newuser-Folio-1.0.0-source.tar.gz`
+- `harbour-folio-1.0.1-1.aarch64.rpm`
+- `Newuser-Folio-1.0.1-source.tar.gz`
 - `harbour-validation.log`
 - `harbour-validated.sha256`
 
@@ -89,10 +89,10 @@ RPM, its matching source archive and `SHA256SUMS`. In the GitHub release
 editor, update the notes for stable users, select **Latest** and save.
 
 To promote from the CLI, set `tag` to the tested version and run the same
-update against the existing release. The example promotes `v1.0.0`.
+update against the existing release. The example promotes `v1.0.1`.
 
 ```sh
-tag=v1.0.0
+tag=v1.0.1
 gh release edit "$tag" --repo newuser124531/harbour-folio \
     --verify-tag --prerelease=false --latest
 ```

@@ -13,7 +13,7 @@ SilicaFlickable {
     signal pickPicture()
     signal takePicture()
     property Component selectionMenu
-    property var drawConnector
+    property var drawShape
     implicitHeight: rows.height + Theme.paddingLarge
     contentHeight: implicitHeight
     clip: true
@@ -48,7 +48,7 @@ SilicaFlickable {
             }
         }
     }
-    Component { id: objectTools; ObjectTools { slideIndex: tools.slideIndex; drawConnector: tools.drawConnector } }
+    Component { id: objectTools; ObjectTools { drawShape: tools.drawShape } }
     Component {
         id: confirmDelete
         Dialog {

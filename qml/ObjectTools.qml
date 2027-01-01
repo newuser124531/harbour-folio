@@ -8,14 +8,7 @@ Page {
     readonly property var smartArt: (office.document.details || {}).smartArt || []
     readonly property bool workbook: office.document.kind === "sheet"
     readonly property bool selectedChart: chart.type !== undefined
-    property int slideIndex: -1
-    property var drawConnector
-
-    function choose(kind, labels, values, callback) {
-        pageStack.push(picker, {title:kind, choices:labels.map(function(label, index) {
-            return {label:label, value:values[index]}
-        }), choose:callback})
-    }
+    property var drawShape
 
     function chartType(command) {
         var groups = [
@@ -132,28 +125,22 @@ Page {
             PageHeader { title: "Shapes and charts" }
             ToolRow {
                 title: "Insert shape"
-                onClicked: tools.choose(title, ["Rectangle", "Rounded rectangle", "Ellipse", "Triangle",
-                    "Arrow", "Text box"],
-                    ["rect", "roundRect", "ellipse", "triangle", "rightArrow", "textRect"],
-                    function(preset) { office.edit("insertShape", [preset, tools.slideIndex]) })
+                enabled: !!tools.drawShape
+                onClicked: pageStack.push(picker, {title:title, popOnChoice:false, choose:tools.drawShape, choices:[
+                    {label:"Rectangle", value:"rect"}, {label:"Rounded rectangle", value:"roundRect"},
+                    {label:"Ellipse", value:"ellipse"}, {label:"Triangle", value:"triangle"},
+                    {label:"Arrow", value:"rightArrow"}, {label:"Text box", value:"textRect"}
+                ]})
             }
             ToolRow {
                 title: "Draw a line"
-                enabled: !!tools.drawConnector
-                onClicked: {
-                    var start = tools.drawConnector
-                    pageStack.pop()
-                    start("line")
-                }
+                enabled: !!tools.drawShape
+                onClicked: tools.drawShape("line")
             }
             ToolRow {
                 title: "Draw an elbow connector"
-                enabled: !!tools.drawConnector
-                onClicked: {
-                    var start = tools.drawConnector
-                    pageStack.pop()
-                    start("bentConnector3")
-                }
+                enabled: !!tools.drawShape
+                onClicked: tools.drawShape("bentConnector3")
             }
             ToolRow {
                 title: "Insert SmartArt"

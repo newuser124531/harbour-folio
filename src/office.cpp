@@ -82,13 +82,16 @@ void FrameProvider::removeFrame(const QString &id)
 }
 
 Office::Office(FrameProvider *provider, QObject *parent)
-    : QObject(parent), provider_(provider), worker_(new DocumentWorker)
+    : QObject(parent), provider_(provider), worker_(new DocumentWorker),
+      proofing_(QStringLiteral(OFFICEFISH_ENGINE_DIR) + QStringLiteral("/folio-dictionary-fetch"))
 {
     connect(this, &Office::proofingDictionariesChanged, worker_, &DocumentWorker::loadProofing);
-    connect(&proofing_, &ProofingDownload::finished, this, [this](const QString &error) {
-        if (error.isEmpty())
+    connect(&proofing_, &ProofingProcess::busyChanged, this, &Office::proofingBusyChanged);
+    connect(&proofing_, &ProofingProcess::finished, this, [this](const QString &error) {
+        if (error.isEmpty()) {
             emit proofingDictionariesChanged();
-        emit proofingChanged();
+            emit proofingChanged();
+        }
         emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary installed.") : error, !error.isEmpty());
     });
     interruptedOpen_ = OpenAttempt::recover();
@@ -720,17 +723,15 @@ void Office::edit(const QString &command, const QVariantList &arguments)
 
 void Office::downloadProofing(int lcid)
 {
-    if (proofing_.busy())
-        return;
-    proofing_.start(lcid);
-    emit proofingChanged();
+    if (!Proofing::localeName(lcid).isEmpty())
+        proofing_.start(lcid);
 }
 
 void Office::removeProofing(int lcid)
 {
     if (proofing_.busy())
         return;
-    const QString error = proofing_.remove(lcid);
+    const QString error = Proofing::remove(lcid);
     emit proofingDictionariesChanged();
     emit proofingChanged();
     emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary removed.") : error, !error.isEmpty());

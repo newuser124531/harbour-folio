@@ -1,5 +1,13 @@
 # Newuser Folio version history
 
+## 0.2.30 — 1 January 2027
+
+- Add icon-only clipboard actions to the right of the editing commands. Tap the clipboard icon for the default paste or the chevron to choose a paste mode.
+
+## 0.2.29 — 1 January 2027
+
+- Run spelling dictionary downloads in a private helper. Report a download failure in Settings and keep Folio open if the helper crashes.
+
 ## 0.2.28 — 1 January 2027
 
 - Manage spelling dictionary downloads, updates and removal from Settings on the home screen. Handle download errors and interrupted replies without abandoning the installed dictionary.

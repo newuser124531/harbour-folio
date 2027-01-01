@@ -145,6 +145,7 @@ ApplicationWindow {
             readonly property bool canPasteSelection: source ? sourceEditor.canPaste : office.selectionClipboardAvailable
                 || (sheet && office.worksheetClipboardAvailable)
                 || (office.clipboardTextAvailable && (!pdf || !!doc.pdfTyping || !!(doc.pdfField || {}).text))
+            readonly property bool canShowPasteOptions: canPasteSelection && !source && (!pdf || office.selectionClipboardAvailable)
             readonly property var pdfFields: (doc.details || {}).pdfFields || []
             readonly property var missingPdfFields: pdfFields.filter(function(field) {
                 return field.editable && field.required && field.empty
@@ -557,8 +558,8 @@ ApplicationWindow {
                 }
                 Qt.inputMethod.commit()
                 if (action === "paste") {
-                    if (sheet && mode !== "objects")
-                        withCommittedCell(function() { office.pasteWorksheet(mode || "all") })
+                    if (sheet && mode && mode !== "objects")
+                        office.pasteWorksheet(mode)
                     else
                         office.pasteEditorSelection(mode === "objects" ? "" : mode || "")
                 } else {
@@ -569,11 +570,11 @@ ApplicationWindow {
             function openPasteMenu() {
                 if (!canPasteSelection || !editing || !controlsEnabled)
                     return
-                if (source || (pdf && !office.selectionClipboardAvailable)) {
+                if (!canShowPasteOptions) {
                     selectionAction("paste")
                     return
                 }
-                withCommittedCell(function() { openToolSubmenu("Paste", pasteMenu) })
+                openToolSubmenu("Paste", pasteMenu)
             }
 
             function showSlideBrowser() {
@@ -3176,7 +3177,13 @@ ApplicationWindow {
                     canUndo: page.source ? sourceEditor.canUndo : !!page.doc.canUndo
                     canRedo: page.source ? sourceEditor.canRedo : !!page.doc.canRedo
                     canDelete: page.canDeleteSelection
+                    canCopy: page.canCopySelection
+                    canPaste: page.canPasteSelection
+                    canShowPasteOptions: page.canShowPasteOptions
                     onDeleteSelection: page.withCommittedCell(function() { page.selectionAction("delete") })
+                    onCopySelection: page.withCommittedCell(function() { page.selectionAction("copy") })
+                    onPasteSelection: page.withCommittedCell(function() { page.selectionAction("paste") })
+                    onShowPasteOptions: page.withCommittedCell(page.openPasteMenu)
                     onEdit: page.startEditing()
                     onSave: page.saveDocument()
                     onTools: page.withCommittedCell(page.openEditingTools)

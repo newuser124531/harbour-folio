@@ -607,9 +607,9 @@ bool DocumentWorker::configureProofing()
         return false;
     std::map<int, QString> installed;
     QVariantList ids;
-    for (const auto &item : ProofingDownload::catalogue()) {
+    for (const auto &item : Proofing::catalogue()) {
         const int id = item.toMap().value("id").toInt();
-        const QString path = ProofingDownload::installedDirectory(id);
+        const QString path = Proofing::installedDirectory(id);
         if (path.isEmpty())
             continue;
         installed.emplace(id, path);
@@ -647,7 +647,7 @@ bool DocumentWorker::processSpelling()
             if (path != proofingPaths_.end()) {
                 auto &instance = spellers_[id];
                 if (!instance) {
-                    const QString stem = QDir(path->second).filePath(ProofingDownload::localeName(id));
+                    const QString stem = QDir(path->second).filePath(Proofing::localeName(id));
                     instance = std::make_unique<eo::Speller>(
                         QFile::encodeName(stem + ".aff").toStdString(), QFile::encodeName(stem + ".dic").toStdString());
                 }
@@ -1922,7 +1922,7 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             {"name", QFileInfo(path).fileName()}, {"changes", compareWordText(earlierText, currentText)}});
     } else if (command == "proofingLanguage" && session_->kind == "word" && args.size() == 1) {
         const int id = args.first().toInt();
-        if (ProofingDownload::localeName(id).isEmpty()) {
+        if (Proofing::localeName(id).isEmpty()) {
             fail(QStringLiteral("Choose an available proofing language."));
             return;
         }

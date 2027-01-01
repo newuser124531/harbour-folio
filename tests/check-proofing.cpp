@@ -1,4 +1,6 @@
 #include "proofing.h"
+#include "proofingdownload.h"
+#include "proofingprocess.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -13,6 +15,11 @@
 
 #include <algorithm>
 #include <cstring>
+#include <csignal>
+
+#ifdef Q_OS_LINUX
+#include <sys/resource.h>
+#endif
 
 namespace {
 class Reply final : public QNetworkReply
@@ -106,10 +113,49 @@ bool checkDownload(ProofingDownload &download, const QString &expected)
     QObject::disconnect(connection);
     return completions == 1 && !download.busy() && result == expected;
 }
+
+bool checkProcess(ProofingProcess &process, int lcid, const QString &expected)
+{
+    QEventLoop loop;
+    QTimer watchdog;
+    watchdog.setSingleShot(true);
+    QObject::connect(&watchdog, &QTimer::timeout, &loop, &QEventLoop::quit);
+    int busyChanges = 0;
+    int completions = 0;
+    QString result;
+    const auto busy = QObject::connect(&process, &ProofingProcess::busyChanged, &loop, [&] { ++busyChanges; });
+    const auto done = QObject::connect(&process, &ProofingProcess::finished, &loop, [&](const QString &error) {
+        ++completions;
+        result = error;
+        loop.quit();
+    });
+    watchdog.start(3000);
+    process.start(lcid);
+    if (!completions)
+        loop.exec();
+    QCoreApplication::processEvents();
+    QObject::disconnect(busy);
+    QObject::disconnect(done);
+    return completions == 1 && busyChanges == 2 && !process.busy() && result == expected;
+}
 }
 
 int main(int argc, char **argv)
 {
+    // The parent invokes this same test executable to exercise the real process boundary.
+    if (argc == 3) {
+        const auto code = QByteArray(argv[1]);
+        if (code == "2057") {
+#ifdef Q_OS_LINUX
+            const struct rlimit noCore {0, 0};
+            setrlimit(RLIMIT_CORE, &noCore);
+#endif
+            std::raise(SIGABRT);
+            return 7;
+        }
+        return code == "2070" ? 0 : 1;
+    }
+
     QTemporaryDir storage;
     if (!storage.isValid())
         return 1;
@@ -138,16 +184,25 @@ int main(int argc, char **argv)
     network.offline = false;
     network.bytes = "invalid";
     if (!checkDownload(download, QStringLiteral("The downloaded dictionary did not pass verification."))
-            || ProofingDownload::installedDirectory(2057) != old)
+            || Proofing::installedDirectory(2057) != old)
         return 5;
     if (argc > 1) {
         network.fixtures = QString::fromLocal8Bit(argv[1]);
-        if (!checkDownload(download, {}) || ProofingDownload::installedDirectory(2057).isEmpty()
-                || ProofingDownload::installedDirectory(2057) == old)
+        if (!checkDownload(download, {}) || Proofing::installedDirectory(2057).isEmpty()
+                || Proofing::installedDirectory(2057) == old)
             return 6;
     }
-    if (!download.remove(2057).isEmpty() || !ProofingDownload::installedDirectory(2057).isEmpty()
+    if (!Proofing::remove(2057).isEmpty() || !Proofing::installedDirectory(2057).isEmpty()
             || QFileInfo::exists(root))
         return 7;
+
+    ProofingProcess process(QCoreApplication::applicationFilePath());
+    if (!checkProcess(process, 2057, QStringLiteral("The dictionary downloader stopped unexpectedly. Folio is still open."))
+            || !checkProcess(process, 2070, {})
+            || !checkProcess(process, 1031, QStringLiteral("Could not download or verify the dictionary.")))
+        return 8;
+    ProofingProcess missing(QDir(root).filePath(QStringLiteral("missing-helper")));
+    if (!checkProcess(missing, 2057, QStringLiteral("Could not start the dictionary downloader.")))
+        return 9;
     return 0;
 }

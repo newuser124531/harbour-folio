@@ -36,7 +36,8 @@ to return to Tools.
 Use **Tools → Find a command** to search by action or category. **Copy**,
 **Cut** and **Paste** are in Tools. Copy formatted text between compatible
 word documents or presentations, or copy a range between worksheets in
-different workbooks. In the destination, open **Paste** to keep source
+different workbooks. The icons to the right of **Tools** and **Format**
+copy the current selection or paste at the cursor. Tap the chevron to keep source
 formatting, merge it with the destination formatting, or paste unformatted
 text. The spreadsheet Paste menu offers transposition, values, formulas,
 formats and options for number formats, borders and column widths. Copy

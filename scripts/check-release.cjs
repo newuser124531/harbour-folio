@@ -69,6 +69,7 @@ assert.ok(payload.includes('/usr/share/icons/hicolor/86x86/apps/harbour-folio.pn
 assert.ok(payload.includes('/usr/share/harbour-folio/harbour-folio.svg'), 'The Folio vector logo is missing');
 assert.ok(payload.includes(converter), 'The native converter is missing');
 assert.ok(payload.includes(converter.replace(/x2t$/, 'qpdf')), 'The PDF page assembler is missing');
+assert.ok(payload.includes(converter.replace(/x2t$/, 'folio-dictionary-fetch')), 'The spelling dictionary helper is missing');
 assert.ok(payload.includes(`${notices}/qpdf/LICENSE.txt`), 'The PDF page assembler licence is missing');
 for (const file of ['LICENSE.md', 'README.ijg', 'SOURCE.txt']) {
     assert.ok(payload.includes(`${notices}/libjpeg-turbo/${file}`), `Missing JPEG notice: ${file}`);

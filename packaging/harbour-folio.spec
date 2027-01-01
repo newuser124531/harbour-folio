@@ -1,7 +1,7 @@
 %bcond_with harbour
 
 Name:           harbour-folio
-Version:        0.2.28
+Version:        0.2.30
 Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
@@ -96,6 +96,7 @@ test "$("$qpdf" --show-npages build/extract-check.pdf)" = 1
 %if %{with harbour}
 : > folio-ldd.txt
 for elf in "%{buildroot}%{_bindir}/%{name}" "%{buildroot}%{_prefix}/%{folio_runtime_path}/x2t" "%{buildroot}%{_prefix}/%{folio_runtime_path}/qpdf" \
+           "%{buildroot}%{_prefix}/%{folio_runtime_path}/folio-dictionary-fetch" \
            "%{buildroot}%{_prefix}/%{folio_library_path}"/lib*.so*; do
     if [ -L "$elf" ]; then continue; fi
     printf '%s\n' "$elf" >> folio-ldd.txt

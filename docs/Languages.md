@@ -9,7 +9,7 @@ French (France), Italian (Italy), Dutch (Netherlands) and European Portuguese.
 English text, including English tagged with a different regional variant,
 uses the British English dictionary. Install each other language you need.
 
-Folio verifies the download before activating a pack. New releases can
+A private helper downloads and verifies each pack before activation. If the helper stops unexpectedly, Settings shows an error and Folio stays open. New releases can
 offer updated packs. The previous installed pack remains usable offline
 until an update is installed. Removing a pack removes its downloaded files
 and stops checking that language. In a document, use **Tools → Spelling and

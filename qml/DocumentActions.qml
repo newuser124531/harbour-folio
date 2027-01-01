@@ -12,6 +12,9 @@ Column {
     property bool formatting
     property bool canSelectObjects
     property bool canDelete
+    property bool canCopy
+    property bool canPaste
+    property bool canShowPasteOptions
     property bool selecting
     property string saveText: qsTranslate("OfficeFish", "Save")
     property var format: ({})
@@ -19,6 +22,9 @@ Column {
     property bool canRedo
 
     signal deleteSelection()
+    signal copySelection()
+    signal pasteSelection()
+    signal showPasteOptions()
     signal edit()
     signal save()
     signal tools()
@@ -127,11 +133,14 @@ Column {
         width: parent.width
         visible: actions.editing
         height: visible ? Theme.itemSizeSmall : 0
+        readonly property real clipboardButtonWidth: Math.min(Theme.itemSizeExtraSmall, Math.max(0, Math.floor((width - 2) / 7)))
+        readonly property real commandButtonsWidth: Math.max(0, width - 3 * clipboardButtonWidth - 2)
 
         CompactButton {
+            id: toolsButton
             objectName: "openTools"
             keepTouch: true
-            width: command.width / 2
+            width: Math.floor(command.commandButtonsWidth / 2)
             height: parent.height
             text: qsTranslate("OfficeFish", "Tools")
             enabled: actions.ready
@@ -140,7 +149,7 @@ Column {
         CompactButton {
             objectName: "openFormat"
             keepTouch: true
-            width: command.width / 2
+            width: command.commandButtonsWidth - toolsButton.width
             height: parent.height
             text: actions.source ? actions.saveText : actions.pdf ? "Comments" : qsTranslate("OfficeFish", "Format")
             enabled: actions.source ? actions.canSave : actions.pdf ? actions.ready : actions.ready && actions.formatting
@@ -149,6 +158,56 @@ Column {
                 else if (actions.pdf) actions.showComments()
                 else actions.showFormat()
             }
+        }
+
+        Rectangle {
+            width: 1
+            height: Math.max(0, command.height - 2 * Theme.paddingSmall)
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.rgba(Theme.primaryColor, 0.15)
+        }
+        IconButton {
+            objectName: "quickCopy"
+            width: command.clipboardButtonWidth
+            height: command.height
+            // The stacked Silica tab icon gives Copy a distinct two-sheet shape.
+            icon.source: "image://theme/icon-m-tabs"
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTranslate("OfficeFish", "Copy")
+            Accessible.onPressAction: if (enabled) actions.copySelection()
+            enabled: actions.ready && actions.canCopy
+            preventStealing: true
+            onClicked: actions.copySelection()
+        }
+        IconButton {
+            objectName: "quickPaste"
+            width: command.clipboardButtonWidth
+            height: command.height
+            icon.source: "image://theme/icon-m-clipboard"
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTranslate("OfficeFish", "Paste")
+            Accessible.onPressAction: if (enabled) actions.pasteSelection()
+            enabled: actions.ready && actions.canPaste
+            preventStealing: true
+            onClicked: actions.pasteSelection()
+        }
+        Rectangle {
+            width: 1
+            height: Math.max(0, command.height - 2 * Theme.paddingSmall)
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.rgba(Theme.primaryColor, 0.15)
+        }
+        IconButton {
+            objectName: "quickPasteOptions"
+            width: command.clipboardButtonWidth
+            height: command.height
+            icon.source: "image://theme/icon-s-down"
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTranslate("OfficeFish", "Paste options")
+            Accessible.onPressAction: if (enabled) actions.showPasteOptions()
+            enabled: actions.ready && actions.canShowPasteOptions
+            preventStealing: true
+            onClicked: actions.showPasteOptions()
         }
     }
 }

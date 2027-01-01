@@ -1,6 +1,7 @@
 #pragma once
 
 #include "proofing.h"
+#include "proofingprocess.h"
 
 #include <QImage>
 #include <QElapsedTimer>
@@ -45,7 +46,7 @@ class Office final : public QObject
     Q_PROPERTY(QString interruptedOpen READ interruptedOpen CONSTANT)
     Q_PROPERTY(QVariantList recoveryFiles READ recoveryFiles NOTIFY recoveryFilesChanged)
     Q_PROPERTY(QVariantList proofingLanguages READ proofingLanguages NOTIFY proofingChanged)
-    Q_PROPERTY(bool proofingDownloading READ proofingDownloading NOTIFY proofingChanged)
+    Q_PROPERTY(bool proofingDownloading READ proofingDownloading NOTIFY proofingBusyChanged)
     Q_PROPERTY(bool clipboardTextAvailable READ clipboardTextAvailable NOTIFY clipboardChanged)
     Q_PROPERTY(bool selectionClipboardAvailable READ selectionClipboardAvailable NOTIFY clipboardChanged)
     Q_PROPERTY(bool worksheetClipboardAvailable READ worksheetClipboardAvailable NOTIFY clipboardChanged)
@@ -65,7 +66,7 @@ public:
     QString interruptedOpen() const { return interruptedOpen_; }
     QVariantList recoveryFiles() const;
     bool clipboardTextAvailable() const;
-    QVariantList proofingLanguages() const { return ProofingDownload::catalogue(); }
+    QVariantList proofingLanguages() const { return Proofing::catalogue(); }
     bool proofingDownloading() const { return proofing_.busy(); }
     Q_INVOKABLE void downloadProofing(int lcid);
     Q_INVOKABLE void removeProofing(int lcid);
@@ -133,6 +134,7 @@ signals:
     void recoveryFilesChanged();
     void clipboardChanged();
     void proofingChanged();
+    void proofingBusyChanged();
     void proofingDictionariesChanged();
     void externalLink(const QString &url);
     void viewNavigation(int index, double x, double y, bool link);
@@ -182,7 +184,7 @@ private:
     QString clipboardSourceSession_;
     QString clipboardEditorKind_;
     QByteArray clipboardToken_;
-    ProofingDownload proofing_;
+    ProofingProcess proofing_;
     bool clipboardPortable_ = false;
     bool richClipboardAvailable(const char *mime) const;
     QVariantMap document_;

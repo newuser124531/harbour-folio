@@ -54,7 +54,7 @@ target_compile_definitions(source_parsers PRIVATE YAML_VERSION_MAJOR=0 YAML_VERS
 
 add_executable(harbour-folio src/main.cpp src/activation.cpp src/activation.h src/localfile.h src/office.cpp src/office.h
     src/documenttemplate.cpp src/documenttemplate.h src/slidehandout.cpp src/slidehandout.h src/fixedtext.cpp src/fixedtext.h
-    src/uilanguage.cpp src/uilanguage.h src/proofing.cpp src/proofing.h src/wordcomparison.cpp src/wordcomparison.h src/pdfredaction.cpp src/pdfredaction.h
+    src/uilanguage.cpp src/uilanguage.h src/proofing.cpp src/proofing.h src/proofingprocess.cpp src/proofingprocess.h src/wordcomparison.cpp src/wordcomparison.h src/pdfredaction.cpp src/pdfredaction.h
     src/conversionprocess.cpp src/conversionprocess.h
     src/documentworker.cpp src/documentworker.h src/filepublish.cpp src/filepublish.h src/documentinput.cpp src/documentinput.h src/recovery.cpp src/recovery.h src/resources.qrc
     src/formats.cpp src/formats.h src/textencoding.cpp src/textencoding.h src/delimited.cpp src/delimited.h src/workbookcheck.cpp src/workbookcheck.h src/configsyntax.cpp src/configsyntax.h src/sourcefile.cpp src/sourcefile.h src/sourcesearch.cpp src/sourcesearch.h src/sourcestyler.cpp src/sourcestyler.h)
@@ -62,7 +62,7 @@ target_compile_definitions(harbour-folio PRIVATE OFFICEFISH_ENGINE_DIR="${OFFICE
     OFFICEFISH_EXAMPLE_DIR="${CMAKE_INSTALL_PREFIX}/share/harbour-folio/examples"
     OFFICEFISH_NOTICE_DIR="${CMAKE_INSTALL_PREFIX}/${FOLIO_LICENCE_PATH}"
     OFFICEFISH_VERSION="${PROJECT_VERSION}")
-target_link_libraries(harbour-folio PRIVATE Qt5::Core Qt5::DBus Qt5::Gui Qt5::Network Qt5::Qml Qt5::Quick PkgConfig::SAILFISH eoengine source_parsers ZLIB::ZLIB)
+target_link_libraries(harbour-folio PRIVATE Qt5::Core Qt5::DBus Qt5::Gui Qt5::Qml Qt5::Quick PkgConfig::SAILFISH eoengine source_parsers ZLIB::ZLIB)
 target_link_options(harbour-folio PRIVATE "LINKER:-rpath-link,${CORE_LIBS_DIR}")
 set_target_properties(harbour-folio PROPERTIES INSTALL_RPATH "${FOLIO_LIBRARY_DIR}")
 if(FOLIO_HARBOUR)
@@ -73,7 +73,12 @@ if(FOLIO_HARBOUR)
     install(DIRECTORY "${FOLIO_RUNTIME_LIBRARIES}/" DESTINATION "${FOLIO_LIBRARY_PATH}")
 endif()
 
+add_executable(folio-dictionary-fetch src/proofingmain.cpp src/proofing.cpp src/proofing.h
+    src/proofingdownload.cpp src/proofingdownload.h)
+target_link_libraries(folio-dictionary-fetch PRIVATE Qt5::Core Qt5::Network)
+
 install(TARGETS harbour-folio RUNTIME DESTINATION bin)
+install(TARGETS folio-dictionary-fetch RUNTIME DESTINATION "${FOLIO_ENGINE_PATH}")
 install(TARGETS eoengine LIBRARY DESTINATION "${FOLIO_LIBRARY_PATH}")
 install(DIRECTORY "${OFFICEFISH_RUNTIME_DIR}/"
         DESTINATION "${FOLIO_ENGINE_PATH}"
@@ -117,7 +122,8 @@ add_executable(officefish-system-checks EXCLUDE_FROM_ALL
 target_include_directories(officefish-system-checks PRIVATE src)
 target_link_libraries(officefish-system-checks PRIVATE Qt5::Core Threads::Threads)
 
-add_executable(folio-proofing-checks EXCLUDE_FROM_ALL tests/check-proofing.cpp src/proofing.cpp src/proofing.h)
+add_executable(folio-proofing-checks EXCLUDE_FROM_ALL tests/check-proofing.cpp src/proofing.cpp src/proofing.h
+    src/proofingdownload.cpp src/proofingdownload.h src/proofingprocess.cpp src/proofingprocess.h)
 target_include_directories(folio-proofing-checks PRIVATE src)
 target_link_libraries(folio-proofing-checks PRIVATE Qt5::Core Qt5::Network)
 

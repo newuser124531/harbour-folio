@@ -1,0 +1,106 @@
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -4116,7 +4116,7 @@
+ 	// Spell checking. sdkjs asks for words to be checked through SpellCheckApi; the requests are
+ 	// queued here and answered by the app (Hunspell) with spellResults. Languages are sdkjs'
+ 	// LCIDs; those without a dictionary are collected in "missing" for the app to download.
+-	var spelling = { languages: {}, missing: {}, queue: [], property: null };
++	var spelling = { languages: {}, missing: {}, queue: [], property: null, requestedParagraph: null };
+ 	api.SpellCheckApi = {
+ 		checkDictionary: function (lang) {
+ 			if (spelling.languages[(lang & 1023) === 9 ? 2057 : lang])
+@@ -4126,7 +4126,11 @@
+ 		},
+ 		spellCheck: function (data) { spelling.queue.push(data); },
+ 		disconnect: function () {},
+-		restart: function () { spelling.queue = []; },
++		restart: function () {
++			spelling.queue = [];
++			spelling.property = null;
++			spelling.requestedParagraph = null;
++		},
+ 		// The server's spell checker isn't used (co-editing)
+ 		init: function () {},
+ 		set_url: function () {}
+@@ -4144,7 +4148,7 @@
+ 			spelling.languages[lang] = true;
+ 			delete spelling.missing[lang];
+ 		});
+-		spelling.queue = [];
++		api.SpellCheckApi.restart();
+ 		if (api.asc_restartCheckSpelling)
+ 			api.asc_restartCheckSpelling();
+ 		continueSpellCheck();
+@@ -4160,6 +4164,40 @@
+ 			logicDocument.ContinueSpellCheck();
+ 	}
+ 
++	engine["checkSpellingAtCursor"] = function () {
++		spelling.requestedParagraph = logicDocument.GetCurrentParagraph();
++		logicDocument.Document_UpdateInterfaceState();
++	};
++
++	function checkRequestedParagraph() {
++		var paragraph = spelling.requestedParagraph;
++		if (!paragraph)
++			return;
++		if (!spellChecker.Use || !spellChecker.IsOn() || paragraph !== logicDocument.GetCurrentParagraph()) {
++			spelling.requestedParagraph = null;
++			return;
++		}
++		if (spellChecker.IsWaitingParagraph(paragraph) || !paragraph.ContinueSpellCheck(false)
++				|| spellChecker.IsWaitingParagraph(paragraph))
++			return;
++		spelling.requestedParagraph = null;
++		var checker = paragraph.GetSpellChecker();
++		// The current word is normally skipped while typing. Include it when proofing is opened.
++		checker.ResetElementsWithCurrentState();
++		checker.Check(undefined, true);
++	}
++
++	function spellingPending() {
++		if (spelling.queue.length || spelling.requestedParagraph)
++			return true;
++		if (!spellChecker.Use || !spellChecker.IsOn() || spellChecker.IsErrorsExceed())
++			return false;
++		// The SDK can leave more paragraphs to collect before it emits another request.
++		for (var id in spellChecker.CheckPara)
++			return true;
++		return false;
++	}
++
+ 	// The queued requests, as JSON: [{type, usrWords, usrLang, ...}]
+ 	engine["takeSpellRequests"] = function () {
+ 		var requests = spelling.queue.splice(0, 24);
+@@ -4169,14 +4207,12 @@
+ 	// Answers to takeSpellRequests (the requests with usrCorrect or usrSuggest); the marks are
+ 	// drawn again and the next paragraphs are checked
+ 	engine["spellResults"] = function (json) {
+-		var suggested = false;
+ 		JSON.parse(json).forEach(function (result) {
+ 			api.SpellCheck_CallBack(result);
+-			suggested = suggested || result["type"] === "suggest";
+ 		});
+-		// Suggestions for the word at the cursor reach the state through the interface state
+-		if (suggested)
+-			logicDocument.Document_UpdateInterfaceState();
++		// Checking can mark the selected word after the cursor has arrived. Refreshing here
++		// publishes the new target and lets the SDK request and then display its suggestions.
++		logicDocument.Document_UpdateInterfaceState();
+ 		allPagesChanged();
+ 		continueSpellCheck();
+ 	};
+@@ -4406,9 +4442,12 @@
+ 	};
+ 
+ 	engine["spellState"] = function () {
++		if (isPresentation || !spellChecker)
++			return null;
++		checkRequestedParagraph();
+ 		continueSpellCheck();
+ 		return {
+-			"pending": spelling.queue.length > 0,
++			"pending": spellingPending(),
+ 			"missing": Object.keys(spelling.missing).map(Number),
+ 			"word": spellingState()
+ 		};

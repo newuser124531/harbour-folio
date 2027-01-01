@@ -1920,9 +1920,12 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
         }
         session_->tools.insert("wordComparison", QVariantMap{
             {"name", QFileInfo(path).fileName()}, {"changes", compareWordText(earlierText, currentText)}});
+    } else if (command == "checkSpellingAtCursor" && session_->kind == "word" && args.isEmpty()) {
+        if (!proofingPaths_.empty())
+            error = run(engine, command);
     } else if (command == "proofingLanguage" && session_->kind == "word" && args.size() == 1) {
         const int id = args.first().toInt();
-        if (Proofing::localeName(id).isEmpty()) {
+        if (proofingPaths_.count(id) == 0) {
             fail(QStringLiteral("Choose an available proofing language."));
             return;
         }

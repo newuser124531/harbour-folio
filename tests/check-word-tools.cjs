@@ -8,6 +8,11 @@ let watermark;
 let dimensions;
 let bookmarked;
 let selection = [];
+let hasSelection = false;
+let locked = false;
+let defaultLanguage = 2057;
+let languageChanges = [];
+const cursor = {};
 function Fields() {}
 for (const field of ['Api', 'Type', 'Text', 'IsDiagonal', 'Opacity', 'TextPr',
     'FontFamily', 'FontSize', 'Color', 'Width', 'Height'])
@@ -17,6 +22,20 @@ Fields.prototype.get_Text = function () { return this.Text; };
 
 const flow = {
     CurPage: 0,
+    IsSelectionUse() { return hasSelection; },
+    Document_Is_SelectionLocked() { return locked; },
+    SaveDocumentState() { return cursor; },
+    StartAction() { languageChanges.push('begin'); },
+    MoveCursorToStartOfDocument() {},
+    SelectAll() { languageChanges.push('select body'); },
+    AddToParagraph(value) { languageChanges.push(value.Lang.Val); },
+    GetDefaultLanguage() { return defaultLanguage; },
+    SetDefaultLanguage(value) { defaultLanguage = value; },
+    Recalculate() {},
+    LoadDocumentState(state) { assert.equal(state, cursor); languageChanges.push('restore'); },
+    UpdateSelection() {},
+    UpdateInterface() {},
+    FinalizeAction() { languageChanges.push('finish'); },
     GetPageContentFrame() { return {X: 0, Y: 0, XLimit: 150, YLimit: 200}; },
     GoToBookmark(anchor) { bookmarked = anchor; },
     Document_UpdateSelectionState() {},
@@ -27,18 +46,36 @@ const flow = {
 const api = {
     WordControl: {m_oLogicDocument: flow},
     getSelectedElements() { return selection; },
+    SpellCheckApi: {restart() { languageChanges.push('restart'); }},
+    put_TextPrLang(value) { languageChanges.push(value); },
     asc_GetWatermarkProps() { return watermark || new Fields(); },
     asc_SetWatermarkProps(value) { watermark = value; },
     asc_WatermarkRemove() { watermark = undefined; },
     get_OriginalSizeImage() { return {get_ImageWidth: () => 300, get_ImageHeight: () => 200}; },
     ImgApply(value) { dimensions = value; }
 };
-const editor = {};
+const editor = {finishComposingText() {}};
 vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), {
     eoEngine: editor, Asc: {editor: api, CAscWatermarkProperties: Fields, CTextProp: Fields, asc_CImgProperty: Fields,
         c_oAscWatermarkType: {None: 'none', Text: 'text'}, c_oAscTypeSelectElement: {Image: 'image', Hyperlink: 'link'}},
-    AscCommon: {asc_CTextFontFamily: Fields, CreateAscColorCustom: () => '#a2a2a2'}
+    AscCommon: {asc_CTextFontFamily: Fields, CreateAscColorCustom: () => '#a2a2a2'},
+    AscDFH: {historydescription_Document_SetTextLang: 1},
+    AscCommonWord: {ParaTextPr: function (value) { this.Lang = value.Lang; }}
 });
+editor.proofingLanguage(2070);
+assert.deepEqual(languageChanges, ['begin', 'select body', 2070, 'restart', 'restore', 'finish']);
+assert.equal(defaultLanguage, 2070);
+hasSelection = true;
+languageChanges = [];
+editor.proofingLanguage(2057);
+assert.deepEqual(languageChanges, [2057]);
+assert.equal(defaultLanguage, 2070);
+hasSelection = false;
+locked = true;
+languageChanges = [];
+assert.throws(() => editor.proofingLanguage(2057), /protected/);
+assert.deepEqual(languageChanges, ['begin', 'select body', 'restore', 'finish']);
+assert.equal(defaultLanguage, 2070);
 editor.setWordWatermark('Draft');
 assert.deepEqual(JSON.parse(editor.wordWatermark()), {text: 'Draft', present: true});
 editor.setWordWatermark('');
@@ -54,4 +91,4 @@ selection = [{get_ObjectType: () => 'link', get_ObjectValue: () => ({
 })}];
 assert.deepEqual(JSON.parse(editor.openWordLink()), {page: 2, x: 14, y: 42});
 assert.equal(bookmarked, '_heading');
-console.log('Word tools set and remove a watermark, fit the original image dimensions and follow a hidden heading bookmark.');
+console.log('Word tools check proofing language scope, watermarks, original image dimensions and heading bookmarks.');

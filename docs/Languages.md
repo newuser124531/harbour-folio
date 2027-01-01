@@ -12,9 +12,11 @@ uses the British English dictionary. Install each other language you need.
 A private helper downloads and verifies each pack before activation. If the helper stops unexpectedly, Settings shows an error and Folio stays open. New releases can
 offer updated packs. The previous installed pack remains usable offline
 until an update is installed. Removing a pack removes its downloaded files
-and stops checking that language. In a document, use **Tools → Spelling and
-language** for suggestions and to select a language for the document or
-selected text.
+and stops checking that language. In an editable word document, open
+**Tools → Spelling and language** to change the proofing language of the
+document body and set the default for new text. Select text first to change
+only that passage. To see corrections, tap inside an underlined word or select
+it, then open the same panel. Tap a suggestion to replace the word.
 
 ## Interface
 

@@ -1,10 +1,37 @@
 (function (editor, api) {
     editor.proofingLanguage = function (lcid) {
         var document = api.WordControl.m_oLogicDocument;
-        if (document.IsSelectionUse())
+        var textLock = AscCommon.changestype_Paragraph_TextProperties;
+        editor.finishComposingText();
+        if (document.IsSelectionUse()) {
+            if (document.Document_Is_SelectionLocked(textLock))
+                throw new Error("The selected text is protected.");
             api.put_TextPrLang(lcid);
-        else
-            api.asc_setDefaultLanguage(lcid);
+            return;
+        }
+
+        // Changing only the default leaves the language tags of existing runs in place.
+        // Apply the language to the body and save the default in the same undo step.
+        var position = document.SaveDocumentState(false);
+        document.StartAction(AscDFH.historydescription_Document_SetTextLang);
+        try {
+            document.MoveCursorToStartOfDocument();
+            document.SelectAll();
+            if (document.Document_Is_SelectionLocked(textLock)
+                    || document.Document_Is_SelectionLocked(AscCommon.changestype_Document_SectPr))
+                throw new Error("The document language cannot be changed while the text is protected.");
+            document.AddToParagraph(new AscCommonWord.ParaTextPr({Lang: {Val: lcid}}));
+            if (document.GetDefaultLanguage() !== lcid) {
+                api.SpellCheckApi.restart();
+                document.SetDefaultLanguage(lcid);
+            }
+            document.Recalculate();
+        } finally {
+            document.LoadDocumentState(position, false);
+            document.UpdateSelection();
+            document.UpdateInterface();
+            document.FinalizeAction();
+        }
     };
 
     function watermark() {

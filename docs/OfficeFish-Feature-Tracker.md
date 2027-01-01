@@ -1,5 +1,11 @@
 # Newuser Folio feature tracker
 
+## 0.2.31 review
+
+| Item | Status | Scope |
+| --- | --- | --- |
+| #034 Proofing language and suggestions | Verify | Apply a proofing language to the document body or selection and show suggestions for the word at the cursor. Verify switching between British English and European Portuguese offline, replacing a misspelling, undo, and saving and reopening DOCX and ODT. |
+
 ## 0.2.28 review
 
 | Item | Status | Scope |

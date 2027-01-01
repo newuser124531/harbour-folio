@@ -14,7 +14,23 @@ Page {
             id: column
             width: parent.width
             PageHeader { title: "Spelling and language" }
-            SectionTitle { text: "At the cursor"; visible: !!page.word.word }
+            SectionTitle { text: "Suggestions"; visible: !!page.word.word }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: !!page.word.word
+                text: page.word.word || ""
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                visible: !!page.word.word && (!page.word.variants || page.word.variants.length === 0)
+                text: page.word.variants ? "No suggestions for this word." : "Finding suggestions…"
+                color: Theme.secondaryColor
+                wrapMode: Text.WordWrap
+            }
             Repeater {
                 model: page.word.variants || []
                 delegate: ToolRow {
@@ -46,7 +62,7 @@ Page {
             SectionTitle {
                 visible: page.installed.length > 0
                 text: office.document.selection && office.document.selection.length
-                    ? "Language for selected text" : "Document proofing language"
+                    ? "Language for selected text" : "Language for the document body"
             }
             Repeater {
                 model: page.installed

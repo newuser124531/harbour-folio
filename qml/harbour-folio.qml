@@ -1775,6 +1775,7 @@ ApplicationWindow {
                             onClicked: {
                                 page.hidePanel()
                                 pageStack.push(proofingPage)
+                                office.edit("checkSpellingAtCursor", [])
                             }
                         }
                         Loader { width: parent.width; sourceComponent: clipboardTools }

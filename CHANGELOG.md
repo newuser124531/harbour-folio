@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 0.2.31 — 1 January 2027
+
+- Apply the chosen proofing language to existing document body text and new typing. A text selection can retain its own language.
+- Check the word at the cursor when opening Spelling and language and show corrections as soon as they arrive.
+
 ## 0.2.30 — 1 January 2027
 
 - Add icon-only clipboard actions to the right of the editing commands. Tap the clipboard icon for the default paste or the chevron to choose a paste mode.

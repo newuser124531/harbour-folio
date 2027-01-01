@@ -46,9 +46,10 @@ The rubbish-bin button deletes the current selection.
 
 Use **Settings → Spelling dictionaries** on the Folio home screen to
 download, update or remove a dictionary. In Word documents, open **Tools →
-Spelling and language** to change the document's default proofing language
-or apply a language to selected text. Place the cursor in a flagged word to review
-suggestions. **Tools → Compare document text** shows paragraph additions
+Spelling and language** to change the proofing language of the document body
+and the default for new text. Select a passage first to change only that passage.
+Place the cursor in an underlined word or select it, then open that panel for
+corrections. **Tools → Compare document text** shows paragraph additions
 and removals against an earlier file, including current unsaved text.
 
 **Save changes** is under Document options. **Done** also offers to save

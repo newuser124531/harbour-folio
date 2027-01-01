@@ -6,20 +6,20 @@ CompactButton {
     property string glyph
     property string themeIcon
     property string fallbackText
-    property bool mirrored: false
+    property real preferredGlyphSize: Math.round(Theme.itemSizeExtraSmall * 0.53)
+    property real themeGlyphScale: 1
     readonly property real glyphSize: Math.max(0, Math.min(
-        Math.round(Theme.itemSizeExtraSmall * 0.53), width, height))
+        preferredGlyphSize, width, height))
 
     Icon {
         id: themeImage
         objectName: "themeGlyph"
         anchors.centerIn: parent
-        width: button.glyphSize
+        width: Math.min(button.glyphSize * button.themeGlyphScale, button.width, button.height)
         height: width
         sourceSize: Qt.size(width, height)
         source: button.themeIcon ? "image://theme/" + button.themeIcon : ""
         visible: status === Image.Ready
-        mirror: button.mirrored
         color: button.labelColour
     }
 
@@ -33,7 +33,6 @@ CompactButton {
         source: button.glyph ? "icons/" + button.glyph + ".svg" : ""
         // Keep the local icon ready during a theme change or a provider failure.
         visible: themeImage.status !== Image.Ready && status === Image.Ready
-        mirror: button.mirrored
         color: button.labelColour
     }
 

@@ -18,8 +18,28 @@ Column {
     property bool selecting
     property string saveText: qsTranslate("OfficeFish", "Save")
     property var format: ({})
+    property string documentKey
+    property bool updatingFormat
     property bool canUndo
     property bool canRedo
+    readonly property real toolbarGlyphSize: Math.max(0, Math.floor(Math.min(
+        Theme.iconSizeMedium, quick.buttonWidth - Theme.paddingSmall / 2,
+        command.clipboardButtonWidth - Theme.paddingSmall / 2)))
+    readonly property real currentPointSize: {
+        var size = Number(format && format.FontSize)
+        return isFinite(size) && size > 0 ? size : 0
+    }
+    property real lastPointSize: 0
+
+    // Retain the value during an in-flight refresh, then show the new selection's format.
+    function rememberPointSize() {
+        if (currentPointSize || !updatingFormat)
+            lastPointSize = currentPointSize
+    }
+
+    onCurrentPointSizeChanged: rememberPointSize()
+    onUpdatingFormatChanged: rememberPointSize()
+    onDocumentKeyChanged: lastPointSize = 0
 
     signal deleteSelection()
     signal copySelection()
@@ -66,6 +86,7 @@ Column {
             objectName: "selectObject"
             width: quick.buttonWidth
             height: quick.height
+            preferredGlyphSize: actions.toolbarGlyphSize
             visible: actions.canSelectObjects
             glyph: "select"
             fallbackText: "Select"
@@ -93,19 +114,37 @@ Column {
         }
         CompactButton {
             id: sizeButton
+            objectName: "quickFontSize"
+            readonly property real displayedPointSize: actions.currentPointSize
+                || (actions.updatingFormat ? actions.lastPointSize : 0)
+            readonly property string pointSizeText: displayedPointSize > 0
+                ? Math.round(displayedPointSize * 10) / 10 + " pt" : "Size"
             width: visible ? quick.width * 0.23 : 0
             height: quick.height
             visible: actions.showFormatting
             enabled: actions.ready && actions.formatting
-            small: true
-            text: actions.format.FontSize ? "%1 pt ▾".arg(Math.round(actions.format.FontSize * 10) / 10) : "Size ▾"
-            Accessible.name: "Font size"
+            Accessible.name: displayedPointSize > 0 ? "Font size, " + pointSizeText : "Font size"
             onClicked: actions.pickSize()
+
+            Text {
+                objectName: "pointSizeLabel"
+                anchors.centerIn: parent
+                width: Math.max(0, parent.width - Theme.paddingSmall)
+                horizontalAlignment: Text.AlignHCenter
+                text: sizeButton.pointSizeText + " ▾"
+                textFormat: Text.PlainText
+                color: sizeButton.highlighted ? Theme.highlightColor : Theme.primaryColor
+                font.pixelSize: Theme.fontSizeExtraSmall
+                minimumPixelSize: Math.max(1, Math.floor(font.pixelSize * 0.75))
+                fontSizeMode: Text.HorizontalFit
+            }
         }
         FolioIconButton {
             objectName: "undoEditorChange"
             width: quick.buttonWidth
             height: quick.height
+            preferredGlyphSize: actions.toolbarGlyphSize
+            themeIcon: "icon-m-rotate-left"
             glyph: "undo"
             fallbackText: "Undo"
             Accessible.name: "Undo"
@@ -116,6 +155,7 @@ Column {
             objectName: "deleteEditorSelection"
             width: quick.buttonWidth
             height: quick.height
+            preferredGlyphSize: actions.toolbarGlyphSize
             glyph: "delete"
             fallbackText: "Delete"
             Accessible.name: "Delete selection"
@@ -126,8 +166,9 @@ Column {
             objectName: "redoEditorChange"
             width: quick.buttonWidth
             height: quick.height
-            glyph: "undo"
-            mirrored: true
+            preferredGlyphSize: actions.toolbarGlyphSize
+            themeIcon: "icon-m-rotate-right"
+            glyph: "redo"
             fallbackText: "Redo"
             Accessible.name: "Redo"
             enabled: actions.ready && actions.canRedo
@@ -177,6 +218,8 @@ Column {
             objectName: "quickCopy"
             width: command.clipboardButtonWidth
             height: command.height
+            preferredGlyphSize: actions.toolbarGlyphSize
+            themeIcon: "icon-m-document"
             glyph: "copy"
             Accessible.name: qsTranslate("OfficeFish", "Copy")
             fallbackText: Accessible.name
@@ -188,6 +231,9 @@ Column {
             objectName: "quickPaste"
             width: command.clipboardButtonWidth
             height: command.height
+            preferredGlyphSize: actions.toolbarGlyphSize
+            // Match the apparent size of the clipboard artwork to the other buttons.
+            themeGlyphScale: 1.12
             themeIcon: "icon-m-clipboard"
             glyph: "paste"
             Accessible.name: qsTranslate("OfficeFish", "Paste")

@@ -3179,6 +3179,8 @@ ApplicationWindow {
                     selecting: page.selectingObjects
                     saveText: page.doc.copyRequired ? "Save copy" : qsTranslate("OfficeFish", "Save")
                     format: page.doc.formatting || ({})
+                    documentKey: page.sessionId
+                    updatingFormat: office.busy
                     canUndo: page.source ? sourceEditor.canUndo : !!page.doc.canUndo
                     canRedo: page.source ? sourceEditor.canRedo : !!page.doc.canRedo
                     canDelete: page.canDeleteSelection

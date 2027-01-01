@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 0.2.34 — 1 January 2027
+
+- Use Sailfish theme icons for Copy, Paste, Undo and Redo, with consistent visual sizing and distinct arrows for Undo and Redo.
+- Keep the current font size readable during editor updates and show Size when the current selection has no single size.
+
 ## 0.2.33 — 1 January 2027
 
 - Use a readable disabled colour throughout Folio's compact controls. Keep Document options visible while an inline editor is open.

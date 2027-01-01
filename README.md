@@ -1,10 +1,12 @@
 # Newuser Folio
 
-![Newuser Folio icon](packaging/harbour-folio.svg)
+<img src="packaging/harbour-folio.svg" width="96" height="96" alt="Newuser Folio icon">
 
 Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
 presentations, PDFs and source files from a single library.
+
+*New screenshots are pending.*
 
 ## Features
 
@@ -21,28 +23,31 @@ See [Compatibility](docs/Compatibility.md) for the supported formats and save op
 
 ## Installation
 
-**Harpoon.** Install the matching RPM from
-[Harpoon Releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases/latest).
-Open Harpoon, pull down the app list, select **Add app** and paste
-`https://github.com/newuser124531/harbour-folio`. Install or update through this
-entry. Enable prereleases to test a development build. If you tracked the old
-OfficeFish repository, use the updated address above. The new RPM replaces
-the OfficeFish package in an upgrade transaction.
+Folio targets Sailfish OS 5.2 on ARM64. If you tracked the old OfficeFish repository, update the Harpoon entry URL. The Folio RPM replaces the OfficeFish package during the upgrade.
 
-**GitHub.** Download the ARM64 RPM from
-[the latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest)
-on your Sailfish device and open the download in **Settings → Transfers**.
-Newuser Folio targets Sailfish OS 5.2 on ARM64.
-See [Installation and updates](docs/Installation.md) for the full steps.
+### Harpoon
+
+1. Download the Harpoon RPM for your device from [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases), then open it in Sailfish OS to install Harpoon.
+2. Open Harpoon, pull down the app list, choose **Add app** and enter `https://github.com/newuser124531/harbour-folio`.
+3. Select Newuser Folio and choose **Install** or **Update**. For test builds, enable **Include prereleases** for the entry and refresh it.
+
+### GitHub directly
+
+Open [GitHub Releases](https://github.com/newuser124531/harbour-folio/releases), choose the release or prerelease you want and download the `harbour-folio` RPM for your device. Verify it against the checksum supplied with that release and open it in Sailfish OS to install it.
+
+[Installation and updates](docs/Installation.md)
 
 ## Getting Started
 
 Open **Folio** from the app grid and choose **Open file**, **Create document**
 or a recent file. Tap **Edit** to make changes and **Done** to return to
-reading. The [user guide](docs/User-guide.md) covers the editor, file options
-and workflows shown in the [screenshot gallery](https://github.com/newuser124531/harbour-folio/tree/main/screenshots).
+reading. The [user guide](docs/User-guide.md) covers the editor, file options and common workflows.
+
+[App screenshots](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
 
 ## Development and maintenance
+
+I want to be transparent about my work on this app:
 
 - I developed my contributions with AI assistance.
 - I'm not a software developer by profession.
@@ -50,9 +55,9 @@ and workflows shown in the [screenshot gallery](https://github.com/newuser124531
 
 That disclosure applies to my contributions.
 
-Newuser Folio is provided without warranty, to the extent permitted by law.
-The full terms are in the [licence](LICENSE). Please report reproducible
-problems through [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues).
+Newuser Folio is provided as is, without warranty, to the extent permitted by applicable law. The [licence](LICENSE) sets out the warranty and liability terms.
+
+Please report reproducible problems through [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues). Include the app version, Sailfish OS version and steps to reproduce. Remove credentials and private account information before posting.
 
 ## Credits and licence
 
@@ -66,7 +71,11 @@ Newuser Folio source is licensed under the GNU Affero General Public License
 version 3 only (`AGPL-3.0-only`). Bundled components retain their own
 licences and notices. See [LICENSE](LICENSE) and [UPSTREAM.md](UPSTREAM.md).
 
+The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attribution 3.0. [Artwork and attribution](docs/BRANDING.md)
+
 ## Documentation
+
+[Documentation index](docs/README.md) · [Using Newuser Folio](docs/USING.md) · [Developing Newuser Folio](docs/DEVELOPING.md)
 
 | Using Newuser Folio | Developing Newuser Folio |
 | --- | --- |

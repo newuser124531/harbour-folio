@@ -1,5 +1,15 @@
 # Newuser Folio version history
 
+## 0.2.33 — 1 January 2027
+
+- Use a readable disabled colour throughout Folio's compact controls. Keep Document options visible while an inline editor is open.
+- Provide local fallbacks for theme icons in the editor and recent files, with a text or symbol fallback when an image cannot load.
+
+## 0.2.32 — 1 January 2027
+
+- Keep Undo and Redo visible in the editing toolbar, using a subdued colour when either action is unavailable.
+- Use overlapping document sheets for Copy, with the clipboard icon reserved for Paste.
+
 ## 0.2.31 — 1 January 2027
 
 - Apply the chosen proofing language to existing document body text and new typing. A text selection can retain its own language.

@@ -62,12 +62,13 @@ Column {
         readonly property int iconCount: 3 + (actions.canSelectObjects ? 1 : 0) + (actions.showFormatting ? 3 : 0)
         readonly property real buttonWidth: (width - sizeButton.width) / iconCount
 
-        EditorIconButton {
+        FolioIconButton {
             objectName: "selectObject"
             width: quick.buttonWidth
             height: quick.height
             visible: actions.canSelectObjects
             glyph: "select"
+            fallbackText: "Select"
             Accessible.name: actions.selecting ? "Leave object selection" : "Select objects"
             enabled: actions.ready
             primary: actions.selecting
@@ -101,27 +102,33 @@ Column {
             Accessible.name: "Font size"
             onClicked: actions.pickSize()
         }
-        EditorIconButton {
+        FolioIconButton {
+            objectName: "undoEditorChange"
             width: quick.buttonWidth
             height: quick.height
             glyph: "undo"
+            fallbackText: "Undo"
             Accessible.name: "Undo"
             enabled: actions.ready && actions.canUndo
             onClicked: actions.undo()
         }
-        EditorIconButton {
+        FolioIconButton {
             objectName: "deleteEditorSelection"
             width: quick.buttonWidth
             height: quick.height
             glyph: "delete"
+            fallbackText: "Delete"
             Accessible.name: "Delete selection"
             enabled: actions.ready && actions.canDelete
             onClicked: actions.deleteSelection()
         }
-        EditorIconButton {
+        FolioIconButton {
+            objectName: "redoEditorChange"
             width: quick.buttonWidth
             height: quick.height
-            glyph: "redo"
+            glyph: "undo"
+            mirrored: true
+            fallbackText: "Redo"
             Accessible.name: "Redo"
             enabled: actions.ready && actions.canRedo
             onClicked: actions.redo()
@@ -166,29 +173,27 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.rgba(Theme.primaryColor, 0.15)
         }
-        IconButton {
+        FolioIconButton {
             objectName: "quickCopy"
             width: command.clipboardButtonWidth
             height: command.height
-            // The stacked Silica tab icon gives Copy a distinct two-sheet shape.
-            icon.source: "image://theme/icon-m-tabs"
-            Accessible.role: Accessible.Button
+            glyph: "copy"
             Accessible.name: qsTranslate("OfficeFish", "Copy")
-            Accessible.onPressAction: if (enabled) actions.copySelection()
+            fallbackText: Accessible.name
             enabled: actions.ready && actions.canCopy
-            preventStealing: true
+            keepTouch: true
             onClicked: actions.copySelection()
         }
-        IconButton {
+        FolioIconButton {
             objectName: "quickPaste"
             width: command.clipboardButtonWidth
             height: command.height
-            icon.source: "image://theme/icon-m-clipboard"
-            Accessible.role: Accessible.Button
+            themeIcon: "icon-m-clipboard"
+            glyph: "paste"
             Accessible.name: qsTranslate("OfficeFish", "Paste")
-            Accessible.onPressAction: if (enabled) actions.pasteSelection()
+            fallbackText: Accessible.name
             enabled: actions.ready && actions.canPaste
-            preventStealing: true
+            keepTouch: true
             onClicked: actions.pasteSelection()
         }
         Rectangle {
@@ -197,16 +202,16 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.rgba(Theme.primaryColor, 0.15)
         }
-        IconButton {
+        FolioIconButton {
             objectName: "quickPasteOptions"
             width: command.clipboardButtonWidth
             height: command.height
-            icon.source: "image://theme/icon-s-down"
-            Accessible.role: Accessible.Button
+            themeIcon: "icon-s-down"
+            glyph: "down"
             Accessible.name: qsTranslate("OfficeFish", "Paste options")
-            Accessible.onPressAction: if (enabled) actions.showPasteOptions()
+            fallbackText: "▾"
             enabled: actions.ready && actions.canShowPasteOptions
-            preventStealing: true
+            keepTouch: true
             onClicked: actions.showPasteOptions()
         }
     }

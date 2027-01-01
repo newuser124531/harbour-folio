@@ -2393,13 +2393,15 @@ ApplicationWindow {
                         color: Theme.rgba(Theme.primaryColor, 0.045)
                     }
 
-                    IconButton {
+                    FolioIconButton {
                         id: closeButton
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                         width: Theme.itemSizeExtraSmall
                         height: parent.height
-                        icon.source: "image://theme/icon-m-left"
+                        themeIcon: "icon-m-left"
+                        glyph: "back"
+                        fallbackText: "‹"
                         Accessible.name: "Back"
                         enabled: !office.busy
                         onClicked: page.back()
@@ -2458,12 +2460,14 @@ ApplicationWindow {
                             enabled: !office.busy
                             onClicked: page.finishEditing()
                         }
-                        IconButton {
+                        FolioIconButton {
+                            objectName: "documentOptionsButton"
                             width: Theme.itemSizeExtraSmall
                             height: Theme.itemSizeExtraSmall
-                            icon.source: "image://theme/icon-m-top-menu"
+                            themeIcon: "icon-m-top-menu"
+                            glyph: "menu"
+                            fallbackText: "…"
                             Accessible.name: "Document options"
-                            visible: !page.composing
                             enabled: !office.busy && !page.composing
                             onClicked: page.withCommittedCell(function() { page.openPanel("Document options", documentOptions) })
                         }

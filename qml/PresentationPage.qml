@@ -274,7 +274,7 @@ Page {
                     width: parent.width / 4
                     height: parent.height
                     text: "‹"
-                    labelColour: "white"
+                    labelColour: enabled ? "white" : "#b3b3b3"
                     Accessible.name: "Previous slide"
                     enabled: presenter.position > 0
                     onClicked: presenter.move(presenter.position - 1)
@@ -283,7 +283,7 @@ Page {
                     width: parent.width / 4
                     height: parent.height
                     text: "›"
-                    labelColour: "white"
+                    labelColour: enabled ? "white" : "#b3b3b3"
                     Accessible.name: "Next slide"
                     enabled: presenter.position + 1 < presenter.slides.length
                     onClicked: presenter.move(presenter.position + 1)
@@ -292,7 +292,7 @@ Page {
                     width: parent.width / 4
                     height: parent.height
                     text: "Notes"
-                    labelColour: "white"
+                    labelColour: enabled ? "white" : "#b3b3b3"
                     primary: presenter.showNotes
                     enabled: presenter.slideIndex >= 0
                     onClicked: presenter.showNotes = !presenter.showNotes

@@ -9,7 +9,8 @@ Item {
     readonly property bool highlighted: pointer.pressed && pointer.containsMouse
     signal clicked()
     property bool small: false
-    property color labelColour: highlighted || primary ? Theme.highlightColor : Theme.primaryColor
+    property color labelColour: !enabled ? Theme.secondaryColor
+                               : highlighted || primary ? Theme.highlightColor : Theme.primaryColor
     property int labelSize: small ? Theme.fontSizeExtraSmall : Theme.fontSizeSmall
     property alias bold: caption.font.bold
     property alias italic: caption.font.italic
@@ -19,7 +20,6 @@ Item {
     height: implicitHeight
     implicitWidth: caption.implicitWidth + 2 * Theme.paddingMedium
     implicitHeight: Theme.itemSizeExtraSmall
-    opacity: enabled ? 1 : Theme.opacityLow
     Accessible.role: Accessible.Button
     Accessible.name: text
     Accessible.onPressAction: if (enabled) clicked()

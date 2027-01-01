@@ -237,12 +237,14 @@ Page {
                     elide: Text.ElideLeft
                 }
             }
-            IconButton {
+            FolioIconButton {
                 id: removeRecent
                 width: Theme.itemSizeExtraSmall
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                icon.source: "image://theme/icon-m-clear"
+                themeIcon: "icon-m-clear"
+                glyph: "clear"
+                fallbackText: "×"
                 Accessible.name: "Remove %1 from recent files".arg(modelData.name)
                 onClicked: office.removeRecentFile(modelData.path)
             }

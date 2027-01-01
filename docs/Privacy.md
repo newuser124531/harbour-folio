@@ -16,7 +16,7 @@ Sharing and print hand-offs use Sailfish OS and the destination you choose.
 External document links open in another app after confirmation. The app
 also offers links to its source and release on GitHub.
 
-When you explicitly download or update a spelling dictionary, the app
+When you download or update a spelling dictionary in Settings, the app
 retrieves files from a pinned Euro-Office revision on GitHub over HTTPS.
 The request includes the chosen dictionary filename. Proofing runs
 locally and sends no document text. Package download and update requests

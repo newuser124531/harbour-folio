@@ -109,7 +109,7 @@ Page {
         }
     }
 
-    Component { id: languages; LanguagePage {} }
+    Component { id: settings; SettingsPage {} }
     Component { id: licencesPage; LicencesPage {} }
 
     Column {
@@ -182,11 +182,7 @@ Page {
             MenuItem { text: qsTranslate("OfficeFish", "Open as text"); onClicked: pageStack.push(picker, {asText: true}) }
             MenuItem { text: qsTranslate("OfficeFish", "Example documents"); onClicked: pageStack.push(examples) }
             MenuItem { text: qsTranslate("OfficeFish", "Recovery drafts"); onClicked: pageStack.push(recovery) }
-            MenuItem {
-                text: qsTranslate("OfficeFish", "Language")
-                visible: typeof officeLanguage !== "undefined"
-                onClicked: pageStack.push(languages)
-            }
+            MenuItem { text: "Settings"; onClicked: pageStack.push(settings) }
             MenuItem { text: qsTranslate("OfficeFish", "About"); onClicked: pageStack.push(aboutPage) }
         }
         delegate: BackgroundItem {

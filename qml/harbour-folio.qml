@@ -115,6 +115,8 @@ ApplicationWindow {
             readonly property string documentPath: doc.path || ""
             readonly property bool opened: documentPath.length > 0
             readonly property bool sheet: doc.kind === "sheet"
+            readonly property bool workbook: sheet && !doc.delimited
+            readonly property bool richWord: doc.kind === "word" && doc.format !== "txt"
             readonly property string activeSheetId: sheet && doc.sheets && doc.sheets[doc.activeSheet]
                 ? (doc.sheets[doc.activeSheet].id || "") : ""
             readonly property string sheetSelection: sheet ? activeSheetId + ":" + String(doc.sheetRange || []) : ""
@@ -354,8 +356,8 @@ ApplicationWindow {
 
             function commandCatalogue() {
                 var document = !sheet && !source && !slide && !pdf
-                var rich = document && doc.format !== "txt"
-                var workbook = sheet && !doc.delimited
+                var rich = richWord
+                var workbook = page.workbook
                 var editable = editing && !doc.readOnly
                 var editReason = doc.readOnly ? "Read-only document" : "Enter editing to use this command"
                 var format = doc.formatting || ({})
@@ -412,8 +414,8 @@ ApplicationWindow {
                     function() { selectionAction("copy") })
                 add("cutSelection", "Cut selection", "Clipboard", editable && canDeleteSelection, "Select editable text, cells or an object",
                     function() { selectionAction("cut") })
-                add("pasteSelection", "Paste selection", "Clipboard", editable && canPasteSelection, "Choose an editable destination with a clipboard item",
-                    function() { selectionAction("paste") })
+                add("pasteSelection", "Paste options", "Clipboard", editable && canPasteSelection, "Choose an editable destination with a clipboard item",
+                    openPasteMenu)
                 add("deleteSelection", "Delete selection", "Editing", editable && canDeleteSelection, "Select editable text, cells or an object",
                     function() { selectionAction("delete") }, "remove rubbish bin trash")
                 add("line", "Draw a line", "Objects", (rich || workbook || slide || pdf) && editable, editReason,
@@ -440,9 +442,6 @@ ApplicationWindow {
                 add("function", "Insert spreadsheet function", "Spreadsheets", sheet && editable, "Edit a spreadsheet", insertFunction)
                 edit("copyWorksheet", "Copy cell range", "Spreadsheets", sheet && editable, "Edit a spreadsheet")
                 edit("selectSheet", "Select all cells", "Spreadsheets", sheet && editable, "Edit a spreadsheet")
-                add("paste", "Paste into worksheet", "Spreadsheets", sheet && editable && office.clipboardTextAvailable,
-                    "Edit a spreadsheet with text or cells on the clipboard",
-                    function() { withCommittedCell(function() { office.pasteWorksheet("all") }) })
                 add("review", "Tracked changes by author", "Text documents", rich && editable && !!(doc.structure || {}).hasChanges,
                     "Open a text document with tracked changes in editing mode", function() { pageStack.push(reviewChangesPage) })
                 add("comments", "Threaded comments", "Review", (rich || workbook) && editable && !!doc.commentsAvailable,
@@ -548,7 +547,7 @@ ApplicationWindow {
                 openToolSubmenu(title, toolsPage, category)
             }
 
-            function selectionAction(action) {
+            function selectionAction(action, mode) {
                 if (!editing || !controlsEnabled)
                     return
                 hidePanel()
@@ -557,10 +556,24 @@ ApplicationWindow {
                     return
                 }
                 Qt.inputMethod.commit()
-                if (action === "paste")
-                    office.pasteEditorSelection()
-                else
+                if (action === "paste") {
+                    if (sheet && mode !== "objects")
+                        withCommittedCell(function() { office.pasteWorksheet(mode || "all") })
+                    else
+                        office.pasteEditorSelection(mode === "objects" ? "" : mode || "")
+                } else {
                     office.edit(action + "EditorSelection", [])
+                }
+            }
+
+            function openPasteMenu() {
+                if (!canPasteSelection || !editing || !controlsEnabled)
+                    return
+                if (source || (pdf && !office.selectionClipboardAvailable)) {
+                    selectionAction("paste")
+                    return
+                }
+                withCommittedCell(function() { openToolSubmenu("Paste", pasteMenu) })
             }
 
             function showSlideBrowser() {
@@ -1797,12 +1810,57 @@ ApplicationWindow {
             }
             Component { id: commandSearch; CommandSearch {} }
             Component {
+                id: pasteMenu
+                SilicaListView {
+                    anchors.fill: parent
+                    clip: true
+                    model: {
+                        var options = []
+                        if (page.sheet) {
+                            if (office.selectionClipboardAvailable)
+                                options.push({label: "Keep source formatting", mode: "objects"})
+                            if (office.clipboardTextAvailable || office.worksheetClipboardAvailable) {
+                                options.push({label: "Paste all", mode: "all"})
+                                options.push({label: "Values only", mode: "values"})
+                                options.push({label: "Transpose rows and columns", mode: "transpose"})
+                            }
+                            if (office.worksheetClipboardAvailable) {
+                                options.push({label: "Formulas only", mode: "formulas"})
+                                if (page.workbook) {
+                                    options.push({label: "Formats only", mode: "formats"})
+                                    options.push({label: "Values and number formats", mode: "valuesNumberFormat"})
+                                    options.push({label: "Formulas and number formats", mode: "formulasNumberFormat"})
+                                    options.push({label: "All except borders", mode: "withoutBorders"})
+                                    options.push({label: "All with column widths", mode: "withColumnWidths"})
+                                }
+                            }
+                        } else {
+                            if (office.selectionClipboardAvailable) {
+                                options.push({label: "Keep source formatting", mode: "keep"})
+                                if (page.richWord || page.slide)
+                                    options.push({label: "Merge formatting", mode: "merge"})
+                            }
+                            if (office.clipboardTextAvailable && (!page.pdf || page.doc.pdfTyping || (page.doc.pdfField || {}).text))
+                                options.push({label: "Paste unformatted", mode: "text"})
+                        }
+                        return options
+                    }
+                    delegate: ToolRow {
+                        width: ListView.view.width
+                        title: modelData.label
+                        enabled: !office.busy
+                        onClicked: page.selectionAction("paste", modelData.mode)
+                    }
+                    VerticalScrollDecorator {}
+                }
+            }
+            Component {
                 id: clipboardTools
                 SelectionCommands {
                     canCopy: page.canCopySelection
                     canDelete: page.canDeleteSelection
                     canPaste: page.canPasteSelection
-                    onClipboardAction: page.selectionAction(action)
+                    onClipboardAction: action === "paste" ? page.openPasteMenu() : page.selectionAction(action)
                     onSearchCommands: page.openCommands()
                 }
             }
@@ -2590,10 +2648,10 @@ ApplicationWindow {
                                 onClicked: invoke(page.requestPrint)
                             }
                             ToolRow {
-                                title: "Paste text"
-                                visible: page.doc.kind === "word" && page.editing
-                                enabled: office.clipboardTextAvailable && !office.busy
-                                onClicked: invoke(page.pasteDocumentText)
+                                title: "Paste"
+                                visible: page.editing && (page.richWord || page.slide || page.sheet)
+                                enabled: page.canPasteSelection && !office.busy
+                                onClicked: invoke(page.openPasteMenu)
                             }
                             SectionTitle { text: "View" }
                             ToolRow {

@@ -1,0 +1,55 @@
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -2432,6 +2432,35 @@
+ 			api.asc_PasteData(clipboardFormat.Text, text);
+ 	};
+ 
++	// Set the formatting mode on the initial native paste. The browser's
++	// after-paste menu would undo and repeat the insertion.
++	engine["pasteStyled"] = function (mode, text, internal) {
++		engine["finishComposingText"]();
++		var props = Asc.c_oSpecialPasteProps;
++		var option = mode === "merge" ? (isPresentation ? props.destinationFormatting : props.mergeFormatting)
++			: (mode === "keep" && isPresentation ? props.sourceformatting : null);
++		if ((mode !== "merge" && mode !== "keep") || (mode === "merge" && option == null) || !internal)
++			throw new Error("This paste option needs a formatted selection.");
++		var helper = AscCommon.g_specialPasteHelper, rejected = false;
++		if (option != null) {
++			helper.specialPasteProps = option;
++			helper.Special_Paste_Start();
++		}
++		try {
++			api.asc_PasteData(clipboardFormat.Internal, internal, null, text, false,
++				function (success) { rejected = success === false; }, true,
++				function () { rejected = true; });
++			runTimers(100);
++			if (rejected || (option != null && !helper.pasteStart && helper.specialPasteStart))
++				throw new Error("The editor could not paste here. Check the selection and document protection.");
++		} finally {
++			if (!helper.pasteStart && helper.specialPasteStart) {
++				helper.Special_Paste_End();
++				helper.specialPasteProps = null;
++			}
++		}
++	};
++
+ 	// Paste through the word editor so paragraphs, Unicode and a single undo
+ 	// step follow the same rules as a plain-text paste in Euro-Office.
+ 	engine["pasteDocumentText"] = function (text) {
+@@ -5359,9 +5388,13 @@
+ 	engine["pasteWorksheet"] = edit(function (mode, text, internal) {
+ 		lastWarning = null;
+ 		var choices = {values:"pasteOnlyValues", formulas:"pasteOnlyFormula",
+-			formats:"pasteOnlyFormating", transpose:"transpose"};
+-		if (!internal && (mode === "formulas" || mode === "formats"))
+-			throw new Error("Copy a worksheet range in this document before using this paste option.");
++			formats:"pasteOnlyFormating", transpose:"transpose", valuesNumberFormat:"valueNumberFormat",
++			formulasNumberFormat:"formulaNumberFormat", withoutBorders:"formulaWithoutBorders",
++			withColumnWidths:"formulaColumnWidth"};
++		if (mode !== "all" && !Object.prototype.hasOwnProperty.call(choices, mode))
++			throw new Error("Unknown worksheet paste option.");
++		if (!internal && mode !== "all" && mode !== "values" && mode !== "transpose")
++			throw new Error("Copy a worksheet range before using this paste option.");
+ 		var helper = AscCommon.g_specialPasteHelper;
+ 		var special = internal && choices[mode];
+ 		if (special) {

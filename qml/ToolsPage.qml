@@ -704,24 +704,6 @@ Item {
             SectionTitle { text: "Cells"; visible: tools.sheet }
             ToolRow { title: "Copy range"; visible: tools.sheet; onClicked: tools.edit("copyWorksheet") }
             ToolRow {
-                title: "Paste range"
-                visible: tools.sheet
-                enabled: office.clipboardTextAvailable || office.worksheetClipboardAvailable
-                onClicked: office.pasteWorksheet("all")
-            }
-            ToolRow {
-                title: "Paste options"
-                visible: tools.sheet
-                enabled: office.clipboardTextAvailable || office.worksheetClipboardAvailable
-                onClicked: {
-                    var choices = [{label:"Values", value:"values"}, {label:"Transpose rows and columns", value:"transpose"}]
-                    if (office.worksheetClipboardAvailable)
-                        choices = choices.concat([{label:"Formulas", value:"formulas"}, {label:"Formats", value:"formats"}])
-                    pageStack.push(choicePage, {title:title, choices:choices,
-                        choose:function(value) { office.pasteWorksheet(value) }})
-                }
-            }
-            ToolRow {
                 title: "Workbook data"
                 visible: tools.workbook
                 onClicked: pageStack.push(dataPage)

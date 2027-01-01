@@ -68,6 +68,7 @@ public:
     QVariantList proofingLanguages() const { return ProofingDownload::catalogue(); }
     bool proofingDownloading() const { return proofing_.busy(); }
     Q_INVOKABLE void downloadProofing(int lcid);
+    Q_INVOKABLE void removeProofing(int lcid);
     bool worksheetClipboardAvailable() const;
     bool selectionClipboardAvailable() const;
 
@@ -110,7 +111,7 @@ public:
     Q_INVOKABLE void requestTiles(const QVariantList &viewport);
     Q_INVOKABLE void pasteWorksheet(const QString &mode);
     Q_INVOKABLE void pasteDocumentText();
-    Q_INVOKABLE void pasteEditorSelection();
+    Q_INVOKABLE void pasteEditorSelection(const QString &mode = QString());
     Q_INVOKABLE void input(const QString &command, const QVariantList &arguments);
     Q_INVOKABLE void synchronizeInput();
     Q_INVOKABLE void clearRecentFiles();
@@ -132,7 +133,7 @@ signals:
     void recoveryFilesChanged();
     void clipboardChanged();
     void proofingChanged();
-    void proofingInstalled();
+    void proofingDictionariesChanged();
     void externalLink(const QString &url);
     void viewNavigation(int index, double x, double y, bool link);
     void notice(const QString &message, bool error);

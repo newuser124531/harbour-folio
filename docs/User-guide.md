@@ -36,14 +36,17 @@ to return to Tools.
 Use **Tools → Find a command** to search by action or category. **Copy**,
 **Cut** and **Paste** are in Tools. Copy formatted text between compatible
 word documents or presentations, or copy a range between worksheets in
-different workbooks. In the destination, choose **Paste** for formatting
-and formulas, or **Paste text** for plain text. Copy drawings and pictures
-within the same editing session. Plain text uses the system clipboard.
+different workbooks. In the destination, open **Paste** to keep source
+formatting, merge it with the destination formatting, or paste unformatted
+text. The spreadsheet Paste menu offers transposition, values, formulas,
+formats and options for number formats, borders and column widths. Copy
+drawings and pictures within the same editing session. Plain text uses the system clipboard.
 The rubbish-bin button deletes the current selection.
 
-In Word documents, open **Tools → Spelling and language** to download a
-dictionary, change the document's default proofing language or apply a
-language to selected text. Place the cursor in a flagged word to review
+Use **Settings → Spelling dictionaries** on the Folio home screen to
+download, update or remove a dictionary. In Word documents, open **Tools →
+Spelling and language** to change the document's default proofing language
+or apply a language to selected text. Place the cursor in a flagged word to review
 suggestions. **Tools → Compare document text** shows paragraph additions
 and removals against an earlier file, including current unsaved text.
 

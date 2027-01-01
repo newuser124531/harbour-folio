@@ -1,0 +1,153 @@
+#include "proofing.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QEventLoop>
+#include <QFile>
+#include <QFileInfo>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+
+#include <algorithm>
+#include <cstring>
+
+namespace {
+class Reply final : public QNetworkReply
+{
+public:
+    Reply(const QNetworkRequest &request, QByteArray bytes, bool offline, QObject *parent)
+        : QNetworkReply(parent), bytes_(std::move(bytes))
+    {
+        setRequest(request);
+        setUrl(request.url());
+        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, 200);
+        open(QIODevice::ReadOnly);
+        QTimer::singleShot(0, this, [this, offline] {
+            if (offline)
+                setError(QNetworkReply::HostNotFoundError, QStringLiteral("Offline"));
+            else
+                emit readyRead();
+            if (!isFinished()) {
+                setFinished(true);
+                emit finished();
+            }
+        });
+    }
+
+    void abort() override
+    {
+        setError(QNetworkReply::OperationCanceledError, QStringLiteral("Aborted"));
+        setFinished(true);
+        emit finished();
+    }
+
+    qint64 bytesAvailable() const override { return bytes_.size() - offset_ + QNetworkReply::bytesAvailable(); }
+
+protected:
+    qint64 readData(char *dest, qint64 maximum) override
+    {
+        const auto count = std::min(maximum, qint64(bytes_.size()) - offset_);
+        if (count <= 0)
+            return -1;
+        std::memcpy(dest, bytes_.constData() + offset_, size_t(count));
+        offset_ += count;
+        return count;
+    }
+
+private:
+    QByteArray bytes_;
+    qint64 offset_ = 0;
+};
+
+class TestNetwork final : public QNetworkAccessManager
+{
+public:
+    QByteArray bytes;
+    QString fixtures;
+    bool offline = false;
+
+protected:
+    QNetworkReply *createRequest(Operation, const QNetworkRequest &request, QIODevice *) override
+    {
+        if (fixtures.isEmpty())
+            return new Reply(request, bytes, offline, this);
+        QFile file(QDir(fixtures).filePath(request.url().fileName()));
+        return new Reply(request, file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray(), false, this);
+    }
+};
+
+bool writeFile(const QString &path, const QByteArray &data)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(data) == data.size();
+}
+
+bool checkDownload(ProofingDownload &download, const QString &expected)
+{
+    QEventLoop loop;
+    QTimer watchdog;
+    watchdog.setSingleShot(true);
+    QObject::connect(&watchdog, &QTimer::timeout, &loop, &QEventLoop::quit);
+    int completions = 0;
+    QString result;
+    const auto connection = QObject::connect(&download, &ProofingDownload::finished, &loop, [&](const QString &error) {
+        ++completions;
+        result = error;
+        loop.quit();
+    });
+    watchdog.start(3000);
+    download.start(2057);
+    if (completions == 0)
+        loop.exec();
+    QCoreApplication::processEvents();
+    QObject::disconnect(connection);
+    return completions == 1 && !download.busy() && result == expected;
+}
+}
+
+int main(int argc, char **argv)
+{
+    QTemporaryDir storage;
+    if (!storage.isValid())
+        return 1;
+    qputenv("XDG_DATA_HOME", QFile::encodeName(storage.path()));
+    QCoreApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("folio-proofing-check"));
+
+    const QString root = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+                             .filePath(QStringLiteral("proofing/en_GB"));
+    const QByteArray oldRevision(40, 'a');
+    const QString old = QDir(root).filePath(QString::fromLatin1(oldRevision));
+    if (!QDir().mkpath(old) || !writeFile(old + "/en_GB.aff", "previous")
+            || !writeFile(old + "/en_GB.dic", "previous")
+            || !writeFile(root + "/active", oldRevision))
+        return 2;
+
+    TestNetwork network;
+    ProofingDownload download(nullptr, &network);
+    network.bytes = QByteArray(40000, 'x');
+    if (!checkDownload(download, QStringLiteral("The dictionary download exceeded its expected size.")))
+        return 3;
+    network.offline = true;
+    network.bytes.clear();
+    if (!checkDownload(download, QStringLiteral("Could not download the dictionary from Euro-Office. Try again when connected.")))
+        return 4;
+    network.offline = false;
+    network.bytes = "invalid";
+    if (!checkDownload(download, QStringLiteral("The downloaded dictionary did not pass verification."))
+            || ProofingDownload::installedDirectory(2057) != old)
+        return 5;
+    if (argc > 1) {
+        network.fixtures = QString::fromLocal8Bit(argv[1]);
+        if (!checkDownload(download, {}) || ProofingDownload::installedDirectory(2057).isEmpty()
+                || ProofingDownload::installedDirectory(2057) == old)
+            return 6;
+    }
+    if (!download.remove(2057).isEmpty() || !ProofingDownload::installedDirectory(2057).isEmpty()
+            || QFileInfo::exists(root))
+        return 7;
+    return 0;
+}

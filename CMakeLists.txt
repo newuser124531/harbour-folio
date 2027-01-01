@@ -117,6 +117,10 @@ add_executable(officefish-system-checks EXCLUDE_FROM_ALL
 target_include_directories(officefish-system-checks PRIVATE src)
 target_link_libraries(officefish-system-checks PRIVATE Qt5::Core Threads::Threads)
 
+add_executable(folio-proofing-checks EXCLUDE_FROM_ALL tests/check-proofing.cpp src/proofing.cpp src/proofing.h)
+target_include_directories(folio-proofing-checks PRIVATE src)
+target_link_libraries(folio-proofing-checks PRIVATE Qt5::Core Qt5::Network)
+
 add_executable(folio-review-checks EXCLUDE_FROM_ALL tests/check-review-tools.cpp
     src/wordcomparison.cpp src/pdfredaction.cpp)
 target_include_directories(folio-review-checks PRIVATE src)

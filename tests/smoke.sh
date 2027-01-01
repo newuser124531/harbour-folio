@@ -272,6 +272,8 @@ grep -Fq 'OfficeFish page content edited' pdf-edit.log
 check edited-page.pdf pdf-content-reopen.js reopened-page.pdf | tee pdf-reopen.log
 grep -Fq 'OfficeFish page content reopened' pdf-reopen.log
 check source.xlsx sheet.js saved.xlsx
+check source.xlsx "$test_sources/sheet-paste-options.js" sheet-paste-options.xlsx | tee sheet-paste-options.log
+grep -Fq 'Folio worksheet paste options checked' sheet-paste-options.log
 check saved.xlsx sheet-tabs.js named-tabs.xlsx
 check source.xlsx sheet.js source.ods
 check source.ods sheet.js saved.ods

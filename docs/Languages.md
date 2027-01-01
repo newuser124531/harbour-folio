@@ -2,7 +2,7 @@
 
 ## Proofing
 
-**Tools → Spelling and language** offers optional dictionaries from a pinned
+From the home screen, open **Settings → Spelling dictionaries** to download, update or remove optional dictionaries from a pinned
 [Euro-Office dictionaries revision](https://github.com/Euro-Office/dictionaries/tree/4743579990510ca71f443abf8a20d584d41be9dd).
 The first catalogue has British English, German (Germany), Spanish (Spain),
 French (France), Italian (Italy), Dutch (Netherlands) and European Portuguese.
@@ -11,12 +11,14 @@ uses the British English dictionary. Install each other language you need.
 
 Folio verifies the download before activating a pack. New releases can
 offer updated packs. The previous installed pack remains usable offline
-until an update is installed. These packs check spelling and offer
-suggestions.
+until an update is installed. Removing a pack removes its downloaded files
+and stops checking that language. In a document, use **Tools → Spelling and
+language** for suggestions and to select a language for the document or
+selected text.
 
 ## Interface
 
-Pull down the library menu and open **Language**. Choose a language or
+Pull down the library menu and open **Settings → Language**. Choose a language or
 **Follow system**, then restart Newuser Folio. The 47 choices match AtlasFish
 and DriveFish. The library and common editor controls have translations.
 Specialised controls and messages use British English where translations

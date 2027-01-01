@@ -4,16 +4,8 @@ import Sailfish.Silica 1.0
 Page {
     id: page
     allowedOrientations: Orientation.All
-    property string downloadMessage
-    property bool downloadError: false
-
-    Connections {
-        target: office
-        onNotice: if (page.status === PageStatus.Active) {
-            page.downloadMessage = message
-            page.downloadError = error
-        }
-    }
+    readonly property var installed: office.proofingLanguages.filter(function(pack) { return pack.installed })
+    readonly property var word: office.document.proofingWord || ({})
 
     SilicaFlickable {
         anchors.fill: parent
@@ -22,16 +14,9 @@ Page {
             id: column
             width: parent.width
             PageHeader { title: "Spelling and language" }
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
-                wrapMode: Text.WordWrap
-                text: "Download dictionaries from Euro-Office. Installed dictionaries work offline. English uses British spelling."
-                color: Theme.secondaryColor
-            }
-            SectionTitle { text: "At the cursor" }
+            SectionTitle { text: "At the cursor"; visible: !!page.word.word }
             Repeater {
-                model: (office.document.proofingWord || {}).variants || []
+                model: page.word.variants || []
                 delegate: ToolRow {
                     title: modelData
                     enabled: !office.busy
@@ -43,49 +28,38 @@ Page {
             }
             ToolRow {
                 title: "Ignore this word"
-                visible: !!(office.document.proofingWord || {}).word
+                visible: !!page.word.word
                 enabled: !office.busy
                 onClicked: {
                     office.edit("ignoreMisspelled", [false])
                     pageStack.pop()
                 }
             }
-            SectionTitle { text: "Dictionaries" }
             Label {
-                visible: office.proofingDownloading || !!page.downloadMessage
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: office.proofingDownloading ? "Downloading dictionary…" : page.downloadMessage
-                color: page.downloadError ? Theme.errorColor : Theme.secondaryColor
+                visible: page.installed.length === 0
+                text: "Install dictionaries under Settings on the Folio home screen."
+                color: Theme.secondaryColor
                 wrapMode: Text.WordWrap
             }
+            SectionTitle {
+                visible: page.installed.length > 0
+                text: office.document.selection && office.document.selection.length
+                    ? "Language for selected text" : "Document proofing language"
+            }
             Repeater {
-                model: office.proofingLanguages
+                model: page.installed
                 delegate: ToolRow {
                     title: modelData.label
-                    detail: !modelData.installed ? "Download" : modelData.update ? "Update available" : "Installed"
-                    enabled: !office.proofingDownloading && !office.busy
-                    onClicked: pageStack.push(languageActions, { pack: modelData })
+                    enabled: !office.busy
+                    onClicked: {
+                        office.edit("proofingLanguage", [modelData.id])
+                        pageStack.pop()
+                    }
                 }
             }
         }
         VerticalScrollDecorator {}
-    }
-
-    Component {
-        id: languageActions
-        ChoicePage {
-            property var pack
-            title: pack.label
-            choices: [{label: "Set as proofing language", value: "select"},
-                      {label: pack.installed && !pack.update ? "Reinstall dictionary"
-                              : pack.update ? "Update dictionary" : "Download dictionary", value: "download"}]
-            choose: function(action) {
-                if (action === "download")
-                    office.downloadProofing(pack.id)
-                else
-                    office.edit("proofingLanguage", [pack.id])
-            }
-        }
     }
 }

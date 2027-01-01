@@ -1,8 +1,8 @@
 %bcond_with harbour
 
 Name:           harbour-folio
-Version:        0.2.27
-Release:        2
+Version:        0.2.28
+Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
 URL:            https://github.com/newuser124531/harbour-folio
@@ -72,10 +72,11 @@ sed -i '/^Permissions=/s/;Sharing;/;/' %{buildroot}%{_datadir}/applications/%{na
 %check
 bash scripts/desktop-mime.sh --check
 cmake --build build --parallel 2 --target officefish-format-checks officefish-input-checks officefish-system-checks \
-    officefish-engine-converter-check folio-review-checks
+    officefish-engine-converter-check folio-review-checks folio-proofing-checks
 ./build/officefish-format-checks "$PWD"
 ./build/officefish-input-checks
 ./build/officefish-system-checks
+./build/folio-proofing-checks
 ./build/folio-review-checks build/redaction-check.pdf
 qpdf="%{buildroot}%{_prefix}/%{folio_runtime_path}/qpdf"
 "$qpdf" --check build/redaction-check.pdf
@@ -86,6 +87,7 @@ test "$("$qpdf" --show-npages build/extract-check.pdf)" = 1
 "%{_officefish_node}" tests/check-page-anchor.cjs qml/DocumentCanvas.qml qml/harbour-folio.qml
 "%{_officefish_node}" tests/check-presentation.cjs qml/PresentationNavigation.js
 "%{_officefish_node}" tests/check-word-tools.cjs src/word-tools.js
+"%{_officefish_node}" tests/check-paste-options.cjs "%{_officefish_engine_source}/src/engine.js"
 "%{_officefish_node}" tests/check-offline-tools.cjs packaging/patches/offline-tools.patch
 "%{_officefish_node}" tests/check-pdf-object-controls.cjs packaging/patches/editor-interactions.patch
 "%{_officefish_node}" tests/check-pdf-direct-editing.cjs "%{_officefish_engine_source}/src/pdf.js"

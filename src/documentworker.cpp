@@ -1725,13 +1725,16 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             }
             redraw = true;
         }
-    } else if (command == "pasteEditorSelection" && args.size() == 2) {
+    } else if (command == "pasteEditorSelection" && args.size() == 3) {
         const QString payload = richClipboard(args.at(1).toString(), false);
         if (payload.isEmpty()) {
             fail(QStringLiteral("Copy the formatted selection again or paste as text."));
             return;
         }
-        error = run(engine, "paste", {args.first(), payload});
+        const QString mode = args.at(2).toString();
+        const bool styled = (session_->kind == "word" || session_->kind == "slide") && !mode.isEmpty();
+        error = styled ? run(engine, "pasteStyled", {mode, args.first(), payload})
+                       : run(engine, "paste", {args.first(), payload});
         redraw = true;
     } else if (command == "pasteWorksheet" && session_->kind == "sheet" && args.size() == 3) {
         const QString mode = args.at(0).toString();

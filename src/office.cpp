@@ -84,14 +84,12 @@ void FrameProvider::removeFrame(const QString &id)
 Office::Office(FrameProvider *provider, QObject *parent)
     : QObject(parent), provider_(provider), worker_(new DocumentWorker)
 {
-    connect(this, &Office::proofingInstalled, worker_, &DocumentWorker::loadProofing);
-    connect(&proofing_, &ProofingDownload::finished, this, [this](bool success) {
-        if (success)
-            emit proofingInstalled();
+    connect(this, &Office::proofingDictionariesChanged, worker_, &DocumentWorker::loadProofing);
+    connect(&proofing_, &ProofingDownload::finished, this, [this](const QString &error) {
+        if (error.isEmpty())
+            emit proofingDictionariesChanged();
         emit proofingChanged();
-        emit notice(success ? QStringLiteral("Spelling dictionary installed.")
-                            : QStringLiteral("Could not download or verify the spelling dictionary. Try again when connected."),
-                    !success);
+        emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary installed.") : error, !error.isEmpty());
     });
     interruptedOpen_ = OpenAttempt::recover();
     const QString preferences = recentSettingsFile();
@@ -728,6 +726,16 @@ void Office::downloadProofing(int lcid)
     emit proofingChanged();
 }
 
+void Office::removeProofing(int lcid)
+{
+    if (proofing_.busy())
+        return;
+    const QString error = proofing_.remove(lcid);
+    emit proofingDictionariesChanged();
+    emit proofingChanged();
+    emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary removed.") : error, !error.isEmpty());
+}
+
 bool Office::clipboardTextAvailable() const
 {
     const auto *clipboard = QGuiApplication::clipboard();
@@ -753,19 +761,23 @@ bool Office::selectionClipboardAvailable() const
     return richClipboardAvailable(SelectionClipboard);
 }
 
-void Office::pasteEditorSelection()
+void Office::pasteEditorSelection(const QString &mode)
 {
     if (busy_ || document_.value("readOnly").toBool())
         return;
+    if (mode == "text") {
+        pasteDocumentText();
+        return;
+    }
     const auto *clipboard = QGuiApplication::clipboard();
     const auto *data = clipboard ? clipboard->mimeData() : nullptr;
     if (!data)
         return;
     if (selectionClipboardAvailable())
-        edit("pasteEditorSelection", {data->text(), QString::fromUtf8(data->data(SelectionClipboard))});
-    else if (document_.value("kind") == "sheet")
+        edit("pasteEditorSelection", {data->text(), QString::fromUtf8(data->data(SelectionClipboard)), mode});
+    else if (mode.isEmpty() && document_.value("kind") == "sheet")
         pasteWorksheet("all");
-    else
+    else if (mode.isEmpty())
         pasteDocumentText();
 }
 
@@ -776,7 +788,7 @@ bool Office::worksheetClipboardAvailable() const
 
 void Office::pasteWorksheet(const QString &mode)
 {
-    if (busy_ || document_.value("kind") != "sheet")
+    if (busy_ || document_.value("kind") != "sheet" || document_.value("readOnly").toBool())
         return;
     auto *clipboard = QGuiApplication::clipboard();
     const auto *data = clipboard ? clipboard->mimeData() : nullptr;

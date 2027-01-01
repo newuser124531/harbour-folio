@@ -1,5 +1,11 @@
 # Newuser Folio version history
 
+## 0.2.28 — 1 January 2027
+
+- Manage spelling dictionary downloads, updates and removal from Settings on the home screen. Handle download errors and interrupted replies without abandoning the installed dictionary.
+- Choose unformatted text, merged formatting or source formatting from the Paste menu. In spreadsheets, choose values, formulas, formats, transposition and variants with number formats, borders or column widths.
+- Record Jolla checks for PDF merge, page extraction, redaction and rich paste.
+
 ## 0.2.27 — 1 January 2027
 
 - RPM revision 2 links the Sailfish SDK’s static JPEG library into QPDF for Harbour and includes the JPEG licence notices.

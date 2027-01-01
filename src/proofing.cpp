@@ -4,7 +4,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QPointer>
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -130,13 +132,28 @@ QVariantList ProofingDownload::catalogue()
     return entries;
 }
 
+ProofingDownload::ProofingDownload(QObject *parent, QNetworkAccessManager *network)
+    : QObject(parent), network_(network ? network : new QNetworkAccessManager(this))
+{
+    timeout_.setSingleShot(true);
+    connect(&timeout_, &QTimer::timeout, this, [this] {
+        stopReply();
+        finish(QStringLiteral("The dictionary download timed out. Try again when connected."));
+    });
+}
+
+ProofingDownload::~ProofingDownload()
+{
+    stopReply();
+}
+
 void ProofingDownload::start(int lcid)
 {
     if (busy())
         return;
     const auto *pack = language(lcid);
     if (!pack || packRoot(*pack).isEmpty()) {
-        emit finished(false);
+        emit finished(QStringLiteral("Could not prepare a folder for this dictionary."));
         return;
     }
     lcid_ = lcid;
@@ -146,65 +163,117 @@ void ProofingDownload::start(int lcid)
     next();
 }
 
+QString ProofingDownload::remove(int lcid)
+{
+    const auto *pack = language(lcid);
+    if (!pack || packRoot(*pack).isEmpty() || busy())
+        return QStringLiteral("The dictionary cannot be removed right now.");
+
+    QDir root(packRoot(*pack));
+    const QString active = root.filePath(QStringLiteral("active"));
+    if (QFileInfo::exists(active) && !QFile::remove(active))
+        return QStringLiteral("Could not deactivate the dictionary.");
+    if (root.exists() && !root.removeRecursively())
+        return QStringLiteral("The dictionary was deactivated, but some downloaded files could not be removed.");
+    return {};
+}
+
 void ProofingDownload::next()
 {
     const auto &pack = *language(lcid_);
-    const int index = index_;
-    const Asset &asset = pack.assets.at(index);
+    const Asset &asset = pack.assets.at(index_);
     const QUrl url(QStringLiteral("https://raw.githubusercontent.com/Euro-Office/dictionaries/%1/%2/%3")
                        .arg(QLatin1String(Revision), QLatin1String(pack.locale), QLatin1String(asset.name)));
     QNetworkRequest request(url);
     request.setRawHeader("Accept", "application/octet-stream");
-    auto *reply = network_.get(request);
-    auto *timer = new QTimer(reply);
-    timer->setSingleShot(true);
-    connect(timer, &QTimer::timeout, reply, &QNetworkReply::abort);
-    timer->start(60000);
-    const auto collect = [this, reply, index, limit = asset.size] {
-        auto &bytes = files_[index];
-        if (bytes.size() <= limit)
-            bytes += reply->read(limit + 1 - bytes.size());
-        if (bytes.size() > limit && reply->isRunning())
-            reply->abort();
-    };
-    connect(reply, &QIODevice::readyRead, this, collect);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, collect, index] {
-        collect();
-        const auto &pack = *language(lcid_);
-        const bool ok = reply->error() == QNetworkReply::NoError
-            && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200
-            && verified(files_.at(index), pack.assets.at(index));
-        reply->deleteLater();
-        if (!ok) {
-            finish(false);
-            return;
+    reply_ = network_->get(request);
+    reply_->setReadBufferSize(64 * 1024);
+    const QPointer<QNetworkReply> reply(reply_);
+    connect(reply_, &QIODevice::readyRead, this, [this, reply] {
+        if (reply && reply == reply_ && !readReply(reply)) {
+            stopReply();
+            finish(QStringLiteral("The dictionary download exceeded its expected size."));
         }
-        ++index_;
-        if (index_ < int(pack.assets.size())) {
-            next();
-            return;
-        }
-        const QDir root(packRoot(pack));
-        const QString target = root.filePath(QLatin1String(Revision));
-        if (!QDir().mkpath(target)) {
-            finish(false);
-            return;
-        }
-        for (int i = 0; i < int(pack.assets.size()); ++i) {
-            const QString path = QDir(target).filePath(QLatin1String(pack.assets.at(i).name));
-            if (!writeFile(path, files_.at(i))) {
-                finish(false);
-                return;
-            }
-        }
-        // Keep the previous pack active if a download or write fails.
-        finish(writeFile(root.filePath(QStringLiteral("active")), QByteArray(Revision)));
     });
+    connect(reply_, &QNetworkReply::finished, this, [this, reply] {
+        if (reply)
+            complete(reply);
+    }, Qt::QueuedConnection);
+    if (reply_->isFinished())
+        QTimer::singleShot(0, this, [this, reply] { if (reply) complete(reply); });
+    timeout_.start(60000);
 }
 
-void ProofingDownload::finish(bool success)
+bool ProofingDownload::readReply(QNetworkReply *reply)
+{
+    auto &bytes = files_[index_];
+    const int limit = language(lcid_)->assets.at(index_).size;
+    bytes += reply->read(limit + 1 - bytes.size());
+    return bytes.size() <= limit;
+}
+
+void ProofingDownload::complete(QNetworkReply *reply)
+{
+    if (reply != reply_)
+        return;
+
+    timeout_.stop();
+    reply_ = nullptr;
+    const auto &pack = *language(lcid_);
+    const bool fits = readReply(reply);
+    const bool received = reply->error() == QNetworkReply::NoError
+        && reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200;
+    reply->deleteLater();
+    if (!received) {
+        finish(QStringLiteral("Could not download the dictionary from Euro-Office. Try again when connected."));
+        return;
+    }
+    if (!fits || !verified(files_.at(index_), pack.assets.at(index_))) {
+        finish(QStringLiteral("The downloaded dictionary did not pass verification."));
+        return;
+    }
+    ++index_;
+    if (index_ < int(pack.assets.size())) {
+        next();
+        return;
+    }
+
+    const QDir root(packRoot(pack));
+    const QDir target(root.filePath(QLatin1String(Revision)));
+    const QString writeError = QStringLiteral("Could not save the dictionary.");
+    if (!QDir().mkpath(target.path())) {
+        finish(writeError);
+        return;
+    }
+    for (int i = 0; i < int(pack.assets.size()); ++i) {
+        const QString path = target.filePath(QLatin1String(pack.assets.at(i).name));
+        if (!writeFile(path, files_.at(i))) {
+            finish(writeError);
+            return;
+        }
+    }
+    // Keep the previous revision active until every new asset has been saved.
+    finish(writeFile(root.filePath(QStringLiteral("active")), QByteArray(Revision)) ? QString() : writeError);
+}
+
+void ProofingDownload::stopReply()
+{
+    timeout_.stop();
+    if (!reply_)
+        return;
+
+    auto *reply = reply_;
+    // Qt can emit finished directly from abort(). Detach this reply first.
+    reply_ = nullptr;
+    disconnect(reply, nullptr, this, nullptr);
+    reply->abort();
+    reply->deleteLater();
+}
+
+void ProofingDownload::finish(const QString &error)
 {
     files_.clear();
+    index_ = 0;
     lcid_ = 0;
-    emit finished(success);
+    emit finished(error);
 }

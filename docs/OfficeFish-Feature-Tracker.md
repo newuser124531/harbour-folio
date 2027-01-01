@@ -1,5 +1,14 @@
 # Newuser Folio feature tracker
 
+## 0.2.28 review
+
+| Item | Status | Scope |
+| --- | --- | --- |
+| #126 Paste modes | Verify | Cross-file rich paste was confirmed on the Jolla in 0.2.27. Check the new Paste menu and confirm destination formatting, recalculated values, relative formulas and transposition. |
+| #034 Dictionaries | Verify | Move management into Settings. Retry a failed download, download and remove two dictionaries, then verify spelling offline after reopening the app. |
+| #085 Merge and extract | Partial | Merge and page extraction were confirmed on the Jolla. One-step split and full document-level fidelity remain open. |
+| #092 Redaction | Device-tested | The image-only redaction export worked on the Jolla. Host checks cover portrait and landscape mask pixels. |
+
 ## 0.2.27 review
 
 | Item | Status | Scope |

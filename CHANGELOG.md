@@ -1,5 +1,9 @@
 # Newuser Folio version history
 
+## 0.2.24
+
+- Refresh the repository documentation and Newuser artwork.
+
 ## 0.2.23
 
 - Use an editable SVG for the Folio logo and export the Sailfish launcher

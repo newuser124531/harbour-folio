@@ -1,5 +1,5 @@
 Name:           harbour-folio
-Version:        0.2.23
+Version:        0.2.24
 Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only

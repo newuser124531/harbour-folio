@@ -6,12 +6,6 @@
 
 class QQuickView;
 
-namespace OfficeFishBus {
-const QString Name = QStringLiteral("newuser124531.harbour-officefish");
-const QString Path = QStringLiteral("/newuser124531/harbour_officefish");
-const QString Interface = QStringLiteral("org.freedesktop.Application");
-}
-
 class DocumentActivation : public QObject
 {
     Q_OBJECT

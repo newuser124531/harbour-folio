@@ -150,7 +150,7 @@ Page {
             y: presenter.transition.type === 2 && !presenter.horizontalTransition ? -presenter.side * height * presenter.progress : 0
             fillMode: Image.PreserveAspectFit
             cache: false
-            source: presenter.previousFrame ? "image://officefish/" + presenter.previousFrame.id : ""
+            source: presenter.previousFrame ? "image://harbour-folio/" + presenter.previousFrame.id : ""
         }
         Item {
             id: reveal
@@ -170,7 +170,7 @@ Page {
                 opacity: presenter.transition.type === 1 ? presenter.progress : 1
                 fillMode: Image.PreserveAspectFit
                 cache: false
-                source: presenter.frame ? "image://officefish/" + presenter.frame : ""
+                source: presenter.frame ? "image://harbour-folio/" + presenter.frame : ""
             }
         }
         Text {
@@ -232,7 +232,7 @@ Page {
             anchors.top: parent.top
             width: notes.width * 0.30
             height: notes.height
-            source: presenter.nextTile ? "image://officefish/" + presenter.nextTile : ""
+            source: presenter.nextTile ? "image://harbour-folio/" + presenter.nextTile : ""
             visible: !!presenter.nextTile
             fillMode: Image.PreserveAspectFit
             cache: false

@@ -1,5 +1,5 @@
 <RCC>
-    <qresource prefix="/officefish">
+    <qresource prefix="/harbour-folio">
         <file>pdf-notes.js</file>
         <file alias="languages.json">../translations/languages.json</file>
         <file alias="interface.json">../translations/interface.json</file>

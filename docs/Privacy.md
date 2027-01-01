@@ -10,8 +10,8 @@ Use **Clear recent files** from the library menu to clear the recent list.
 Draft checkpoints and working files use private app directories. Passwords
 are excluded from draft manifests. Use **Recovery drafts** to restore or
 discard a draft. A PDF prepared for printing can remain in the
-**OfficeFish Print** folder in Downloads, including after an upgrade to
-Newuser Folio.
+**Folio Print** folder in Downloads. PDFs prepared by earlier releases may
+still be in their original print folder.
 
 Sharing and print hand-offs use Sailfish OS and the destination you choose.
 External document links open in another app after confirmation. The app

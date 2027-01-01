@@ -107,7 +107,7 @@ Page {
             id: fields
             width: parent.width
             enabled: !page.creating
-            PageHeader { title: qsTranslate("OfficeFish", "Create document") }
+            PageHeader { title: qsTranslate("Folio", "Create document") }
             ToolRow {
                 title: "Start from an existing document"
                 detail: page.templatePath.split("/").pop()
@@ -146,7 +146,7 @@ Page {
                 id: type
                 objectName: "createFormat"
                 width: parent.width
-                label: qsTranslate("OfficeFish", "Format")
+                label: qsTranslate("Folio", "Format")
                 visible: !page.templateType
                 currentIndex: 0
                 menu: ContextMenu {

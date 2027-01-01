@@ -7,6 +7,7 @@ const { runInNewContext } = require('node:vm');
 
 const qml = name => readFileSync(join(__dirname, '..', 'qml', name), 'utf8');
 const app = qml('harbour-folio.qml');
+const cover = qml('FolioCover.qml');
 const librarySource = qml('LibraryPage.qml');
 const open = app.match(/    function openFromCover\(create\) \{[\s\S]*?\n    \}/)[0];
 const navigate = librarySource.match(/    function showFileAction\(create, returnTo\) \{[\s\S]*?\n    \}/)[0];
@@ -37,8 +38,9 @@ assert.deepEqual(calls.splice(0), [['activate']]);
 
 let completeGrab;
 const page = {
-    opened: true, sessionId: 'document-a', coverStill: null, canCaptureCover: true,
+    opened: true, sessionId: 'document-a', coverStill: '', canCaptureCover: true,
     source: false, coverCapturePending: false, Qt: { size: (width, height) => [width, height] },
+    office: { retainCoverStill: (session, image) => image ? `image://harbour-folio/${session}-${image}` : '' },
     canvas: { visible: true, width: 500, height: 1000, grabToImage: (done, size) => {
         assert.deepEqual(size, [160, 320]);
         completeGrab = done;
@@ -53,13 +55,21 @@ const firstGrab = completeGrab;
 page.captureCover();
 assert.equal(completeGrab, firstGrab);
 page.sessionId = 'document-b';
-completeGrab({ url: 'old' });
-assert.equal(page.coverStill, null);
+completeGrab({ image: 'old' });
+assert.equal(page.coverStill, '');
 page.captureCover();
-completeGrab({ url: 'current' });
-assert.equal(page.coverStill.url, 'current');
+completeGrab({ image: 'current' });
+assert.equal(page.coverStill, 'image://harbour-folio/document-b-current');
 assert.equal(page.coverCapturePending, false);
+page.captureCover();
+completeGrab({ image: null });
+assert.equal(page.coverStill, 'image://harbour-folio/document-b-current');
 assert.equal([...app.matchAll(/onSessionIdChanged:/g)].length, 1);
-assert.match(app, /onSessionIdChanged:\s*\{\s*coverStill = null/);
-assert.match(app, /source: window\.editor && window\.editor\.coverStill \? window\.editor\.coverStill\.url : ""/);
+assert.match(app, /onSessionIdChanged:\s*\{\s*coverStill = ""/);
+assert.match(app, /Loader \{\s*anchors\.fill: parent\s*source: "FolioCover\.qml"\s*asynchronous: true/);
+assert.doesNotMatch(app, /CoverActionList\s*\{/);
+assert.match(app, /return window\.editor \? window\.editor\.coverStill : ""/);
+assert.match(app, /canCaptureCover: opened && Qt\.application\.state === Qt\.ApplicationActive/);
+assert.match(app, /coverActionsAvailable: !!library && !!pageStack && !pageStack\.busy/);
+assert.match(cover, /source: cover\.documentStill/);
 console.log('The app cover opens existing file flows and keeps only the current document still.');

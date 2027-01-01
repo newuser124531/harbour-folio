@@ -37,7 +37,7 @@ SilicaListView {
             anchors.fill: parent
             anchors.margins: Theme.paddingSmall
             fillMode: Image.PreserveAspectFit
-            source: entry.frame ? "image://officefish/" + entry.frame : ""
+            source: entry.frame ? "image://harbour-folio/" + entry.frame : ""
             opacity: modelData.hidden ? 0.4 : 1
             cache: false
         }

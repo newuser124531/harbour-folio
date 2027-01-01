@@ -10,7 +10,7 @@ const payload = fs.readFileSync(payloadListing, 'utf8').trimEnd().split('\n');
 const header = fs.readFileSync(rpmHeader, 'utf8').trimEnd().split('\n');
 
 assert.deepEqual(header, [
-    'harbour-folio', version, release, 'aarch64', 'officefish-build',
+    'harbour-folio', version, release, 'aarch64', 'harbour-folio-build',
     'https://github.com/newuser124531/harbour-folio'
 ]);
 

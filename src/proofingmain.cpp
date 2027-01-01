@@ -1,4 +1,5 @@
 #include "proofingdownload.h"
+#include "identity.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -12,8 +13,8 @@
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("harbour-officefish"));
-    app.setOrganizationName(QStringLiteral("newuser124531"));
+    app.setApplicationName(FolioIdentity::ApplicationName);
+    app.setOrganizationName(FolioIdentity::OrganisationName);
     const auto args = app.arguments();
     if (args.size() != 3)
         return 2;

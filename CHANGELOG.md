@@ -1,5 +1,11 @@
 # Newuser Folio version history
 
+## 1.0.5 — Harbour release candidate
+
+- Capture the document still while Folio is in the foreground and retain it in memory until the document closes.
+- Load the cover separately so an error in it leaves the editor available. Log failures to register the D-Bus launcher.
+- Use the `harbour-folio` identity for Sailjail, D-Bus and Qt settings. Provide a one-time profile migration for upgrades.
+
 ## 1.0.3 — Harbour release candidate
 
 - Show a still of the open document on the Sailfish app cover. Open a file or create a document from the cover actions.

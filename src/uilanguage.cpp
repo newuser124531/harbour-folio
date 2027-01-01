@@ -1,13 +1,22 @@
 #include "uilanguage.h"
+#include "identity.h"
 
+#include <QDir>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
 #include <QSettings>
+#include <QStandardPaths>
 
 namespace {
 const auto LanguageKey = QStringLiteral("interface/language");
+
+QString settingsPath()
+{
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return data.isEmpty() || !QDir().mkpath(data) ? QString() : QDir(data).filePath(FolioIdentity::SettingsFile);
+}
 
 QJsonDocument readCatalogue(const QString &path)
 {
@@ -53,9 +62,11 @@ QString UiLanguage::match(const QStringList &candidates, const QJsonArray &langu
 }
 
 UiLanguage::UiLanguage()
-    : languages_(readCatalogue(QStringLiteral(":/officefish/languages.json")).array())
+    : languages_(readCatalogue(QStringLiteral(":/harbour-folio/languages.json")).array())
 {
-    preference_ = QSettings().value(LanguageKey).toString();
+    const QString path = settingsPath();
+    if (!path.isEmpty())
+        preference_ = QSettings(path, QSettings::IniFormat).value(LanguageKey).toString();
     if (!preference_.isEmpty() && findLanguage(languages_, preference_).isEmpty())
         preference_.clear();
 
@@ -67,7 +78,7 @@ UiLanguage::UiLanguage()
     const auto format = activeLanguage.at(2).toString();
     QLocale::setDefault(QLocale(format.isEmpty() ? QStringLiteral("en_GB") : format));
 
-    const auto dictionary = readCatalogue(QStringLiteral(":/officefish/interface.json")).object();
+    const auto dictionary = readCatalogue(QStringLiteral(":/harbour-folio/interface.json")).object();
     const auto keys = dictionary.value("strings").toArray();
     const auto values = dictionary.value("translations").toObject().value(active_).toArray();
     for (int i = 0; i < qMin(keys.size(), values.size()); ++i)
@@ -90,7 +101,10 @@ bool UiLanguage::select(const QString &code)
         return true;
     if (!code.isEmpty() && findLanguage(languages_, code).isEmpty())
         return false;
-    QSettings settings;
+    const QString path = settingsPath();
+    if (path.isEmpty())
+        return false;
+    QSettings settings(path, QSettings::IniFormat);
     settings.setValue(LanguageKey, code);
     settings.sync();
     if (settings.status() != QSettings::NoError)
@@ -102,6 +116,6 @@ bool UiLanguage::select(const QString &code)
 
 QString UiLanguage::translate(const char *context, const char *sourceText, const char *, int) const
 {
-    return qstrcmp(context, "OfficeFish") == 0 ? catalogue_.value(QString::fromUtf8(sourceText)).toString()
+    return qstrcmp(context, "Folio") == 0 ? catalogue_.value(QString::fromUtf8(sourceText)).toString()
                                                 : QString();
 }

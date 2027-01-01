@@ -14,7 +14,7 @@ const QList<FileFormat> &registry()
 {
     static const auto list = [] {
         QList<FileFormat> result;
-        QFile file(QStringLiteral(":/officefish/formats.tsv"));
+        QFile file(QStringLiteral(":/harbour-folio/formats.tsv"));
         if (!file.open(QIODevice::ReadOnly))
             return result;
         file.readLine();

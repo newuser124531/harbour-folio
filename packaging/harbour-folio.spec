@@ -1,7 +1,7 @@
 %bcond_with harbour
 
 Name:           harbour-folio
-Version:        1.0.3
+Version:        1.0.5
 Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
@@ -9,7 +9,6 @@ URL:            https://github.com/newuser124531/harbour-folio
 Source0:        Newuser-Folio-%{version}.tar.gz
 ExclusiveArch:  aarch64
 %if %{without harbour}
-Provides:       harbour-officefish = %{version}-%{release}
 Obsoletes:      harbour-officefish < 0.2.22
 %endif
 BuildRequires:  cmake

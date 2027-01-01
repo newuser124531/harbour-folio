@@ -190,7 +190,7 @@ Page {
                     width: parent.width * 0.39
                     fillMode: Image.PreserveAspectFit
                     cache: false
-                    source: row.thumbnailKey ? "image://officefish/" + row.thumbnailKey : ""
+                    source: row.thumbnailKey ? "image://harbour-folio/" + row.thumbnailKey : ""
                 }
                 Label {
                     anchors.left: thumbnail.right
@@ -276,7 +276,7 @@ Page {
                 height: parent.height - 2 * Theme.paddingSmall
                 fillMode: Image.PreserveAspectFit
                 cache: false
-                source: visible && page.draggedThumbnail ? "image://officefish/" + page.draggedThumbnail : ""
+                source: visible && page.draggedThumbnail ? "image://harbour-folio/" + page.draggedThumbnail : ""
             }
             Label {
                 anchors.left: lifted.right

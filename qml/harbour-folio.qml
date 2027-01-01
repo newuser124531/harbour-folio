@@ -2,7 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
 import Sailfish.Share 1.0
-import OfficeFish 1.0
+import Folio 1.0
 import "PresentationNavigation.js" as Slides
 
 ApplicationWindow {
@@ -15,7 +15,7 @@ ApplicationWindow {
     property Item library
     property Item editor
     property var externalFiles: []
-    readonly property bool coverActionsAvailable: !!library && !pageStack.busy && !office.busy
+    readonly property bool coverActionsAvailable: !!library && !!pageStack && !pageStack.busy && !office.busy
         && !office.operationPending && (!editor || editor.canOpenFromCover)
 
     function openFromCover(create) {
@@ -98,24 +98,18 @@ ApplicationWindow {
 
     cover: Component {
         CoverBackground {
-            Image {
+            // Keep the optional cover outside the main QML component's type tree.
+            Loader {
                 anchors.fill: parent
-                fillMode: Image.PreserveAspectFit
-                source: window.editor && window.editor.coverStill ? window.editor.coverStill.url : ""
-                cache: false
-            }
-
-            CoverActionList {
-                enabled: window.coverActionsAvailable
-                iconBackground: true
-
-                CoverAction {
-                    iconSource: "image://theme/icon-m-folder"
-                    onTriggered: window.openFromCover(false)
-                }
-                CoverAction {
-                    iconSource: "image://theme/icon-cover-new"
-                    onTriggered: window.openFromCover(true)
+                source: "FolioCover.qml"
+                asynchronous: true
+                onLoaded: {
+                    item.documentStill = Qt.binding(function() {
+                        return window.editor ? window.editor.coverStill : ""
+                    })
+                    item.actionsAvailable = Qt.binding(function() { return window.coverActionsAvailable })
+                    item.openFile.connect(function() { window.openFromCover(false) })
+                    item.createDocument.connect(function() { window.openFromCover(true) })
                 }
             }
         }
@@ -140,9 +134,10 @@ ApplicationWindow {
             readonly property bool opened: documentPath.length > 0
             readonly property bool canOpenFromCover: !composing && !checkingExit && !exitDestination && !queuedExit
                 && !exitAfterSave && !saveExternalWhenActive && !replacingWith && !preparingPrint && !pendingPrintShare
-            property var coverStill: null
+            property url coverStill: ""
             property bool coverCapturePending: false
-            readonly property bool canCaptureCover: opened && window.active && status === PageStatus.Active
+            readonly property bool canCaptureCover: opened && Qt.application.state === Qt.ApplicationActive
+                && status === PageStatus.Active
                 && !presenting && (source || Object.keys(office.tiles).length > 0)
             readonly property bool sheet: doc.kind === "sheet"
             readonly property bool workbook: sheet && !doc.delimited
@@ -404,8 +399,11 @@ ApplicationWindow {
                 coverCapturePending = viewport.grabToImage(function(result) {
                     page.coverCapturePending = false
                     // A grab can finish after the user switches or closes the document.
-                    if (page.opened && page.sessionId === capturedSession)
-                        page.coverStill = result
+                    if (page.opened && page.sessionId === capturedSession) {
+                        var still = office.retainCoverStill(capturedSession, result.image)
+                        if (still)
+                            page.coverStill = still
+                    }
                 }, Qt.size(Math.max(1, Math.round(viewport.width * scale)),
                            Math.max(1, Math.round(viewport.height * scale))))
             }
@@ -435,9 +433,9 @@ ApplicationWindow {
                 add("save", "Save changes", "File", editing && modified, modified ? editReason : "No pending changes", saveDocument)
                 add("pasteText", "Paste text", "Text documents", document && editable && office.clipboardTextAvailable,
                     "Edit a text document with text on the clipboard", pasteDocumentText)
-                add("export", qsTranslate("OfficeFish", "Export"), "File", true, "", showExport)
+                add("export", qsTranslate("Folio", "Export"), "File", true, "", showExport)
                 add("print", "Print", "File", true, "", requestPrint)
-                add("share", qsTranslate("OfficeFish", "Share"), "File", true, "", requestShare)
+                add("share", qsTranslate("Folio", "Share"), "File", true, "", requestShare)
                 add("rename", "Rename file", "File", !doc.readOnly || doc.pdfCanEdit, "Read-only document", renameDocument)
                 add("details", "Document details", "File", true, "", function() { pageStack.push(detailsPage) })
                 add("password", doc.protectedFile ? "Change document password" : "Add document password", "File",
@@ -458,7 +456,7 @@ ApplicationWindow {
                     function() { page.present(false) })
                 add("tools", slide ? "Slide tools" : pdf ? "PDF tools" : sheet ? "Spreadsheet tools" : "Document tools",
                     "Editing", editable, editReason, openEditingTools)
-                panel("format", qsTranslate("OfficeFish", "Format"), "Editing", canFormat && editable, editReason, formatPage)
+                panel("format", qsTranslate("Folio", "Format"), "Editing", canFormat && editable, editReason, formatPage)
                 add("fontSize", "Choose font size", "Formatting", (canFormat || (pdf && !!doc.pdfTyping)) && editable,
                     editReason, chooseQuickSize, "point pt text")
                 add("selectObject", "Select objects", "Editing", editable && !source && !doc.delimited && doc.format !== "txt",
@@ -1454,7 +1452,7 @@ ApplicationWindow {
             Keys.onPressed: if (page.moveSheetByKey(event)) event.accepted = true
 
             onSessionIdChanged: {
-                coverStill = null
+                coverStill = ""
                 coverRefresh.restart()
                 persistPosition()
                 sheetPositions = ({})
@@ -2224,7 +2222,7 @@ ApplicationWindow {
                             width: parent.width
                             DialogHeader {
                                 title: copyPage.forSharing ? "Share a copy" : "Save a copy"
-                                acceptText: qsTranslate("OfficeFish", "Save")
+                                acceptText: qsTranslate("Folio", "Save")
                             }
                             TextField {
                                 id: basename
@@ -2250,7 +2248,7 @@ ApplicationWindow {
                     }
                     Column {
                         width: parent.width
-                        DialogHeader { title: "Save and share"; acceptText: qsTranslate("OfficeFish", "Save") }
+                        DialogHeader { title: "Save and share"; acceptText: qsTranslate("Folio", "Save") }
                         Label {
                             x: Theme.horizontalPageMargin
                             width: parent.width - 2 * x
@@ -2266,11 +2264,11 @@ ApplicationWindow {
                 Column {
                     ToolRow {
                         objectName: "saveAndLeave"
-                        title: page.doc.copyRequired ? "Save a copy" : qsTranslate("OfficeFish", "Save")
+                        title: page.doc.copyRequired ? "Save a copy" : qsTranslate("Folio", "Save")
                         onClicked: page.resolveExit("save")
                     }
                     ToolRow { objectName: "discardAndLeave"; title: "Discard"; onClicked: page.resolveExit("discard") }
-                    ToolRow { objectName: "cancelLeave"; title: qsTranslate("OfficeFish", "Cancel"); onClicked: page.resolveExit("cancel") }
+                    ToolRow { objectName: "cancelLeave"; title: qsTranslate("Folio", "Cancel"); onClicked: page.resolveExit("cancel") }
                 }
             }
 
@@ -2350,7 +2348,7 @@ ApplicationWindow {
                                 page.openExternalFile(next)
                             }
                         }
-                        ToolRow { title: qsTranslate("OfficeFish", "Cancel"); onClicked: pageStack.pop() }
+                        ToolRow { title: qsTranslate("Folio", "Cancel"); onClicked: pageStack.pop() }
                     }
                 }
             }
@@ -2558,7 +2556,7 @@ ApplicationWindow {
 
                         CompactButton {
                             objectName: "finishEditing"
-                            text: qsTranslate("OfficeFish", "Done")
+                            text: qsTranslate("Folio", "Done")
                             visible: page.editing && !page.composing
                             enabled: !office.busy
                             onClicked: page.finishEditing()
@@ -2735,7 +2733,7 @@ ApplicationWindow {
                                 onClicked: pageStack.push(copyDialog)
                             }
                             ToolRow {
-                                title: qsTranslate("OfficeFish", "Share")
+                                title: qsTranslate("Folio", "Share")
                                 onClicked: invoke(page.requestShare)
                             }
                             ToolRow {
@@ -2744,11 +2742,11 @@ ApplicationWindow {
                                 onClicked: invoke(function() { page.runCommand("password") })
                             }
                             ToolRow {
-                                title: qsTranslate("OfficeFish", "Export")
+                                title: qsTranslate("Folio", "Export")
                                 onClicked: invoke(page.showExport)
                             }
                             ToolRow {
-                                title: qsTranslate("OfficeFish", "Open as text")
+                                title: qsTranslate("Folio", "Open as text")
                                 visible: page.doc.delimited
                                 onClicked: invoke(function() { pageStack.push(openText, {path: page.documentPath}) })
                             }
@@ -3173,7 +3171,7 @@ ApplicationWindow {
                 Button {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: office.busy && office.conversionActive === true
-                    text: qsTranslate("OfficeFish", "Cancel conversion")
+                    text: qsTranslate("Folio", "Cancel conversion")
                     onClicked: office.cancelConversion()
                 }
 
@@ -3201,7 +3199,7 @@ ApplicationWindow {
                              || page.placement === "drawing" || canvas.sheetFillMode
                     color: page.placement !== "drawing" && !office.busy && page.errorMessage ? Theme.errorColor : Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeSmall
-                    text: !page.opened && office.busy ? qsTranslate("OfficeFish", "Opening…")
+                    text: !page.opened && office.busy ? qsTranslate("Folio", "Opening…")
                           : canvas.sheetFillMode ? "Drag the corner to fill."
                           : page.placingNote ? "Tap to place note"
                           : (page.placement === "pdfRedaction" || page.placement === "pdfField")
@@ -3306,7 +3304,7 @@ ApplicationWindow {
                     formatting: page.pdf ? !!page.doc.pdfTyping : page.canFormat
                     canSelectObjects: !page.source && !page.doc.delimited && page.doc.format !== "txt"
                     selecting: page.selectingObjects
-                    saveText: page.doc.copyRequired ? "Save copy" : qsTranslate("OfficeFish", "Save")
+                    saveText: page.doc.copyRequired ? "Save copy" : qsTranslate("Folio", "Save")
                     format: page.doc.formatting || ({})
                     documentKey: page.sessionId
                     updatingFormat: office.busy
@@ -3323,7 +3321,7 @@ ApplicationWindow {
                     onEdit: page.startEditing()
                     onSave: page.saveDocument()
                     onTools: page.withCommittedCell(page.openEditingTools)
-                    onShowFormat: page.withCommittedCell(function() { page.openPanel(qsTranslate("OfficeFish", "Format"), formatPage) })
+                    onShowFormat: page.withCommittedCell(function() { page.openPanel(qsTranslate("Folio", "Format"), formatPage) })
                     onShowComments: page.openPanel("Comments", pdfCommentsMenu)
                     onPickSize: page.withCommittedCell(page.chooseQuickSize)
                     onToggleSelection: page.withCommittedCell(page.toggleObjectSelector)

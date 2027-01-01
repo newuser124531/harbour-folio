@@ -16,7 +16,7 @@ Column {
     property bool canPaste
     property bool canShowPasteOptions
     property bool selecting
-    property string saveText: qsTranslate("OfficeFish", "Save")
+    property string saveText: qsTranslate("Folio", "Save")
     property var format: ({})
     property string documentKey
     property bool updatingFormat
@@ -68,7 +68,7 @@ Column {
         height: visible ? Theme.itemSizeSmall : 0
         visible: !actions.editing
         labelSize: Theme.fontSizeMedium
-        text: qsTranslate("OfficeFish", "Edit")
+        text: qsTranslate("Folio", "Edit")
         primary: true
         enabled: actions.ready
         onClicked: actions.edit()
@@ -195,7 +195,7 @@ Column {
             keepTouch: true
             width: Math.floor(command.commandButtonsWidth / 2)
             height: parent.height
-            text: qsTranslate("OfficeFish", "Tools")
+            text: qsTranslate("Folio", "Tools")
             enabled: actions.ready
             onClicked: actions.tools()
         }
@@ -204,7 +204,7 @@ Column {
             keepTouch: true
             width: command.commandButtonsWidth - toolsButton.width
             height: parent.height
-            text: actions.source ? actions.saveText : actions.pdf ? "Comments" : qsTranslate("OfficeFish", "Format")
+            text: actions.source ? actions.saveText : actions.pdf ? "Comments" : qsTranslate("Folio", "Format")
             enabled: actions.source ? actions.canSave : actions.pdf ? actions.ready : actions.ready && actions.formatting
             onClicked: {
                 if (actions.source) actions.save()
@@ -228,7 +228,7 @@ Column {
             // Match the painted bounds of the theme assets, including their transparent margins.
             themeGlyphScale: 1.19
             glyph: "copy"
-            Accessible.name: qsTranslate("OfficeFish", "Copy")
+            Accessible.name: qsTranslate("Folio", "Copy")
             fallbackText: Accessible.name
             enabled: actions.ready && actions.canCopy
             keepTouch: true
@@ -242,7 +242,7 @@ Column {
             themeGlyphScale: 0.92
             themeIcon: "icon-m-company"
             glyph: "paste"
-            Accessible.name: qsTranslate("OfficeFish", "Paste")
+            Accessible.name: qsTranslate("Folio", "Paste")
             fallbackText: Accessible.name
             enabled: actions.ready && actions.canPaste
             keepTouch: true
@@ -260,7 +260,7 @@ Column {
             height: command.height
             themeIcon: "icon-s-down"
             glyph: "down"
-            Accessible.name: qsTranslate("OfficeFish", "Paste options")
+            Accessible.name: qsTranslate("Folio", "Paste options")
             fallbackText: "▾"
             enabled: actions.ready && actions.canShowPasteOptions
             keepTouch: true

@@ -20,7 +20,7 @@ Page {
         id: picker
         FilePickerPage {
             property bool asText: false
-            title: asText ? "Choose text file" : qsTranslate("OfficeFish", "Open file")
+            title: asText ? "Choose text file" : qsTranslate("Folio", "Open file")
             onSelectedContentPropertiesChanged: {
                 var path = selectedContentProperties ? selectedContentProperties.filePath : ""
                 if (path)
@@ -51,7 +51,7 @@ Page {
             SilicaListView {
                 anchors.fill: parent
                 model: office.examples()
-                header: PageHeader { title: qsTranslate("OfficeFish", "Example documents") }
+                header: PageHeader { title: qsTranslate("Folio", "Example documents") }
                 delegate: ToolRow {
                     width: ListView.view.width
                     title: modelData.title
@@ -150,7 +150,7 @@ Page {
                 height: Theme.itemSizeMedium
                 labelSize: Theme.fontSizeSmall
                 primary: true
-                text: qsTranslate("OfficeFish", "Open file")
+                text: qsTranslate("Folio", "Open file")
                 enabled: !office.busy
                 onClicked: home.showFileAction(false, home)
             }
@@ -158,19 +158,19 @@ Page {
                 width: (parent.width - parent.spacing) / 2
                 height: Theme.itemSizeMedium
                 labelSize: Theme.fontSizeSmall
-                text: qsTranslate("OfficeFish", "Create document")
+                text: qsTranslate("Folio", "Create document")
                 enabled: !office.busy
                 onClicked: home.showFileAction(true, home)
             }
         }
         ToolRow {
             visible: office.recoveryFiles.length > 0
-            title: qsTranslate("OfficeFish", "Recovery drafts")
+            title: qsTranslate("Folio", "Recovery drafts")
             detail: String(office.recoveryFiles.length)
             onClicked: pageStack.push(recovery)
         }
         Item { width: parent.width; height: Theme.paddingMedium }
-        SectionTitle { text: qsTranslate("OfficeFish", "Recent files"); visible: launcher.count > 0 }
+        SectionTitle { text: qsTranslate("Folio", "Recent files"); visible: launcher.count > 0 }
     }
 
     SilicaListView {
@@ -187,11 +187,11 @@ Page {
                 visible: launcher.count > 0
                 onClicked: office.clearRecentFiles()
             }
-            MenuItem { text: qsTranslate("OfficeFish", "Open as text"); onClicked: pageStack.push(picker, {asText: true}) }
-            MenuItem { text: qsTranslate("OfficeFish", "Example documents"); onClicked: pageStack.push(examples) }
-            MenuItem { text: qsTranslate("OfficeFish", "Recovery drafts"); onClicked: pageStack.push(recovery) }
+            MenuItem { text: qsTranslate("Folio", "Open as text"); onClicked: pageStack.push(picker, {asText: true}) }
+            MenuItem { text: qsTranslate("Folio", "Example documents"); onClicked: pageStack.push(examples) }
+            MenuItem { text: qsTranslate("Folio", "Recovery drafts"); onClicked: pageStack.push(recovery) }
             MenuItem { text: "Settings"; onClicked: pageStack.push(settings) }
-            MenuItem { text: qsTranslate("OfficeFish", "About"); onClicked: pageStack.push(aboutPage) }
+            MenuItem { text: qsTranslate("Folio", "About"); onClicked: pageStack.push(aboutPage) }
         }
         delegate: BackgroundItem {
             width: launcher.width

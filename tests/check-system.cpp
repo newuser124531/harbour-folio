@@ -1,9 +1,10 @@
 #include "conversionprocess.h"
+#include "identity.h"
 #include "uilanguage.h"
 
 #include <QCoreApplication>
+#include <QFile>
 #include <QLocale>
-#include <QSettings>
 #include <QTemporaryDir>
 
 #include <chrono>
@@ -31,14 +32,20 @@ bool languageChecks()
         ok &= check(initial.select(code), "Could not persist a supported language");
         UiLanguage onRestart;
         ok &= check(onRestart.active() == code, "Restart failed to load the selected language");
+        QCoreApplication::installTranslator(&onRestart);
+        const auto openFile = QCoreApplication::translate("Folio", "Open file");
         if (code != "en") {
-            ok &= check(!onRestart.translate("OfficeFish", "Open file").isEmpty(),
-                        "A language is missing its library translation");
+            const bool translated = !openFile.isEmpty() && openFile != "Open file";
+            if (!translated)
+                std::cerr << "Missing translation for 'Open file' in " << code.toStdString() << '\n';
+            ok &= translated;
         } else {
             ok &= check(QLocale().name() == "en_GB", "English must use en_GB");
+            ok &= check(openFile == "Open file", "English must use the source text");
         }
-        ok &= check(onRestart.translate("OfficeFish", "Untranslated command").isNull(),
-                    "Missing translations should fall back to the original text");
+        ok &= check(QCoreApplication::translate("Folio", "Untranslated command") == "Untranslated command",
+                    "Missing translations should fall back to the source text");
+        QCoreApplication::removeTranslator(&onRestart);
     }
     ok &= check(UiLanguage::match({"zh-Hant-HK"}, supported) == "zh-HK", "Hong Kong Chinese alias failed");
     ok &= check(UiLanguage::match({"zh-TW"}, supported) == "zh-Hant", "Traditional Chinese matching failed");
@@ -86,14 +93,12 @@ bool conversionChecks(const QString &directory)
 
 int main(int argc, char **argv)
 {
-    QCoreApplication app(argc, argv);
     QTemporaryDir temporary;
-    if (!temporary.isValid())
+    if (!temporary.isValid() || !qputenv("XDG_DATA_HOME", QFile::encodeName(temporary.path())))
         return 1;
-    app.setOrganizationName("OfficeFish");
-    app.setApplicationName("officefish-system-checks");
-    QSettings::setDefaultFormat(QSettings::IniFormat);
-    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temporary.path());
+    QCoreApplication app(argc, argv);
+    app.setOrganizationName(FolioIdentity::OrganisationName);
+    app.setApplicationName(FolioIdentity::ApplicationName);
     const bool languageOk = languageChecks();
     const bool conversionOk = conversionChecks(temporary.path());
     return languageOk && conversionOk ? 0 : 1;

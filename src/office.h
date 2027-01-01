@@ -110,6 +110,7 @@ public:
     Q_INVOKABLE void page(int index);
     Q_INVOKABLE void requestThumbnail(int page);
     Q_INVOKABLE void requestTiles(const QVariantList &viewport);
+    Q_INVOKABLE QString retainCoverStill(const QString &session, const QImage &image);
     Q_INVOKABLE void pasteWorksheet(const QString &mode);
     Q_INVOKABLE void pasteDocumentText();
     Q_INVOKABLE void pasteEditorSelection(const QString &mode = QString());
@@ -197,6 +198,7 @@ private:
     QHash<QString, RenderRequest> rendered_;
     QQueue<bool> operations_;
     QVariantMap tiles_;
+    QString coverFrame_;
     QVariantMap thumbnails_;
     QQueue<int> thumbnailOrder_;
     QSet<int> thumbnailPending_;

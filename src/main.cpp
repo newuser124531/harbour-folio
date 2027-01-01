@@ -1,6 +1,7 @@
 #include "office.h"
 #include "activation.h"
 #include "documentinput.h"
+#include "identity.h"
 #include "sourcestyler.h"
 #include "uilanguage.h"
 
@@ -23,13 +24,13 @@
 namespace {
 bool hasRunningInstance(const QDBusConnection &bus)
 {
-    return bus.interface() && bus.interface()->isServiceRegistered(OfficeFishBus::Name).value();
+    return bus.interface() && bus.interface()->isServiceRegistered(FolioIdentity::Service).value();
 }
 
 int forwardToInstance(const QDBusConnection &bus, const QStringList &args)
 {
-    QDBusMessage forward = QDBusMessage::createMethodCall(OfficeFishBus::Name, OfficeFishBus::Path,
-        OfficeFishBus::Interface, args.isEmpty() ? QStringLiteral("Activate") : QStringLiteral("Open"));
+    QDBusMessage forward = QDBusMessage::createMethodCall(FolioIdentity::Service, FolioIdentity::Object,
+        FolioIdentity::Interface, args.isEmpty() ? QStringLiteral("Activate") : QStringLiteral("Open"));
     if (!args.isEmpty())
         forward << args;
     forward << QVariantMap{};
@@ -44,10 +45,9 @@ int forwardToInstance(const QDBusConnection &bus, const QStringList &args)
 int main(int argc, char **argv)
 {
     std::unique_ptr<QGuiApplication> app(SailfishApp::application(argc, argv));
-    // Keep the Sailjail data and settings namespace used by existing installs.
-    app->setApplicationName(QStringLiteral("harbour-officefish"));
+    app->setApplicationName(FolioIdentity::ApplicationName);
     app->setApplicationDisplayName(QStringLiteral("Newuser Folio"));
-    app->setOrganizationName(QStringLiteral("newuser124531"));
+    app->setOrganizationName(FolioIdentity::OrganisationName);
     app->setApplicationVersion(QStringLiteral(OFFICEFISH_VERSION));
     QStringList args = app->arguments().mid(1);
     const bool dbusLaunch = args.removeAll(QStringLiteral("--dbus")) > 0;
@@ -61,12 +61,12 @@ int main(int argc, char **argv)
 
     UiLanguage language;
     app->installTranslator(&language);
-    qmlRegisterType<SourceStyler>("OfficeFish", 1, 0, "SourceStyler");
-    qmlRegisterType<DocumentInput>("OfficeFish", 1, 0, "DocumentInput");
+    qmlRegisterType<SourceStyler>("Folio", 1, 0, "SourceStyler");
+    qmlRegisterType<DocumentInput>("Folio", 1, 0, "DocumentInput");
     std::unique_ptr<QQuickView> view(SailfishApp::createView());
     DocumentActivation activation(view.get());
     auto *provider = new FrameProvider;
-    view->engine()->addImageProvider(QStringLiteral("officefish"), provider);
+    view->engine()->addImageProvider(FolioIdentity::ApplicationName, provider);
     Office office(provider);
     view->rootContext()->setContextProperty(QStringLiteral("office"), &office);
     view->rootContext()->setContextProperty(QStringLiteral("officeLanguage"), &language);
@@ -76,10 +76,14 @@ int main(int argc, char **argv)
         return 1;
 
     // Export the object before claiming the name so callers can open files immediately.
-    const bool registered = bus.registerObject(OfficeFishBus::Path, &activation, QDBusConnection::ExportAllSlots)
-        && bus.registerService(OfficeFishBus::Name);
-    if (!registered && dbusLaunch)
+    const bool objectRegistered = bus.registerObject(FolioIdentity::Object, &activation, QDBusConnection::ExportAllSlots);
+    const bool registered = objectRegistered && bus.registerService(FolioIdentity::Service);
+    if (!registered && dbusLaunch) {
+        const QDBusError error = bus.lastError();
+        qWarning() << "Newuser Folio could not register its D-Bus" << (objectRegistered ? "service" : "object")
+                   << error.name() << error.message();
         return 1;
+    }
     if (!registered && hasRunningInstance(bus))
         return forwardToInstance(bus, args);
 

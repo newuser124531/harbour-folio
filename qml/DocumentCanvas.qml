@@ -511,7 +511,7 @@ PinchArea {
                     width: paper.tile.area ? paper.tile.area.width * scaleX : 0
                     height: paper.tile.area ? paper.tile.area.height * scaleY : 0
                     cache: false
-                    source: visible ? "image://officefish/" + paper.tile.id : ""
+                    source: visible ? "image://harbour-folio/" + paper.tile.id : ""
                 }
 
                 Rectangle {
@@ -756,7 +756,7 @@ PinchArea {
                 width: tile.area ? tile.area.width : 0
                 height: tile.area ? tile.area.height : 0
                 cache: false
-                source: tile.id ? "image://officefish/" + tile.id : ""
+                source: tile.id ? "image://harbour-folio/" + tile.id : ""
             }
             Rectangle {
                 visible: bounds.width > 0

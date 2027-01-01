@@ -43,17 +43,17 @@ Page {
         Column {
             id: fields
             width: parent.width
-            PageHeader { title: qsTranslate("OfficeFish", "Export") }
+            PageHeader { title: qsTranslate("Folio", "Export") }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: office.busy && office.conversionActive === true
-                text: qsTranslate("OfficeFish", "Cancel conversion")
+                text: qsTranslate("Folio", "Cancel conversion")
                 onClicked: office.cancelConversion()
             }
             ComboBox {
                 id: type
                 width: parent.width
-                label: qsTranslate("OfficeFish", "Format")
+                label: qsTranslate("Folio", "Format")
                 menu: ContextMenu {
                     Repeater {
                         model: page.formats
@@ -105,7 +105,7 @@ Page {
             TextSwitch { id: share; text: "Share after export" }
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTranslate("OfficeFish", "Export")
+                text: qsTranslate("Folio", "Export")
                 enabled: !office.busy && filename.text.trim().length > 0 && page.validRange
                 onClicked: {
                     page.message = ""

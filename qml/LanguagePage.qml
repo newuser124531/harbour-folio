@@ -16,9 +16,9 @@ Page {
         model: officeLanguage.choices
         header: Column {
             width: list.width
-            PageHeader { title: qsTranslate("OfficeFish", "Language") }
+            PageHeader { title: qsTranslate("Folio", "Language") }
             ToolRow {
-                title: qsTranslate("OfficeFish", "Follow system")
+                title: qsTranslate("Folio", "Follow system")
                 detail: officeLanguage.preference === "" ? "✓" : ""
                 onClicked: page.choose("")
             }
@@ -27,7 +27,7 @@ Page {
                 width: parent.width - 2 * x
                 visible: officeLanguage.restartNeeded || !!page.preferenceError
                 color: page.preferenceError ? Theme.errorColor : Theme.secondaryColor
-                text: page.preferenceError || qsTranslate("OfficeFish", "Restart Newuser Folio to apply")
+                text: page.preferenceError || qsTranslate("Folio", "Restart Newuser Folio to apply")
                 wrapMode: Text.WordWrap
             }
         }

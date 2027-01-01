@@ -349,7 +349,7 @@ tar -czf "$rpm_top/SOURCES/$archive_root.tar.gz" -C "$project" \
 OFFICEFISH_FIDELITY_OUTPUT="$output/office-fidelity-$version-$release.tar.gz" \
     rpmbuild -bb --target=aarch64 "${harbour_args[@]}" \
         --define "_topdir $rpm_top" \
-        --define "_buildhost officefish-build" \
+        --define "_buildhost harbour-folio-build" \
         --define "_officefish_licences $licence_stage" \
         --define "_officefish_vendor $cache" \
         --define "_officefish_runtime $installed_runtime" \
@@ -363,7 +363,6 @@ tar -tzf "$archive" > "$rpm_top/source-files.txt"
 # Inspect the built package headers so the old RPM is replaced in the upgrade transaction.
 if [[ $mode == 0 ]]; then
     rpm -qp --obsoletes "$package" | grep -Fx "harbour-officefish < 0.2.22"
-    rpm -qp --provides "$package" | grep -Fx "harbour-officefish = $version-$release"
 fi
 rpm -qpl "$package" > "$rpm_top/payload-files.txt"
 rpm -qp --requires "$package" > "$rpm_top/rpm-requires.txt"

@@ -11,9 +11,9 @@ in [UPSTREAM.md](UPSTREAM.md).
 ## Build and install
 
 The app displays **Newuser Folio** and launches from **Folio** in the app
-grid. The RPM, executable and desktop file use `harbour-folio`. Keep the
-existing Sailjail application profile and Qt settings identity so upgrades
-can read the existing settings, recent files and recovery drafts.
+grid. Its RPM, executable, desktop file, Sailjail profile and Qt application
+use `harbour-folio`. For an upgrade from an earlier profile, follow the
+[profile migration](docs/Installation.md#copy-your-previous-folio-profile).
 
 Run the build from an extracted source ZIP or the matching Git checkout.
 
@@ -44,10 +44,10 @@ OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
 ```
 
 The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
-runs inside the container. For 1.0.3, inspect these files in `out/harbour/`:
+runs inside the container. For 1.0.5, inspect these files in `out/harbour/`:
 
-- `harbour-folio-1.0.3-1.aarch64.rpm`
-- `Newuser-Folio-1.0.3-source.tar.gz`
+- `harbour-folio-1.0.5-1.aarch64.rpm`
+- `Newuser-Folio-1.0.5-source.tar.gz`
 - `harbour-validation.log`
 - `harbour-validated.sha256`
 

@@ -51,7 +51,7 @@ Page {
                 height: parent.height - 2 * Theme.paddingSmall
                 fillMode: Image.PreserveAspectFit
                 cache: false
-                source: row.frame ? "image://officefish/" + row.frame : ""
+                source: row.frame ? "image://harbour-folio/" + row.frame : ""
             }
             Label {
                 anchors.left: sample.right

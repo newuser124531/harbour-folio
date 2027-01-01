@@ -2,16 +2,17 @@
 
 ## Notes for the reviewer
 
-Newuser Folio 1.0.3 is an ARM64 Sailfish app. It opens as **Folio** in the app
+Newuser Folio 1.0.5 is an ARM64 Sailfish app. It opens as **Folio** in the app
 grid. The editor runs on the device and works in flight mode. No account or
 separate office service is needed. Open the library’s pull-down menu and
 choose **Example documents** for sample files. These open read-only. Use
 **Save a copy** to get an editable file, or start from **Create document**.
 
 The RPM contains the Euro-Office engine and helper libraries in private
-directories below `/usr/share/harbour-folio/`. The package keeps the existing
-Folio application profile so upgrades retain settings, recent files and draft
-recovery. Sources and third-party notices are in the matching source archive
+directories below `/usr/share/harbour-folio/`. The Sailjail and D-Bus identity
+is `newuser124531.harbour-folio`. For a test upgrade from an earlier release,
+use the [one-time profile copy](Installation.md#copy-your-previous-folio-profile).
+Sources and third-party notices are in the matching source archive
 and in the app under **About → Licence and credits**.
 
 | Sailjail access | Purpose |
@@ -26,14 +27,14 @@ and in the app under **About → Licence and credits**.
 
 ## Device checklist
 
-Install `harbour-folio-1.0.3-1.aarch64.rpm` from Harpoon with **Include prereleases**
+Install `harbour-folio-1.0.5-1.aarch64.rpm` from Harpoon with **Include prereleases**
 enabled. Record the device model, Sailfish OS version, release tag and RPM SHA-256.
 Use copies of files you can safely edit. Open from the app grid and File Browser
 so the tests exercise the regular Sailjail launch paths.
 
 | Check | Expected result |
 | --- | --- |
-| Clean install and upgrade | Check a clean install where available and an update from an existing `harbour-folio` build. One Folio launcher is present and About shows 1.0.3. Settings, recent files and a test recovery draft survive the upgrade. Restore the draft and save a copy. |
+| Clean install and upgrade | Launch Folio from the app grid after a clean install and after upgrading an existing build. One Folio launcher is present and About shows 1.0.5. If you copied the previous profile, check settings and recent files, then restore a test draft and save a copy. |
 | App cover | Minimise Folio from the library and check that the cover is blank apart from its actions. Open a document and minimise again to check the still. Return, scroll or edit, then minimise to check that the still updates. Test the folder and plus actions, cancel a picker, and check that opening a new file still prompts about unsaved edits. Close the document and check that the still clears. |
 | Native file access and sharing | Open local files from Documents and Downloads, including a cold **Open with** from File Browser. Open a second file while Folio is running. Try removable media if available. Share a saved copy and verify it opens in the destination. |
 | Offline Word editing | In flight mode, create, edit, save and reopen DOCX and ODT. Type with the native keyboard, apply formatting and paste with and without formatting. Check the saved text and layout. |

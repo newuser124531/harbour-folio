@@ -13,10 +13,14 @@ needs read access to that file.
 
 | D-Bus field | Value |
 | --- | --- |
-| Service | `newuser124531.harbour-officefish` |
-| Object | `/newuser124531/harbour_officefish` |
+| Service | `newuser124531.harbour-folio` |
+| Object | `/newuser124531/harbour_folio` |
 | Interface | `org.freedesktop.Application` |
 | Method | `Open(as uris, a{sv} platform_data)` |
+
+The package, Qt application and Sailjail profile use `harbour-folio`. The
+cover keeps a single still in the app's memory and clears it when the
+document closes or changes. [Profile migration](Installation.md#copy-your-previous-folio-profile)
 
 ## Source layout
 

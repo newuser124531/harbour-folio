@@ -103,7 +103,7 @@ bool supportsComments(const QString &format)
 
 bool loadBridge(eo::Document &engine, const QString &fileName)
 {
-    QFile script(":/officefish/" + fileName);
+    QFile script(":/harbour-folio/" + fileName);
     return script.open(QIODevice::ReadOnly)
         && engine.Execute((QString::fromUtf8(script.readAll()) + QStringLiteral("\n'OfficeFish ready';")).toStdWString()) == "OfficeFish ready";
 }
@@ -545,7 +545,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
     const int status = engine->Open(inputPath.toStdWString(), workspace->path().toStdWString(),
                                     password.toStdWString(), textOptions, L"en-GB");
     if (converter_.cancelled()) {
-        fail(QCoreApplication::translate("OfficeFish", "Conversion cancelled."));
+        fail(QCoreApplication::translate("Folio", "Conversion cancelled."));
         return;
     }
     if (status != 0) {
@@ -2490,7 +2490,7 @@ void DocumentWorker::create(const QString &path, const QString &format, bool rep
     if (format == "rtf") {
         bytes = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Liberation Serif;}}\\paperw11907\\paperh16840\\pard\\fs24\\par}";
     } else if (type.kind == "slide" || format == "docx" || format == "odt" || format == "xlsx" || format == "ods") {
-        QFile blank(":/officefish/templates/blank." + format);
+        QFile blank(":/harbour-folio/templates/blank." + format);
         if (!blank.open(QIODevice::ReadOnly)) {
             fail(QStringLiteral("The template for this format is missing."));
             return;
@@ -2671,7 +2671,7 @@ bool DocumentWorker::buildOutput(const QString &path, const QString &format, int
         }
     }
     if (converter_.cancelled()) {
-        *error = QCoreApplication::translate("OfficeFish", "Conversion cancelled.");
+        *error = QCoreApplication::translate("Folio", "Conversion cancelled.");
         return false;
     }
     if (!ready || !supportedOutput(path, format)) {
@@ -2772,7 +2772,7 @@ void DocumentWorker::save(const QString &destination, bool copy)
                 }
             }
             if (!missing.isEmpty())
-                notice += QCoreApplication::translate("OfficeFish", ". Unfilled required fields: %n", nullptr, missing.size());
+                notice += QCoreApplication::translate("Folio", ". Unfilled required fields: %n", nullptr, missing.size());
         }
         emit operationFinished(notice, false);
         emit fileSaved(target);
@@ -2973,7 +2973,7 @@ void DocumentWorker::preparePrint()
     }
 
     const QString downloads = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    const QString directory = QDir(downloads).filePath(QStringLiteral("OfficeFish Print"));
+    const QString directory = QDir(downloads).filePath(QStringLiteral("Folio Print"));
     if (downloads.isEmpty() || !QDir().mkpath(directory) || QFileInfo(directory).isSymLink()) {
         fail(QStringLiteral("Could not prepare a printable file in Downloads."));
         return;

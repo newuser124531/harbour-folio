@@ -6,6 +6,7 @@
 #include "recovery.h"
 #include "localfile.h"
 #include "formats.h"
+#include "identity.h"
 #include "delimited.h"
 #include "textencoding.h"
 #include "configsyntax.h"
@@ -28,8 +29,8 @@
 
 
 namespace {
-const char SelectionClipboard[] = "application/x-officefish-selection-token";
-const char WorksheetClipboard[] = "application/x-officefish-worksheet-token";
+const char SelectionClipboard[] = "application/x-harbour-folio-selection-token";
+const char WorksheetClipboard[] = "application/x-harbour-folio-worksheet-token";
 QString recentSettingsFile()
 {
     const QString directory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -100,7 +101,8 @@ Office::Office(FrameProvider *provider, QObject *parent)
     if (!preferences.isEmpty()) {
         QSettings settings(preferences, QSettings::IniFormat);
         const QString key = QStringLiteral("recentFiles");
-        recentPaths_ = (settings.contains(key) ? settings.value(key) : QSettings().value(key)).toStringList().mid(0, 16);
+        QSettings migrated(QFileInfo(preferences).dir().filePath(FolioIdentity::SettingsFile), QSettings::IniFormat);
+        recentPaths_ = (settings.contains(key) ? settings.value(key) : migrated.value(key)).toStringList().mid(0, 16);
         recentPaths_.removeDuplicates();
         recentTimes_ = settings.value(QStringLiteral("recentTimes")).toMap();
         if (!settings.contains(key) && !recentPaths_.isEmpty())
@@ -197,8 +199,13 @@ Office::Office(FrameProvider *provider, QObject *parent)
         const bool resetPreviews = changedSession || previewKey(state) != previewKey(document_);
         const auto dirty = state.value("dirtyPreviewPages").toStringList();
         bool previewsChanged = resetPreviews;
-        if (changedSession)
+        if (changedSession) {
             lastFrameMilliseconds_ = -1;
+            if (!coverFrame_.isEmpty()) {
+                provider_->removeFrame(coverFrame_);
+                coverFrame_.clear();
+            }
+        }
         if (resetPreviews) {
             for (const auto &frame : thumbnails_)
                 provider_->removeFrame(frame.toString());
@@ -847,6 +854,17 @@ void Office::requestThumbnail(int page)
         return;
     thumbnailPending_.insert(page);
     emit thumbnailRequested(document_.value("sessionId").toString(), page);
+}
+
+QString Office::retainCoverStill(const QString &session, const QImage &image)
+{
+    if (session.isEmpty() || session != document_.value("sessionId").toString() || image.isNull())
+        return {};
+    if (!coverFrame_.isEmpty())
+        provider_->removeFrame(coverFrame_);
+    coverFrame_ = QStringLiteral("cover-%1").arg(++frameToken_);
+    provider_->setFrame(coverFrame_, image);
+    return QStringLiteral("image://harbour-folio/") + coverFrame_;
 }
 
 void Office::requestTiles(const QVariantList &viewport)

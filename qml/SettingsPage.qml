@@ -11,7 +11,7 @@ Page {
         width: parent.width
         PageHeader { title: "Settings" }
         ToolRow {
-            title: qsTranslate("OfficeFish", "Language")
+            title: qsTranslate("Folio", "Language")
             visible: typeof officeLanguage !== "undefined"
             onClicked: pageStack.push(languages)
         }

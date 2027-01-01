@@ -72,6 +72,7 @@ install(FILES tests/fixtures/p0-layout.docx tests/fixtures/p0-workbook.xlsx test
     DESTINATION share/harbour-folio/examples)
 install(FILES packaging/harbour-folio.desktop DESTINATION share/applications)
 install(FILES packaging/harbour-folio.png DESTINATION share/icons/hicolor/86x86/apps)
+install(FILES packaging/harbour-folio.svg DESTINATION share/harbour-folio)
 install(DIRECTORY "${OFFICEFISH_LICENCE_DIR}/" DESTINATION share/licenses/harbour-folio)
 
 install(FILES third_party/tree-sitter/LICENSE DESTINATION share/licenses/harbour-folio/tree-sitter)

@@ -44,10 +44,9 @@ checkout on the Mac, run the publisher.
 bash scripts/prerelease-on-mac.sh
 ```
 
-The script checks the source diff before building and checks that the packaged
-source matches the staged files. For the repository cutover it verifies the
-existing repository ID, builds and checks the RPM, and then renames the
-repository in place. It advances the default branch and sets the
+The script verifies the repository identity, checks the source diff before
+building, and checks that the packaged source matches the staged files. It
+advances the default branch and sets the
 version tag in one Git push. This preserves the gallery and other repository
 files outside the source package. It attaches the ARM64 RPM, matching source
 archive and `SHA256SUMS` to a GitHub prerelease, then verifies the release
@@ -76,6 +75,14 @@ shows the promoted tag. That release is available through Harpoon's stable
 channel.
 
 ## Maintenance
+
+Edit the vector logo in `packaging/harbour-folio.svg`. Regenerate the 86 × 86
+PNG used by the Sailfish launcher after changing the artwork.
+
+```sh
+inkscape packaging/harbour-folio.svg --export-width=86 --export-height=86 \
+    --export-filename=packaging/harbour-folio.png
+```
 
 - For a dependency update, review the pins, hashes and licence notices in
   [UPSTREAM.md](UPSTREAM.md). The SDK audits the locked editor build

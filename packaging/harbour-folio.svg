@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="500" viewBox="0 0 500 500">
+  <title>Newuser Folio</title>
+  <desc>A half-open gold and cream folio on a rounded ember tile.</desc>
+  <defs>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b64a2f"/>
+      <stop offset=".48" stop-color="#8f3526"/>
+      <stop offset="1" stop-color="#651c18"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse"
+                    cx="82" cy="10" r="364" gradientTransform="matrix(1 0 0 .8 0 2)">
+      <stop stop-color="#f39246" stop-opacity=".43"/>
+      <stop offset=".58" stop-color="#dc6937" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#dc6937" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffefd1"/>
+      <stop offset="1" stop-color="#fff0d5"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#eeae52"/>
+      <stop offset="1" stop-color="#e9a049"/>
+    </linearGradient>
+    <path id="tile" d="M13.5 489.5A5.5 5.5 0 0 1 8 484V145
+      C8 73 75 8.5 145 8.5h338.5a5 5 0 0 1 5 5V345
+      c0 80-64 144.5-144 144.5Z"/>
+  </defs>
+  <use xlink:href="#tile" fill="url(#ember)"/>
+  <use xlink:href="#tile" fill="url(#glow)"/>
+  <path fill="url(#cover)" d="M184 380.5l-68-54.7a27 27 0 0 1-10.2-21.1V137
+    c0-12 10.8-19.5 21.4-14.2l79.5 38.7c-12.4.2-22.7 10.5-22.7 23Z"/>
+  <path fill="url(#paper)" d="M183.5 380.5V184
+    c0-4.9 1.6-9.7 4.7-13.7-1.9 4.9 1 9.1 5.7 9.1
+    4.8 0 10.4-6 20.6-17.2l135.8-43.4
+    c20.3-6.7 41.3 8.7 41.3 30.3v164.1c0 18.2-11.6 32.7-28.5 35.6Z"/>
+  <path d="M227.5 239l116.3-15.2m-116.6 65.8l116.5-12.5"
+        fill="none" stroke="#652317" stroke-width="22.2" stroke-linecap="round"/>
+</svg>

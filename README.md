@@ -1,6 +1,6 @@
 # Newuser Folio
 
-![Newuser Folio icon](packaging/harbour-folio.png)
+![Newuser Folio icon](packaging/harbour-folio.svg)
 
 Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,

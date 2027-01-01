@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 0.2.23
+
+- Use an editable SVG for the Folio logo and export the Sailfish launcher
+  icon from it.
+
 ## 0.2.22
 
 - Rename the GitHub repository, RPM, executable and launcher file to

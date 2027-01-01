@@ -49,7 +49,8 @@ assert.ok(payload.includes('/usr/bin/harbour-folio'), 'The native executable is 
 assert.ok(payload.includes('/usr/share/applications/harbour-folio.desktop'), 'The launcher is missing');
 assert.ok(payload.includes('/usr/share/licenses/harbour-folio/UPSTREAM.md'), 'Source notices are missing');
 assert.ok(payload.includes('/usr/share/harbour-folio/qml/harbour-folio.qml'), 'The main QML file is missing');
-assert.ok(payload.includes('/usr/share/icons/hicolor/86x86/apps/harbour-folio.png'), 'The Folio icon is missing');
+assert.ok(payload.includes('/usr/share/icons/hicolor/86x86/apps/harbour-folio.png'), 'The Folio launcher icon is missing');
+assert.ok(payload.includes('/usr/share/harbour-folio/harbour-folio.svg'), 'The Folio vector logo is missing');
 assert.ok(payload.includes('/usr/libexec/harbour-folio/engine/x2t'), 'The native converter is missing');
 assert.ok(!payload.some(item => /(?:^|\/)harbour-officefish(?:\.desktop|\.png)?(?:\/|$)/.test(item)),
           'An old package path remains in the RPM');

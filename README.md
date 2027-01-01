@@ -6,7 +6,7 @@ Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
 presentations, PDFs and source files from a single library.
 
-The [1.0.5 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.5)
+The [1.0.6 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.6)
 is for device testing through Harpoon.
 
 ## Features
@@ -24,7 +24,7 @@ See [Compatibility](docs/Compatibility.md) for the supported formats and save op
 
 ## Installation
 
-Folio targets Sailfish OS 5.2 on ARM64. For an upgrade to 1.0.5, see
+Folio targets Sailfish OS 5.2 on ARM64. For an upgrade from 1.0.3 or earlier, see
 [how to copy your previous Folio profile](docs/Installation.md#copy-your-previous-folio-profile).
 
 ### Harpoon

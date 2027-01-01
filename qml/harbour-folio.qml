@@ -8,7 +8,7 @@ import "PresentationNavigation.js" as Slides
 ApplicationWindow {
     allowedOrientations: Orientation.All
     defaultPageCutoutMode: CutoutMode.AvoidLandscapeCutout
-    id: window
+    id: folioWindow
     property var recentWordFonts: []
     property var pdfMarkColours: ({highlight:"FFEB3B", underline:"3053A4", strikeout:"A72C35"})
     initialPage: libraryPage
@@ -57,21 +57,21 @@ ApplicationWindow {
         id: openRequest
         interval: 0
         onTriggered: {
-            if (!window.externalFiles.length)
+            if (!folioWindow.externalFiles.length)
                 return
-            if (window.editor) {
-                window.editor.scheduleExternalOpen()
-            } else if (!office.busy && !office.document.path && pageStack.currentPage === window.library) {
-                window.editor = pageStack.push(mainPage)
-                if (window.editor)
-                    window.editor.scheduleExternalOpen()
+            if (folioWindow.editor) {
+                folioWindow.editor.scheduleExternalOpen()
+            } else if (!office.busy && !office.document.path && pageStack.currentPage === folioWindow.library) {
+                folioWindow.editor = pageStack.push(mainPage)
+                if (folioWindow.editor)
+                    folioWindow.editor.scheduleExternalOpen()
             }
         }
     }
 
     Connections {
         target: documentActivation
-        onDocumentRequested: window.requestDocument(path)
+        onDocumentRequested: folioWindow.requestDocument(path)
     }
 
     Connections {
@@ -80,7 +80,7 @@ ApplicationWindow {
     }
 
     Connections {
-        target: window.pageStack
+        target: folioWindow.pageStack
         onCurrentPageChanged: openRequest.restart()
     }
 
@@ -105,11 +105,21 @@ ApplicationWindow {
                 asynchronous: true
                 onLoaded: {
                     item.documentStill = Qt.binding(function() {
-                        return window.editor ? window.editor.coverStill : ""
+                        return folioWindow.editor ? folioWindow.editor.coverStill : ""
                     })
-                    item.actionsAvailable = Qt.binding(function() { return window.coverActionsAvailable })
-                    item.openFile.connect(function() { window.openFromCover(false) })
-                    item.createDocument.connect(function() { window.openFromCover(true) })
+                }
+            }
+            CoverActionList {
+                enabled: folioWindow.coverActionsAvailable
+                iconBackground: true
+
+                CoverAction {
+                    iconSource: "image://theme/icon-m-folder"
+                    onTriggered: folioWindow.openFromCover(false)
+                }
+                CoverAction {
+                    iconSource: "image://theme/icon-cover-new"
+                    onTriggered: folioWindow.openFromCover(true)
                 }
             }
         }
@@ -119,8 +129,8 @@ ApplicationWindow {
         id: libraryPage
         LibraryPage {
             id: libraryView
-            Component.onCompleted: window.library = libraryView
-            onDocumentChosen: window.requestDocument(path, options, options && options.editOnOpen)
+            Component.onCompleted: folioWindow.library = libraryView
+            onDocumentChosen: folioWindow.requestDocument(path, options, options && options.editOnOpen)
         }
     }
 
@@ -177,7 +187,7 @@ ApplicationWindow {
             })
             property var pdfEditAnchor: null
             property bool startingPdfEditor: false
-            readonly property var markColours: window.pdfMarkColours
+            readonly property var markColours: folioWindow.pdfMarkColours
             property string panelTitle: ""
             readonly property string sessionId: doc.sessionId || documentPath
             readonly property int pageIndex: source ? sourceEditor.sectionIndex
@@ -191,7 +201,7 @@ ApplicationWindow {
                 if (source && sourceEditor && sourceEditor.pending)
                     sourceEditor.flush()
                 persistPosition()
-                window.closeEditor(page)
+                folioWindow.closeEditor(page)
             }
             readonly property real topInset: !isLandscape && Screen.hasCutouts ? Screen.topCutout.height : 0
             readonly property var cursorRect: canvas.caretRect(doc.cursor)
@@ -771,7 +781,7 @@ ApplicationWindow {
                 queuedReopen = ""
                 leaveEditing()
                 if (destination === "library") {
-                    pageStack.pop(window.library)
+                    pageStack.pop(folioWindow.library)
                 } else if (reopenPath) {
                     replacingWith = {path: reopenPath, options: pendingOptions}
                     office.close(true)
@@ -1339,9 +1349,9 @@ ApplicationWindow {
                         openExternalFile(request)
                     return
                 }
-                if (activePanel || checkingExit || queuedExit || exitAfterSave || !window.externalFiles.length)
+                if (activePanel || checkingExit || queuedExit || exitAfterSave || !folioWindow.externalFiles.length)
                     return
-                request = window.externalFiles.shift()
+                request = folioWindow.externalFiles.shift()
                 if (request.path === documentPath && !request.options.asText && !request.options.askText && !request.options.imported) {
                     externalOpenTimer.restart()
                     return
@@ -1558,8 +1568,8 @@ ApplicationWindow {
             }
 
             onStatusChanged: {
-                if (status === PageStatus.Inactive && pageStack.currentPage === window.library)
-                    window.closeEditor(page, true)
+                if (status === PageStatus.Inactive && pageStack.currentPage === folioWindow.library)
+                    folioWindow.closeEditor(page, true)
                 if (status !== PageStatus.Active)
                     return
                 presenting = false
@@ -2274,11 +2284,11 @@ ApplicationWindow {
 
             Component {
                 id: openText
-                OpenTextDialog { onChosen: window.requestDocument(path, options, true) }
+                OpenTextDialog { onChosen: folioWindow.requestDocument(path, options, true) }
             }
             Component {
                 id: tableImport
-                ImportTableDialog { onChosen: window.requestDocument(path, options, true) }
+                ImportTableDialog { onChosen: folioWindow.requestDocument(path, options, true) }
             }
             Component {
                 id: exportPage
@@ -3877,7 +3887,7 @@ ApplicationWindow {
                                                 next[key] = page.markColours[key]
                                             })
                                             next[kind] = colour
-                                            window.pdfMarkColours = next
+                                            folioWindow.pdfMarkColours = next
                                             office.edit("pdfMarkup", [kind, colour])
                                         }})
                                 }

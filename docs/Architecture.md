@@ -7,9 +7,11 @@ files have a separate editor with local parsing and previews.
 ## Native integration
 
 The desktop entry registers supported MIME types for **Open with** and
-Sailfish sharing. A native caller can use the system file-opening mechanism
-or send a local file URI to the following session D-Bus endpoint. The app
-needs read access to that file.
+Sailfish sharing. The app grid and file chooser run the Folio executable
+directly, so the launcher does not need to resolve a D-Bus service to start
+it. Folio forwards launch requests to its existing window over the same
+session D-Bus endpoint that native callers can use. The app needs read
+access to any file it is asked to open.
 
 | D-Bus field | Value |
 | --- | --- |
@@ -20,7 +22,9 @@ needs read access to that file.
 
 The package, Qt application and Sailjail profile use `harbour-folio`. The
 cover keeps a single still in the app's memory and clears it when the
-document closes or changes. [Profile migration](Installation.md#copy-your-previous-folio-profile)
+document closes or changes. Silica draws the two cover actions over the
+preview, and the Folio icon moves from the centre to a corner when a
+preview is visible. [Profile migration](Installation.md#copy-your-previous-folio-profile)
 
 ## Source layout
 

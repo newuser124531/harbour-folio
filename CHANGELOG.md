@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 1.0.6 — Harbour release candidate
+
+- Launch Folio directly from the app grid and forward files to the running instance.
+- Show the Folio icon on the app cover and overlay the Open and Create actions on the document preview.
+
 ## 1.0.5 — Harbour release candidate
 
 - Capture the document still while Folio is in the foreground and retain it in memory until the document closes.

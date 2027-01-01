@@ -38,7 +38,7 @@ Item {
         }
         var choices = []
         var groups = [{"name":"Document fonts", "names":details.documentFonts || []},
-                      {"name":"Recently used", "names":window.recentWordFonts},
+                      {"name":"Recently used", "names":folioWindow.recentWordFonts},
                       {"name":"Available fonts", "names":details.fonts || []}]
         groups.forEach(function(group) {
             group.names.forEach(function(name) {
@@ -47,7 +47,7 @@ Item {
         })
         pageStack.push(choicePage, {title:"Font family", choices:choices, currentValue:format.FontName,
             searchable:true, choose:function(name) {
-                window.recentWordFonts = [name].concat(window.recentWordFonts.filter(function(font) {
+                folioWindow.recentWordFonts = [name].concat(folioWindow.recentWordFonts.filter(function(font) {
                     return font !== name
                 })).slice(0, 8)
                 edit("setFontName", [name])

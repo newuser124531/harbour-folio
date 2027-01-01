@@ -2,7 +2,7 @@
 
 ## Notes for the reviewer
 
-Newuser Folio 1.0.1 is an ARM64 Sailfish app. It opens as **Folio** in the app
+Newuser Folio 1.0.2 is an ARM64 Sailfish app. It opens as **Folio** in the app
 grid. The editor runs on the device and works in flight mode. No account or
 separate office service is needed. Open the library’s pull-down menu and
 choose **Example documents** for sample files. These open read-only. Use
@@ -26,21 +26,21 @@ and in the app under **About → Licence and credits**.
 
 ## Device checklist
 
-Install `harbour-folio-1.0.1-1.aarch64.rpm` from Harpoon with **Include prereleases**
+Install `harbour-folio-1.0.2-1.aarch64.rpm` from Harpoon with **Include prereleases**
 enabled. Record the device model, Sailfish OS version, release tag and RPM SHA-256.
 Use copies of files you can safely edit. Open from the app grid and File Browser
 so the tests exercise the regular Sailjail launch paths.
 
 | Check | Expected result |
 | --- | --- |
-| Clean install and upgrade | Check a clean install where available and an update from an existing `harbour-folio` build. One Folio launcher is present and About shows 1.0.1. Settings, recent files and a test recovery draft survive the upgrade. Restore the draft and save a copy. |
+| Clean install and upgrade | Check a clean install where available and an update from an existing `harbour-folio` build. One Folio launcher is present and About shows 1.0.2. Settings, recent files and a test recovery draft survive the upgrade. Restore the draft and save a copy. |
 | Native file access and sharing | Open local files from Documents and Downloads, including a cold **Open with** from File Browser. Open a second file while Folio is running. Try removable media if available. Share a saved copy and verify it opens in the destination. |
 | Offline Word editing | In flight mode, create, edit, save and reopen DOCX and ODT. Type with the native keyboard, apply formatting and paste with and without formatting. Check the saved text and layout. |
 | Offline workbook editing | In XLSX and ODS, enter a formula by tapping a reference cell. Drag the round handle to select a range, copy it and paste values. Check **Tools → Fill by dragging**, then Undo. Save, reopen and verify the formula and cell values. |
 | Offline presentation editing | Open or create PPTX and ODP. Edit text, reorder slides, save and reopen. Export a PDF and verify page order. |
 | PDF output | Annotate an unprotected PDF, fill a form and change reading modes. Merge two sample PDFs and extract a page. Check the saved output in another reader. Redact sample text and confirm the exported PDF neither displays it nor yields it to search or text extraction. |
 | Source files | Edit and reopen a Markdown file and a Python file. Check Markdown preview and save a source edit in flight mode. |
-| Pictures and drawing placement | In a word document, workbook, presentation and unprotected PDF, insert a local picture from Pictures and from Downloads. Choose a line or shape from the nested menu and check that Folio returns directly to the editor. Place a line by its ends and a shape by its opposite corners. Try on a later page, slide or sheet. Cancel a placement with Back. Save and reopen each file. |
+| Pictures and drawing placement | In a word document, workbook, presentation and unprotected PDF, tap **Insert picture** and confirm the file chooser opens. Select a JPEG from Downloads and confirm the picture appears. Cancel a second pick and confirm it leaves the document unchanged. Repeat from command search. Choose a line or shape from the nested menu and check that Folio returns directly to the editor. Place a line by its ends and a shape by its opposite corners. Try on a later page, slide or sheet. Cancel a placement with Back. Save and reopen each file. |
 | Photo insertion and printing | Insert a photo with **Take a photo**, close and reopen the saved file. Use **Print** to check the generated PDF and native share sheet. If a print target is installed, verify the hand-off. |
 | Downloadable proofing | In **Settings → Spelling dictionaries**, download English (UK) and a second language. In a Word document set each proofing language in turn, check a misspelling and apply a suggestion. Repeat offline. Update and remove a dictionary and verify the installed list. |
 

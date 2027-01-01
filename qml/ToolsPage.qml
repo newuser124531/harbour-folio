@@ -18,7 +18,6 @@ Item {
     property var dragFill
     property int pageIndex: 0
     property var reviewChanges
-    property var pickPicture
     property var takePicture
     property var drawShape
     property var drawOnDocument
@@ -28,6 +27,7 @@ Item {
     property var findDocument
     property string ribbonTab: ""
     signal dismiss()
+    signal pickPicture()
 
     function inTab(tab) { return !ribbonTab || ribbonTab === tab }
 

@@ -365,9 +365,9 @@ ApplicationWindow {
                 var editReason = doc.readOnly ? "Read-only document" : "Enter editing to use this command"
                 var format = doc.formatting || ({})
                 var commands = []
-                function add(id, name, area, ready, reason, action, keywords) {
+                function add(id, name, area, ready, reason, action, keywords, handlesNavigation) {
                     commands.push({id:id, name:name, area:area, ready:ready, reason:ready ? "" : reason,
-                                   run:action, keywords:keywords || ""})
+                                   run:action, keywords:keywords || "", handlesNavigation:!!handlesNavigation})
                 }
                 function panel(id, name, area, ready, reason, component) {
                     add(id, name, area, ready, reason, function() { openPanel(name, component) })
@@ -452,7 +452,7 @@ ApplicationWindow {
                 add("comments", "Threaded comments", "Review", (rich || workbook) && editable && !!doc.commentsAvailable,
                     "Edit a document or workbook that supports comments", function() { pageStack.push(commentsPage) })
                 add("picture", "Insert picture", "Objects", (rich || workbook || slide || pdf) && editable,
-                    "Edit a document that supports pictures", pickPicture)
+                    "Edit a document that supports pictures", pickPicture, "image photo", true)
                 add("photo", "Take a photo", "Objects", (rich || workbook || slide) && editable, "Edit a document that supports pictures", takePicture)
                 add("objects", "Shapes and charts", "Objects", (rich || workbook || slide) && editable, "Edit a document that supports objects",
                     function() { pageStack.push(objectCommandPage) })
@@ -1756,8 +1756,14 @@ ApplicationWindow {
             }
 
             function pickPicture() {
-                hidePanel(false, true)
-                pageStack.push(picturePicker, {targetPage: (slide || pdf) ? pageIndex : -1})
+                var properties = {insertionPage: (slide || pdf) ? pageIndex : -1}
+                resumeTypingFromPanel = false
+                activePanel = null
+                // Use one transition so closing a submenu cannot interrupt opening the picker.
+                if (pageStack.currentPage === page)
+                    pageStack.push(picturePicker, properties)
+                else
+                    pageStack.replaceAbove(page, picturePicker, properties)
             }
 
             function takePicture() {
@@ -1908,11 +1914,11 @@ ApplicationWindow {
                 id: picturePicker
                 FilePickerPage {
                     title: "Choose a picture"
-                    property int targetPage: -1
+                    property int insertionPage: -1
                     onSelectedContentPropertiesChanged: {
                         var path = selectedContentProperties ? selectedContentProperties.filePath : ""
                         if (path)
-                            office.edit("insertPicture", [path, targetPage])
+                            office.edit("insertPicture", [path, insertionPage])
                     }
                 }
             }
@@ -1935,7 +1941,7 @@ ApplicationWindow {
                         pageStack.push(watermarkEditor)
                     } : null
                     exportDocument: page.showExport
-                    pickPicture: page.pickPicture
+                    onPickPicture: page.pickPicture()
                     takePicture: page.takePicture
                     drawShape: page.beginDrawing
                     reviewChanges: function() { pageStack.push(reviewChangesPage) }

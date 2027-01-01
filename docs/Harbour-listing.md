@@ -5,13 +5,13 @@
 | Store name | Newuser Folio |
 | Launcher name | Folio |
 | Category | Office, if offered by the Store |
-| Package | `harbour-folio-1.0.1-1.aarch64.rpm` |
+| Package | `harbour-folio-1.0.2-1.aarch64.rpm` |
 | Platform | ARM64 (`aarch64`), built for Sailfish OS 5.2.0.15. Use the lowest version verified on a device for the Store compatibility claim. |
 | Project website | [Newuser Folio](https://github.com/newuser124531/harbour-folio) |
 | Support | [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues) |
-| Privacy | [Privacy notice](https://github.com/newuser124531/harbour-folio/blob/v1.0.1/docs/Privacy.md) |
+| Privacy | [Privacy notice](https://github.com/newuser124531/harbour-folio/blob/v1.0.2/docs/Privacy.md) |
 | Licence | GNU AGPL v3 only. Bundled components retain their own licences and notices. [Third-party notices](../UPSTREAM.md) |
-| Source | `Newuser-Folio-1.0.1-source.tar.gz` from the [matching release](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.1) |
+| Source | `Newuser-Folio-1.0.2-source.tar.gz` from the [matching release](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.2) |
 | Artwork | [Launcher PNG](../packaging/harbour-folio.png) · [SVG master](../packaging/harbour-folio.svg) |
 
 ## Short description
@@ -35,13 +35,13 @@ mark it up. Core editing works offline without an account.
 
 ## Release notes
 
-Version 1.0.1 brings the native Folio office suite to Jolla Store, with offline
+Version 1.0.2 brings the native Folio office suite to Jolla Store, with offline
 editing for documents, spreadsheets, presentations, PDFs and text files.
 
 ## Screenshots to capture after testing
 
 Use the built-in **Example documents** from the library menu or local copies
-of public sample files. Capture the 1.0.1 build on the Jolla and review the
+of public sample files. Capture the 1.0.2 build on the Jolla and review the
 images for private file names, notifications and account details.
 
 | Screenshot | Suggested caption |

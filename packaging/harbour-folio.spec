@@ -1,7 +1,7 @@
 %bcond_with harbour
 
 Name:           harbour-folio
-Version:        1.0.1
+Version:        1.0.2
 Release:        1
 Summary:        Newuser Folio, an offline office suite for Sailfish OS
 License:        AGPL-3.0-only
@@ -85,6 +85,7 @@ test "$("$qpdf" --show-npages build/merge-check.pdf)" = 2
 "$qpdf" build/merge-check.pdf --pages . 2-2 -- build/extract-check.pdf
 test "$("$qpdf" --show-npages build/extract-check.pdf)" = 1
 "%{_officefish_node}" tests/check-page-anchor.cjs qml/DocumentCanvas.qml qml/harbour-folio.qml
+"%{_officefish_node}" tests/check-picture-picker.cjs
 "%{_officefish_node}" tests/check-presentation.cjs qml/PresentationNavigation.js
 "%{_officefish_node}" tests/check-word-tools.cjs src/word-tools.js
 "%{_officefish_node}" tests/check-spelling.cjs "%{_officefish_engine_source}/src/engine.js"

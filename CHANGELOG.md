@@ -1,5 +1,9 @@
 # Newuser Folio version history
 
+## 1.0.2 — Harbour release candidate
+
+- Open the file chooser from Insert picture in the editor tools or command search.
+
 ## 1.0.1 — Harbour release candidate
 
 - Grant Folio access to Pictures so local images can be inserted from the Sailfish picker.

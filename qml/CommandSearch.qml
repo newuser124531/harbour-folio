@@ -39,7 +39,8 @@ Page {
             onClicked: {
                 var action = modelData.run
                 Qt.inputMethod.hide()
-                pageStack.pop()
+                if (!modelData.handlesNavigation)
+                    pageStack.pop()
                 action()
             }
         }

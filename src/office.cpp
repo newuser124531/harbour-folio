@@ -91,8 +91,9 @@ Office::Office(FrameProvider *provider, QObject *parent)
         if (error.isEmpty()) {
             emit proofingDictionariesChanged();
             emit proofingChanged();
+        } else {
+            emit notice(error, true);
         }
-        emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary installed.") : error, !error.isEmpty());
     });
     interruptedOpen_ = OpenAttempt::recover();
     const QString preferences = recentSettingsFile();
@@ -734,7 +735,8 @@ void Office::removeProofing(int lcid)
     const QString error = Proofing::remove(lcid);
     emit proofingDictionariesChanged();
     emit proofingChanged();
-    emit notice(error.isEmpty() ? QStringLiteral("Spelling dictionary removed.") : error, !error.isEmpty());
+    if (!error.isEmpty())
+        emit notice(error, true);
 }
 
 bool Office::clipboardTextAvailable() const

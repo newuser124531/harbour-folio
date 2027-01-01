@@ -73,13 +73,13 @@ Page {
                 id: selectedPages
                 visible: page.canSelectRange
                 text: page.format === "handout" ? "Selected slides" : "Selected pages"
-                description: "Exports a visual copy without searchable text or interactive links"
+                description: "Image-only. No text search or links."
             }
             Label {
                 visible: page.format === "handout"
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: "Four slides per sheet. Hidden slides are skipped."
+                text: "Four visible slides per sheet."
                 wrapMode: Text.Wrap
             }
             Row {

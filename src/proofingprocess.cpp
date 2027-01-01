@@ -28,7 +28,7 @@ ProofingProcess::ProofingProcess(QString executable, QObject *parent)
             finish(QStringLiteral("The dictionary download timed out."));
         } else if (status == QProcess::CrashExit) {
             qWarning() << "FOLIO_DICTIONARY_HELPER_CRASH" << code;
-            finish(QStringLiteral("The dictionary downloader stopped unexpectedly. Folio is still open."));
+            finish(QStringLiteral("The dictionary download stopped."));
         } else {
             finish(code == 0 ? QString() : QStringLiteral("Could not download or verify the dictionary."));
         }
@@ -51,7 +51,8 @@ void ProofingProcess::start(int lcid)
     active_ = true;
     timedOut_ = false;
     emit busyChanged();
-    timeout_.start(200000);
+    // The helper already times out idle transfers. Allow time for larger dictionaries.
+    timeout_.start(600000);
     process_.start(executable_, {QString::number(lcid), QString::number(QCoreApplication::applicationPid())});
 }
 

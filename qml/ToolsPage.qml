@@ -15,6 +15,7 @@ Item {
     property Component selectionMenu
     property var chooseFunction
     property var chooseSelection
+    property var dragFill
     property int pageIndex: 0
     property var reviewChanges
     property var pickPicture
@@ -250,8 +251,8 @@ Item {
                     wrapMode: Text.Wrap
                     text: office.busy ? "Checking the selection…"
                         : !check.valid ? "Select one rectangular range of at least two cells."
-                        : check.losesData ? "Merging this range can remove values or comments. The first value is kept."
-                        : "Combine the selected cells."
+                        : check.losesData ? "First value kept. Other values or comments may be lost."
+                        : ""
                 }
             }
         }
@@ -702,7 +703,12 @@ Item {
                 onClicked: tools.exportDocument()
             }
             SectionTitle { text: "Cells"; visible: tools.sheet }
-            ToolRow { title: "Copy range"; visible: tools.sheet; onClicked: tools.edit("copyWorksheet") }
+            ToolRow {
+                title: "Fill by dragging"
+                visible: tools.workbook && !!tools.dragFill
+                enabled: !!(tools.doc.selectedCell || {}).width
+                onClicked: tools.dragFill()
+            }
             ToolRow {
                 title: "Workbook data"
                 visible: tools.workbook

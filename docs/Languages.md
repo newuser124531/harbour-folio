@@ -2,17 +2,12 @@
 
 ## Proofing
 
-From the home screen, open **Settings → Spelling dictionaries** to download, update or remove optional dictionaries from a pinned
+**Settings → Spelling dictionaries** lists all 49 spell-check packs from the pinned
 [Euro-Office dictionaries revision](https://github.com/Euro-Office/dictionaries/tree/4743579990510ca71f443abf8a20d584d41be9dd).
-The first catalogue has British English, German (Germany), Spanish (Spain),
-French (France), Italian (Italy), Dutch (Netherlands) and European Portuguese.
-English text, including English tagged with a different regional variant,
-uses the British English dictionary. Install each other language you need.
+Tap a language to download it, or tap an installed language to manage it. Packs work offline after Folio verifies and installs them.
+Folio uses the installed dictionary for the document language first. British English is the fallback for other English variants.
 
-A private helper downloads and verifies each pack before activation. If the helper stops unexpectedly, Settings shows an error and Folio stays open. New releases can
-offer updated packs. The previous installed pack remains usable offline
-until an update is installed. Removing a pack removes its downloaded files
-and stops checking that language. In an editable word document, open
+In an editable word document, open
 **Tools → Spelling and language** to change the proofing language of the
 document body and set the default for new text. Select text first to change
 only that passage. To see corrections, tap inside an underlined word or select

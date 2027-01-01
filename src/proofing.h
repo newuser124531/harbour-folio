@@ -4,6 +4,7 @@
 #include <QList>
 #include <QString>
 #include <QVariantList>
+#include <QVariantMap>
 
 #include <vector>
 
@@ -22,6 +23,8 @@ struct Language {
 
 const char *revision();
 const Language *language(int lcid);
+int fallbackLanguage(int lcid);
+QVariantMap languageFallbacks();
 QString packRoot(const Language &pack);
 bool verified(const QByteArray &data, const Asset &asset);
 QString install(const Language &pack, const QList<QByteArray> &files);

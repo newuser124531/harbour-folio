@@ -620,7 +620,7 @@ bool DocumentWorker::configureProofing()
         proofingPaths_ = std::move(installed);
     }
     run(*session_->engine, "setSpellCheck", {!ids.isEmpty()});
-    return run(*session_->engine, "setSpellLanguages", {QVariant(ids)}).isEmpty();
+    return run(*session_->engine, "setSpellLanguages", {QVariant(ids), Proofing::languageFallbacks()}).isEmpty();
 }
 
 bool DocumentWorker::processSpelling()
@@ -640,9 +640,11 @@ bool DocumentWorker::processSpelling()
         QJsonArray answers;
         for (int i = 0; i < words.size(); ++i) {
             int id = languages.at(i).toInt();
-            if ((id & 1023) == 9)
-                id = 2057;
-            const auto path = proofingPaths_.find(id);
+            auto path = proofingPaths_.find(id);
+            if (path == proofingPaths_.end()) {
+                id = Proofing::fallbackLanguage(id);
+                path = proofingPaths_.find(id);
+            }
             eo::Speller *speller = nullptr;
             if (path != proofingPaths_.end()) {
                 auto &instance = spellers_[id];

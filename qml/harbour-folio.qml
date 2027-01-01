@@ -443,6 +443,8 @@ ApplicationWindow {
                 add("function", "Insert spreadsheet function", "Spreadsheets", sheet && editable, "Edit a spreadsheet", insertFunction)
                 edit("copyWorksheet", "Copy cell range", "Spreadsheets", sheet && editable, "Edit a spreadsheet")
                 edit("selectSheet", "Select all cells", "Spreadsheets", sheet && editable, "Edit a spreadsheet")
+                add("dragFill", "Fill by dragging", "Spreadsheets", workbook && editable && cellSelected,
+                    "Select cells", beginSheetFill)
                 add("review", "Tracked changes by author", "Text documents", rich && editable && !!(doc.structure || {}).hasChanges,
                     "Open a text document with tracked changes in editing mode", function() { pageStack.push(reviewChangesPage) })
                 add("comments", "Threaded comments", "Review", (rich || workbook) && editable && !!doc.commentsAvailable,
@@ -506,7 +508,12 @@ ApplicationWindow {
                     sheetPositions[activeSheetId] = canvas.readingPosition()
             }
 
-            onActiveSheetIdChanged: if (activeSheetId) restoreSheetPosition.restart()
+            onActiveSheetIdChanged: {
+                if (canvas)
+                    canvas.sheetFillMode = false
+                if (activeSheetId)
+                    restoreSheetPosition.restart()
+            }
             Timer {
                 id: restoreSheetPosition
                 interval: 0
@@ -1212,6 +1219,17 @@ ApplicationWindow {
                     office.input("selectCells", [Math.min(c1, c2), Math.min(r1, r2), Math.max(c1, c2), Math.max(r1, r2)])
             }
 
+            function beginSheetFill() {
+                withCommittedCell(function() {
+                    if (!page.sheet || page.doc.delimited || !page.editing || office.busy)
+                        return
+                    page.hidePanel()
+                    page.selectionStep = 0
+                    page.selectingObjects = false
+                    canvas.sheetFillMode = true
+                })
+            }
+
             function saveDocument() {
                 if (cellEditing) {
                     commitCell(function() { page.saveDocument() })
@@ -1910,6 +1928,7 @@ ApplicationWindow {
                     reviewChanges: function() { pageStack.push(reviewChangesPage) }
                     chooseFunction: page.insertFunction
                     chooseSelection: function() { page.selectionStep = 1 }
+                    dragFill: page.beginSheetFill
                     onDismiss: page.hidePanel()
                 }
             }
@@ -2152,7 +2171,7 @@ ApplicationWindow {
                             x: Theme.horizontalPageMargin
                             width: parent.width - 2 * x
                             wrapMode: Text.WordWrap
-                            text: "Save your changes to the document before sharing it."
+                            text: "Save changes before sharing."
                         }
                     }
                 }
@@ -2264,7 +2283,7 @@ ApplicationWindow {
                             x: Theme.horizontalPageMargin
                             width: parent.width - 2 * x
                             wrapMode: Text.WordWrap
-                            text: "Converting this page to editable objects may change its fonts or layout."
+                            text: "Fonts and layout may change."
                         }
                     }
                 }
@@ -3073,15 +3092,16 @@ ApplicationWindow {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * x
                     visible: (!page.opened && office.busy) || !!page.message || page.selectionStep > 0 || page.placingNote
-                             || page.placement === "pdfField" || page.placement === "pdfRedaction"
+                             || page.placement === "pdfField" || page.placement === "pdfRedaction" || canvas.sheetFillMode
                     color: !office.busy && page.errorMessage ? Theme.errorColor : Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeSmall
                     text: !page.opened && office.busy ? qsTranslate("OfficeFish", "Opening…")
-                          : page.placingNote ? "Tap the page to place the note"
+                          : canvas.sheetFillMode ? "Drag the corner to fill."
+                          : page.placingNote ? "Tap to place note"
                           : (page.placement === "pdfRedaction" || page.placement === "pdfField")
-                            ? (page.pdfAreaStart ? "Tap the opposite corner" : "Tap the first corner")
-                          : page.selectionStep === 1 ? "Long-press or tap the start of the selection"
-                          : page.selectionStep === 2 ? "Tap the end of the selection" : page.message
+                            ? (page.pdfAreaStart ? "Tap opposite corner" : "Tap first corner")
+                          : page.selectionStep === 1 ? "Tap selection start"
+                          : page.selectionStep === 2 ? "Tap selection end" : page.message
                     textFormat: Text.PlainText
                     wrapMode: Text.WordWrap
                 }
@@ -3580,7 +3600,7 @@ ApplicationWindow {
                             onClicked: { page.hidePanel(); office.edit("rotatePdfField", [90]) }
                         }
                         ToolRow {
-                            title: "Delete selected object or annotation"
+                            title: "Delete selection"
                             visible: page.canDeleteSelection
                             onClicked: page.selectionAction("delete")
                         }

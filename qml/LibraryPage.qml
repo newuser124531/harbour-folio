@@ -84,14 +84,14 @@ Page {
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "Newuser Folio uses a modified Euro-Office engine based on the original ONLYOFFICE software developed by Ascensio System SIA. The engine and Sailfish OS integration changes for this release are dated 1 January 2027."
+                        text: "Based on Euro-Office and ONLYOFFICE by Ascensio System SIA. Engine and Sailfish OS changes dated 1 January 2027."
                     }
                     Label {
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "You may redistribute Newuser Folio under the GNU AGPL v3. It comes without warranty. Bundled components retain their own copyright and licence notices."
+                        text: "Folio is licensed under GNU AGPL v3, without warranty. Bundled components retain their own notices."
                     }
                     Button {
                         anchors.horizontalCenter: parent.horizontalCenter

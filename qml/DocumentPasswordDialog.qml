@@ -20,7 +20,7 @@ Dialog {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                text: "The password takes effect when you save. Keep a copy of it somewhere safe."
+                text: "Applies on save."
                 wrapMode: Text.Wrap
             }
             TextField {

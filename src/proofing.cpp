@@ -9,42 +9,18 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 namespace Proofing {
 namespace {
 constexpr auto Revision = "4743579990510ca71f443abf8a20d584d41be9dd";
 const Language Languages[] = {
-    {2057, "en_GB", "English (United Kingdom)", {
-        {"en_GB.aff", "04755f317851defd8b9f77fd7e5d60f495221fad926d0df346cd9b61b646bfc2", 35311},
-        {"en_GB.dic", "d8f51ca083c9b70be082c84051a6ddfda190804580487c510f2287199e9aeb67", 1226522},
-        {"README_en_GB.txt", "8a736381614885b601c20168d0fbb2df7564fa43a239dca3723cb0a4cce60eef", 10063}
-    }},
-    {1031, "de_DE", "German (Germany)", {
-        {"de_DE.aff", "c7a7d49f73394c8ffd189e9ebec065ad63f6a3feb15417dbf90b2dc68760227e", 19297},
-        {"de_DE.dic", "b9080ec7c65bc2100a09c8e18bc373c99b724c31a0ce75c1377595c990678433", 4419945}
-    }},
-    {3082, "es_ES", "Spanish (Spain)", {
-        {"es_ES.aff", "892039d59db11d747061b81c3a92a52d48ba0e055b5835af1943cbd3c2fba85b", 167135},
-        {"es_ES.dic", "1ecb5856bc65a474715212b5e75b1e54013fff8c871aeba439c3d6ea7e7b3c3b", 703254}
-    }},
-    {1036, "fr_FR", "French (France)", {
-        {"fr_FR.aff", "4730775ff4488c4a9aa4833393c8b2187126336eed766866300a58a75fe874f0", 201591},
-        {"fr_FR.dic", "b99447ab2e655c1e4b64509cfd2e6c24821242bff1f971b49eac723e388a2d19", 1227095}
-    }},
-    {1040, "it_IT", "Italian (Italy)", {
-        {"it_IT.aff", "951afaa19272f13555b8823e8bcf9ccf78f8fe1a07835bdfb912ab3e4d537c2b", 70054},
-        {"it_IT.dic", "5334d7ec40efc6b69013db07f782212f977ab94a93ec4aabc8f31a9a7d4c9b82", 1295093}
-    }},
-    {1043, "nl_NL", "Dutch (Netherlands)", {
-        {"nl_NL.aff", "0ee9233fe1c5785f9a803a05ac882e8363ac785c06fbd455af88ce0c0a57324b", 27835},
-        {"nl_NL.dic", "0f84a60e27ac2b889eb156fbf928d51814790e7129b83bdd76e922187ae49cff", 1881078}
-    }},
-    {2070, "pt_PT", "Portuguese (Portugal)", {
-        {"pt_PT.aff", "975a209fcc892cb382fa5f34a28c391a39668661ce373ae071287809c5fcae24", 95089},
-        {"pt_PT.dic", "5d5d39460296152769fd5d21e4bf96f0ee91c79a62f401b3644e04972c947be6", 1474749},
-        {"README_pt_PT.txt", "7eeba93bcda56daec9c4847d08e0147ab6c8238c7b3883a7fcca6b5ada02f1d7", 1113}
-    }}
+#include "proofingcatalogue.inc"
+};
+// Exact matches take precedence. Low IDs also match the primary language of a regional tag.
+constexpr std::pair<int, int> LanguageFallbacks[] = {
+    {1, 1025}, {9, 2057}, {1034, 3082}, {2074, 9242}, {3098, 10266},
 };
 
 QString activeRevision(const Language &pack)
@@ -72,6 +48,23 @@ const Language *language(int lcid)
     const auto found = std::find_if(std::begin(Languages), std::end(Languages),
                                     [lcid](const Language &entry) { return entry.lcid == lcid; });
     return found == std::end(Languages) ? nullptr : found;
+}
+
+int fallbackLanguage(int lcid)
+{
+    for (const auto &fallback : LanguageFallbacks) {
+        if (fallback.first == lcid || fallback.first == (lcid & 1023))
+            return fallback.second;
+    }
+    return lcid;
+}
+
+QVariantMap languageFallbacks()
+{
+    QVariantMap aliases;
+    for (const auto &fallback : LanguageFallbacks)
+        aliases.insert(QString::number(fallback.first), fallback.second);
+    return aliases;
 }
 
 QString packRoot(const Language &pack)
@@ -115,9 +108,15 @@ QVariantList catalogue()
 {
     QVariantList entries;
     for (const auto &pack : Languages) {
-        const bool installed = !installedDirectory(pack.lcid).isEmpty();
-        entries.append(QVariantMap{{"id", pack.lcid}, {"label", QString::fromLatin1(pack.label)}, {"installed", installed},
-                        {"update", installed && activeRevision(pack) != QLatin1String(Revision)}});
+        const QString path = installedDirectory(pack.lcid);
+        const bool installed = !path.isEmpty();
+        const QDir directory(path);
+        const bool update = installed && (directory.dirName() != QLatin1String(Revision)
+            || std::any_of(pack.assets.begin(), pack.assets.end(), [&directory](const Asset &asset) {
+                return !directory.exists(QLatin1String(asset.name));
+            }));
+        entries.append(QVariantMap{{"id", pack.lcid}, {"label", QString::fromUtf8(pack.label)},
+                        {"installed", installed}, {"update", update}});
     }
     return entries;
 }

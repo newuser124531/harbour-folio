@@ -10,6 +10,7 @@ ProofingDownload::ProofingDownload(QObject *parent, QNetworkAccessManager *netwo
     : QObject(parent), network_(network ? network : new QNetworkAccessManager(this))
 {
     timeout_.setSingleShot(true);
+    timeout_.setInterval(60000);
     connect(&timeout_, &QTimer::timeout, this, [this] {
         stopReply();
         finish(QStringLiteral("The dictionary download timed out. Try again when connected."));
@@ -49,9 +50,13 @@ void ProofingDownload::next()
     reply_->setReadBufferSize(64 * 1024);
     const QPointer<QNetworkReply> reply(reply_);
     connect(reply_, &QIODevice::readyRead, this, [this, reply] {
-        if (reply && reply == reply_ && !readReply(reply)) {
+        if (!reply || reply != reply_)
+            return;
+        if (!readReply(reply)) {
             stopReply();
             finish(QStringLiteral("The dictionary download exceeded its expected size."));
+        } else {
+            timeout_.start();
         }
     });
     connect(reply_, &QNetworkReply::finished, this, [this, reply] {
@@ -60,7 +65,7 @@ void ProofingDownload::next()
     }, Qt::QueuedConnection);
     if (reply_->isFinished())
         QTimer::singleShot(0, this, [this, reply] { if (reply) complete(reply); });
-    timeout_.start(60000);
+    timeout_.start();
 }
 
 bool ProofingDownload::readReply(QNetworkReply *reply)

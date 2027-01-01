@@ -9,12 +9,11 @@ Page {
     Column {
         id: searchHeader
         width: parent.width
-        PageHeader { title: "Find a command" }
+        PageHeader { title: "Commands" }
         TextField {
             id: query
             width: parent.width
-            label: "Search commands"
-            placeholderText: label
+            placeholderText: "Search"
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
             softwareInputPanelEnabled: true
         }
@@ -35,7 +34,7 @@ Page {
         delegate: ToolRow {
             width: ListView.view.width
             title: modelData.name
-            detail: modelData.ready ? modelData.area : modelData.reason
+            detail: modelData.ready ? "" : modelData.reason
             enabled: modelData.ready && !office.busy
             onClicked: {
                 var action = modelData.run

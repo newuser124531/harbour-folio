@@ -163,6 +163,13 @@ int main(int argc, char **argv)
     QCoreApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("folio-proofing-check"));
 
+    const auto aliases = Proofing::languageFallbacks();
+    if (Proofing::catalogue().size() != 49 || Proofing::localeName(10266) != QStringLiteral("sr_Cyrl_RS")
+            || Proofing::localeName(2051) != QStringLiteral("ca_ES_valencia")
+            || Proofing::fallbackLanguage(1033) != aliases.value("9").toInt()
+            || Proofing::fallbackLanguage(3073) != aliases.value("1").toInt())
+        return 10;
+
     const QString root = QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
                              .filePath(QStringLiteral("proofing/en_GB"));
     const QByteArray oldRevision(40, 'a');
@@ -197,7 +204,7 @@ int main(int argc, char **argv)
         return 7;
 
     ProofingProcess process(QCoreApplication::applicationFilePath());
-    if (!checkProcess(process, 2057, QStringLiteral("The dictionary downloader stopped unexpectedly. Folio is still open."))
+    if (!checkProcess(process, 2057, QStringLiteral("The dictionary download stopped."))
             || !checkProcess(process, 2070, {})
             || !checkProcess(process, 1031, QStringLiteral("Could not download or verify the dictionary.")))
         return 8;

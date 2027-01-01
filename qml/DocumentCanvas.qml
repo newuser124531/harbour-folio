@@ -50,6 +50,7 @@ PinchArea {
     property int visibleFirst: -1
     property int visibleLast: -1
     property bool sheetRange: false
+    property bool sheetFillMode: false
     property var pressPoint: null
     property var wordRange: null
     property var dragAnchor: null
@@ -72,6 +73,9 @@ PinchArea {
     signal slideSwipe(int direction)
     signal readingChanged()
     signal backRequested()
+
+    onEditingChanged: if (!editing) sheetFillMode = false
+    onFormulaSelectingChanged: if (formulaSelecting) sheetFillMode = false
 
     function paneExtent(edges, index, available) {
         if (!sheet || !layout.pages.length || !edges || !index || index >= edges.length)
@@ -576,6 +580,7 @@ PinchArea {
             onTappedAt: {
                 var at = canvas.pointAt(viewportX, viewportY, true)
                 canvas.sheetRange = false
+                canvas.sheetFillMode = false
                 if (at)
                     canvas.tapped(at.page, at.x, at.y)
             }
@@ -641,7 +646,7 @@ PinchArea {
                 tip: canvas.draggingHandle < 0 ? canvas.viewportPoint(canvas.selectionEnds[index])
                     : index === canvas.draggingHandle ? (canvas.extending ? canvas.selectionPointer :
                         canvas.viewportPoint(canvas.selectionEnds[index])) : canvas.viewportPoint(canvas.dragAnchor)
-                visible: pressed || (canvas.canSelect && canvas.selectionEnds.length === 2
+                visible: pressed || ((!canvas.sheet || leading) && canvas.canSelect && canvas.selectionEnds.length === 2
                         && tip.x >= 0 && tip.x <= viewArea.width && tip.y >= 0 && tip.y <= viewArea.height)
                 onGrabbed: {
                     canvas.dragAnchor = canvas.selectionEnds[1 - index]
@@ -663,35 +668,68 @@ PinchArea {
     }
 
     MouseArea {
-        id: fillGrip
+        id: sheetGrip
+        objectName: "sheetRangeHandle"
         parent: canvas
         z: 3
         readonly property var bounds: canvas.document.selectedCell || ({})
         readonly property point corner: bounds.width > 0 ? canvas.overlayPoint({
-            page:0, x:bounds.x + bounds.width, y:bounds.y + bounds.height
+            page:0, x:bounds.x + bounds.width - 0.03, y:bounds.y + bounds.height - 0.03
         }) : Qt.point(-1, -1)
-        property point pointer: corner
-        width: Theme.itemSizeExtraSmall * 0.54
+        property point down
+        property point dragOrigin
+        property point pointer
+        property bool filling
+        width: Theme.itemSizeExtraSmall * 0.70
         height: width
-        x: corner.x + (canvas.sheetRange ? width * 0.65 : 1) - width / 2
-        y: corner.y - height / 2
-        visible: pressed || (canvas.sheet && canvas.editing && !canvas.formulaSelecting && !office.busy
-                 && corner.x >= viewArea.x && corner.x + width / 2 < viewArea.x + viewArea.width
-                 && corner.y >= viewArea.y && corner.y < viewArea.y + viewArea.height)
+        x: Math.max(viewArea.x, Math.min(corner.x - width / 2, viewArea.x + viewArea.width - width))
+        y: Math.max(viewArea.y, Math.min(corner.y - height / 2, viewArea.y + viewArea.height - height))
+        visible: pressed || (canvas.sheet && canvas.canSelect && !canvas.formulaSelecting
+                 && corner.x >= viewArea.x && corner.x <= viewArea.x + viewArea.width
+                 && corner.y >= viewArea.y && corner.y <= viewArea.y + viewArea.height)
         preventStealing: true
-        Accessible.name: "Drag to fill cells"
-        onPressed: { pointer = corner; viewArea.cancelFlick() }
-        onPositionChanged: if (pressed) pointer = mapToItem(canvas, mouse.x, mouse.y)
+        Accessible.name: canvas.sheetFillMode ? "Drag to fill cells" : "Drag to select cells"
+
+        function hasMoved() {
+            return Math.abs(pointer.x - dragOrigin.x) + Math.abs(pointer.y - dragOrigin.y) > Theme.paddingSmall
+        }
+
+        onPressed: {
+            viewArea.cancelFlick()
+            filling = canvas.sheetFillMode
+            down = mapToItem(canvas, mouse.x, mouse.y)
+            dragOrigin = corner
+            pointer = corner
+            if (!filling) {
+                canvas.sheetRange = true
+                canvas.dragAnchor = canvas.selectionEnds[0] || null
+            }
+        }
+        onPositionChanged: if (pressed) {
+            var point = mapToItem(canvas, mouse.x, mouse.y)
+            pointer = Qt.point(dragOrigin.x + point.x - down.x, dragOrigin.y + point.y - down.y)
+            if (!filling && (hasMoved() || canvas.extending))
+                canvas.extendSelection(pointer.x - viewArea.x, pointer.y - viewArea.y)
+        }
         onReleased: {
-            var at = canvas.pointFromOverlay(pointer.x, pointer.y)
-            if (at && Math.abs(pointer.x - corner.x) + Math.abs(pointer.y - corner.y) > Theme.paddingSmall)
-                canvas.fillDragged(at)
+            if (filling && hasMoved()) {
+                canvas.sheetFillMode = false
+                var at = canvas.pointFromOverlay(pointer.x, pointer.y)
+                if (at)
+                    canvas.fillDragged(at)
+            } else if (!filling) {
+                canvas.finishSelection()
+            }
+        }
+        onCanceled: {
+            canvas.sheetFillMode = false
+            canvas.finishSelection()
         }
         Rectangle {
             anchors.centerIn: parent
             width: Theme.paddingMedium
             height: width
-            radius: 2
+            radius: canvas.sheetFillMode ? 2 : width / 2
             color: "#007d73"
             border.color: "#e5fff7"
         }

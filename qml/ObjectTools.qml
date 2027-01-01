@@ -100,7 +100,7 @@ Page {
                         x: Theme.horizontalPageMargin
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
-                        text: "The first row names the series. Use tabs between columns and put one category on each line."
+                        text: "Series names on the first row. Separate columns with tabs."
                     }
                     TextArea {
                         id: values
@@ -164,7 +164,7 @@ Page {
             }
             ToolRow {
                 title: "Insert chart"
-                detail: tools.workbook ? "Uses the selected cell range" : ""
+                detail: tools.workbook ? "From selection" : ""
                 onClicked: tools.chartType("insertChartByName")
             }
             ToolRow { title: "Change chart type"; enabled: tools.selectedChart; onClicked: tools.chartType("changeChartByName") }

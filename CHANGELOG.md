@@ -1,5 +1,11 @@
 # Newuser Folio version history
 
+## 0.2.35 — 1 January 2027
+
+- Manage all 49 Euro-Office spelling dictionaries from a searchable list.
+- Shorten menus, notices and dialog text. Match toolbar icon sizes and use the Sailfish gesture, delete, clipboard and company icons.
+- Drag a sheet selection corner to select cells. Choose Fill by dragging to fill them instead.
+
 ## 0.2.34 — 1 January 2027
 
 - Use Sailfish theme icons for Copy, Paste, Undo and Redo, with consistent visual sizing and distinct arrows for Undo and Redo.

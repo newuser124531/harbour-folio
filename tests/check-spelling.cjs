@@ -56,10 +56,14 @@ vm.runInNewContext(bridge + '\n' + state, {
     allPagesChanged() {}, selectedElement: () => selection,
     Asc: {c_oAscTypeSelectElement: {SpellCheck: 'spell'}}
 });
-engine.setSpellLanguages([2057, 2070]);
+engine.setSpellLanguages([2057, 2070, 1025], {1: 1025, 9: 2057});
 assert.equal(api.SpellCheckApi.checkDictionary(1033), true);
+assert.equal(api.SpellCheckApi.checkDictionary(3073), true);
 assert.equal(api.SpellCheckApi.checkDictionary(2070), true);
 assert.equal(api.SpellCheckApi.checkDictionary(1036), false);
+engine.setSpellLanguages([1033, 2070], {9: 2057});
+assert.equal(api.SpellCheckApi.checkDictionary(1033), true);
+assert.equal(api.SpellCheckApi.checkDictionary(2057), false);
 manager.CheckPara = {next: paragraph};
 assert.equal(engine.spellState().pending, true);
 manager.CheckPara = {};

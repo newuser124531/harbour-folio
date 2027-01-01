@@ -46,10 +46,10 @@ Page {
                 x: Theme.horizontalPageMargin
                 wrapMode: Text.WordWrap
                 color: Theme.secondaryColor
+                visible: !page.extract
                 text: page.redact
-                    ? "The marked areas will be permanently blacked out in a new image-only PDF. The original stays available. Text search, links and interactive fields are lost in the copy."
-                    : page.extract ? "Save a new PDF containing the selected page range."
-                                   : "The open document comes first. Add the remaining PDFs in the order you want them."
+                    ? "Image-only copy. Text search, links and forms are removed."
+                    : "The open PDF comes first."
             }
             Repeater {
                 model: page.merge ? page.items : []

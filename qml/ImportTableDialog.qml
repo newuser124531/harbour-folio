@@ -95,7 +95,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 visible: dialog.preview.sampled === true
-                text: "The preview shows complete rows from the start of the file. Newuser Folio checks the full table when it opens."
+                text: "Preview of the first rows."
             }
             Repeater {
                 model: dialog.preview.preview || []

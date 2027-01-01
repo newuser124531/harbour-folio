@@ -87,6 +87,8 @@ Column {
             width: quick.buttonWidth
             height: quick.height
             preferredGlyphSize: actions.toolbarGlyphSize
+            themeIcon: "icon-m-gesture"
+            themeGlyphScale: 0.95
             visible: actions.canSelectObjects
             glyph: "select"
             fallbackText: "Select"
@@ -145,6 +147,7 @@ Column {
             height: quick.height
             preferredGlyphSize: actions.toolbarGlyphSize
             themeIcon: "icon-m-rotate-left"
+            themeGlyphScale: 0.94
             glyph: "undo"
             fallbackText: "Undo"
             Accessible.name: "Undo"
@@ -156,6 +159,7 @@ Column {
             width: quick.buttonWidth
             height: quick.height
             preferredGlyphSize: actions.toolbarGlyphSize
+            themeIcon: "icon-m-delete"
             glyph: "delete"
             fallbackText: "Delete"
             Accessible.name: "Delete selection"
@@ -168,6 +172,7 @@ Column {
             height: quick.height
             preferredGlyphSize: actions.toolbarGlyphSize
             themeIcon: "icon-m-rotate-right"
+            themeGlyphScale: 0.94
             glyph: "redo"
             fallbackText: "Redo"
             Accessible.name: "Redo"
@@ -219,7 +224,9 @@ Column {
             width: command.clipboardButtonWidth
             height: command.height
             preferredGlyphSize: actions.toolbarGlyphSize
-            themeIcon: "icon-m-document"
+            themeIcon: "icon-m-clipboard"
+            // Match the painted bounds of the theme assets, including their transparent margins.
+            themeGlyphScale: 1.19
             glyph: "copy"
             Accessible.name: qsTranslate("OfficeFish", "Copy")
             fallbackText: Accessible.name
@@ -232,9 +239,8 @@ Column {
             width: command.clipboardButtonWidth
             height: command.height
             preferredGlyphSize: actions.toolbarGlyphSize
-            // Match the apparent size of the clipboard artwork to the other buttons.
-            themeGlyphScale: 1.12
-            themeIcon: "icon-m-clipboard"
+            themeGlyphScale: 0.92
+            themeIcon: "icon-m-company"
             glyph: "paste"
             Accessible.name: qsTranslate("OfficeFish", "Paste")
             fallbackText: Accessible.name

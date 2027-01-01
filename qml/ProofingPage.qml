@@ -27,7 +27,7 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: !!page.word.word && (!page.word.variants || page.word.variants.length === 0)
-                text: page.word.variants ? "No suggestions for this word." : "Finding suggestions…"
+                text: page.word.variants ? "No suggestions" : "Checking…"
                 color: Theme.secondaryColor
                 wrapMode: Text.WordWrap
             }
@@ -43,7 +43,7 @@ Page {
                 }
             }
             ToolRow {
-                title: "Ignore this word"
+                title: "Ignore"
                 visible: !!page.word.word
                 enabled: !office.busy
                 onClicked: {
@@ -55,14 +55,14 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 visible: page.installed.length === 0
-                text: "Install dictionaries under Settings on the Folio home screen."
+                text: "Install dictionaries in Settings."
                 color: Theme.secondaryColor
                 wrapMode: Text.WordWrap
             }
             SectionTitle {
                 visible: page.installed.length > 0
                 text: office.document.selection && office.document.selection.length
-                    ? "Language for selected text" : "Language for the document body"
+                    ? "Selection language" : "Document language"
             }
             Repeater {
                 model: page.installed

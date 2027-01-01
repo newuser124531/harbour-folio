@@ -50,7 +50,7 @@ Page {
                 width: parent.width - 2 * x
                 text: page.message || (office.busy ? "Comparing…" : page.requested && page.result
                     ? page.result.name + (page.result.changes.length ? "" : "\nNo text changes found")
-                    : "Shows additions and removals in the text. Formatting and layout changes are excluded.")
+                    : "Text changes only.")
                 textFormat: Text.PlainText
                 wrapMode: Text.WordWrap
                 color: page.message ? Theme.errorColor : Theme.secondaryColor

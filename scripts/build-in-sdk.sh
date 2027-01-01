@@ -340,6 +340,7 @@ git -C "$engine_source" apply "$project/packaging/patches/proofing-clipboard.pat
 git -C "$engine_source" apply "$project/packaging/patches/pdf-field-authoring.patch"
 git -C "$engine_source" apply "$project/packaging/patches/paste-options.patch"
 git -C "$engine_source" apply "$project/packaging/patches/spelling-at-cursor.patch"
+git -C "$engine_source" apply "$project/packaging/patches/proofing-locales.patch"
 cp "$spec" "$rpm_top/SPECS/"
 # Use the same source layout for a release ZIP or a Git checkout.
 tar -czf "$rpm_top/SOURCES/$archive_root.tar.gz" -C "$project" \

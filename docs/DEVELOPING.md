@@ -5,8 +5,8 @@
 Build with the local Sailfish SDK and publish test builds as GitHub prereleases
 for Harpoon. [Build guide](../DEVELOPMENT.md) · [Release workflow](../scripts/prerelease-on-mac.sh)
 
-The 1.0.2 Store listing and QA notes are ready for review. Record the device
-results and capture current screenshots before submitting. [Harbour listing](Harbour-listing.md) · [QA notes](Harbour-QA.md)
+The 1.0.3 Store listing and QA notes are ready for review. Record the device
+results before submitting. [Harbour listing](Harbour-listing.md) · [QA notes](Harbour-QA.md)
 
 ## Developer reference
 

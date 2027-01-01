@@ -6,7 +6,7 @@ Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
 presentations, PDFs and source files from a single library.
 
-The [1.0.2 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.2)
+The [1.0.3 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.3)
 is for device testing through Harpoon.
 
 ## Features
@@ -46,7 +46,7 @@ or a recent file. Find **Example documents** in the library’s pull-down menu.
 Tap **Edit** to make changes and **Done** to return to reading. The
 [user guide](docs/User-guide.md) covers the editor, file options and common workflows.
 
-[Screenshots from earlier releases](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
+[Screenshots](screenshots/folio/README.md)
 
 ## Development and maintenance
 
@@ -84,7 +84,7 @@ The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attr
 | --- | --- |
 | [Installation and updates](docs/Installation.md) | [Build and release](DEVELOPMENT.md) |
 | [User guide](docs/User-guide.md) | [Architecture](docs/Architecture.md) |
-| [Screenshots](https://github.com/newuser124531/harbour-folio/tree/main/screenshots) | [Maintenance](DEVELOPMENT.md#maintenance) |
+| [Screenshots](screenshots/folio/README.md) | [Maintenance](DEVELOPMENT.md#maintenance) |
 | [Language coverage](docs/Languages.md) | [Dependencies](UPSTREAM.md) |
 | [Compatibility](docs/Compatibility.md) | [Contributing](CONTRIBUTING.md) |
 | [Privacy](docs/Privacy.md) | [Security](SECURITY.md) |

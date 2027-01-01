@@ -8,6 +8,14 @@ Page {
     allowedOrientations: Orientation.All
     signal documentChosen(string path, var options)
 
+    function showFileAction(create, returnTo) {
+        var target = create ? newFile : picker
+        if (pageStack.currentPage === returnTo)
+            pageStack.push(target)
+        else
+            pageStack.replaceAbove(returnTo, target)
+    }
+
     Component {
         id: picker
         FilePickerPage {
@@ -144,7 +152,7 @@ Page {
                 primary: true
                 text: qsTranslate("OfficeFish", "Open file")
                 enabled: !office.busy
-                onClicked: pageStack.push(picker)
+                onClicked: home.showFileAction(false, home)
             }
             CompactButton {
                 width: (parent.width - parent.spacing) / 2
@@ -152,7 +160,7 @@ Page {
                 labelSize: Theme.fontSizeSmall
                 text: qsTranslate("OfficeFish", "Create document")
                 enabled: !office.busy
-                onClicked: pageStack.push(newFile)
+                onClicked: home.showFileAction(true, home)
             }
         }
         ToolRow {

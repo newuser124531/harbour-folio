@@ -8,7 +8,7 @@ rpm="$name-$version-$release.aarch64.rpm"
 archive_root="Newuser-Folio-$version"
 source_archive="$archive_root-source.tar.gz"
 source_paths=(.gitattributes .gitignore CMakeLists.txt LICENSE README.md DEVELOPMENT.md UPSTREAM.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
-              docs packaging qml scripts src tests third_party translations)
+              docs packaging qml screenshots/folio scripts src tests third_party translations)
 
 mode=${OFFICEFISH_HARBOUR:-0}
 case "$mode" in

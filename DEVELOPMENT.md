@@ -44,10 +44,10 @@ OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
 ```
 
 The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
-runs inside the container. For 1.0.2, inspect these files in `out/harbour/`:
+runs inside the container. For 1.0.3, inspect these files in `out/harbour/`:
 
-- `harbour-folio-1.0.2-1.aarch64.rpm`
-- `Newuser-Folio-1.0.2-source.tar.gz`
+- `harbour-folio-1.0.3-1.aarch64.rpm`
+- `Newuser-Folio-1.0.3-source.tar.gz`
 - `harbour-validation.log`
 - `harbour-validated.sha256`
 
@@ -59,7 +59,7 @@ works across profiles. To use a cache from another checkout, set
 To publish and verify the same RPM and source archive as a GitHub prerelease,
 run `OFFICEFISH_HARBOUR=1 bash scripts/prerelease-on-mac.sh --reuse-build`.
 Enable prereleases in Harpoon, complete the [device checklist](docs/Harbour-QA.md#device-checklist)
-and capture screenshots for the [Store listing](docs/Harbour-listing.md). Use
+and review the [Store listing](docs/Harbour-listing.md). Use
 the exact tested RPM and report the Sailfish OS version and architecture
 verified on the device when submitting to [Jolla Harbour](https://harbour.jolla.com/).
 
@@ -84,23 +84,16 @@ run the same command with `--reuse-build`.
 ## Promote a stable release
 
 Complete the [device checklist](docs/Harbour-QA.md#device-checklist) for the release
-candidate. Confirm that the existing GitHub prerelease includes the ARM64
-RPM, its matching source archive and `SHA256SUMS`. In the GitHub release
-editor, update the notes for stable users, select **Latest** and save.
-
-To promote from the CLI, set `tag` to the tested version and run the same
-update against the existing release. The example promotes `v1.0.2`.
+candidate. Then run the promoter from the same source directory on the Mac.
 
 ```sh
-tag=v1.0.2
-gh release edit "$tag" --repo newuser124531/harbour-folio \
-    --verify-tag --prerelease=false --latest
+bash scripts/promote-on-mac.sh
 ```
 
-Reuse the existing version tag and its verified assets. Check that
-[Latest release](https://github.com/newuser124531/harbour-folio/releases/latest)
-shows the promoted tag. That release is available through Harpoon's stable
-channel.
+The script checks the Harbour validation manifest against the local RPM,
+matching source and GitHub assets before setting the existing release as
+latest. It prints the path to an upload folder with the tested RPM, Store
+icon and three screenshots. [Latest release](https://github.com/newuser124531/harbour-folio/releases/latest)
 
 ## Maintenance
 

@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 1.0.3 — Harbour release candidate
+
+- Show a still of the open document on the Sailfish app cover. Open a file or create a document from the cover actions.
+- Add three Jolla screenshots for the repository and Store listing.
+
 ## 1.0.2 — Harbour release candidate
 
 - Open the file chooser from Insert picture in the editor tools or command search.

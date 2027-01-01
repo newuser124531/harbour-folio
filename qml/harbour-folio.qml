@@ -15,6 +15,17 @@ ApplicationWindow {
     property Item library
     property Item editor
     property var externalFiles: []
+    readonly property bool coverActionsAvailable: !!library && !pageStack.busy && !office.busy
+        && !office.operationPending && (!editor || editor.canOpenFromCover)
+
+    function openFromCover(create) {
+        if (coverActionsAvailable) {
+            if (editor)
+                editor.prepareCoverAction()
+            library.showFileAction(create, editor || library)
+        }
+        activate()
+    }
 
     function requestDocument(path, options, continuation) {
         path = office.canonicalLocalPath(path)
@@ -87,12 +98,25 @@ ApplicationWindow {
 
     cover: Component {
         CoverBackground {
-            Label {
-                anchors.centerIn: parent
-                width: parent.width - 2 * Theme.paddingMedium
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: "Newuser Folio"
+            Image {
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectFit
+                source: window.editor && window.editor.coverStill ? window.editor.coverStill.url : ""
+                cache: false
+            }
+
+            CoverActionList {
+                enabled: window.coverActionsAvailable
+                iconBackground: true
+
+                CoverAction {
+                    iconSource: "image://theme/icon-m-folder"
+                    onTriggered: window.openFromCover(false)
+                }
+                CoverAction {
+                    iconSource: "image://theme/icon-cover-new"
+                    onTriggered: window.openFromCover(true)
+                }
             }
         }
     }
@@ -114,6 +138,12 @@ ApplicationWindow {
             readonly property var doc: office.document
             readonly property string documentPath: doc.path || ""
             readonly property bool opened: documentPath.length > 0
+            readonly property bool canOpenFromCover: !composing && !checkingExit && !exitDestination && !queuedExit
+                && !exitAfterSave && !saveExternalWhenActive && !replacingWith && !preparingPrint && !pendingPrintShare
+            property var coverStill: null
+            property bool coverCapturePending: false
+            readonly property bool canCaptureCover: opened && window.active && status === PageStatus.Active
+                && !presenting && (source || Object.keys(office.tiles).length > 0)
             readonly property bool sheet: doc.kind === "sheet"
             readonly property bool workbook: sheet && !doc.delimited
             readonly property bool richWord: doc.kind === "word" && doc.format !== "txt"
@@ -355,6 +385,29 @@ ApplicationWindow {
                     sourceEditor.resumeTyping()
                 else if ((!sheet && !pdf) || doc.pdfTyping || (doc.pdfField || {}).text)
                     focusDocumentInput()
+            }
+
+            function prepareCoverAction() {
+                stopDocumentInput()
+                resumeTypingFromPanel = false
+                activePanel = null
+            }
+
+            function captureCover() {
+                if (!canCaptureCover || coverCapturePending)
+                    return
+                var viewport = source ? sourceEditor : canvas
+                if (!viewport.visible || viewport.width < 1 || viewport.height < 1)
+                    return
+                var scale = Math.min(1, 320 / Math.max(viewport.width, viewport.height))
+                var capturedSession = sessionId
+                coverCapturePending = viewport.grabToImage(function(result) {
+                    page.coverCapturePending = false
+                    // A grab can finish after the user switches or closes the document.
+                    if (page.opened && page.sessionId === capturedSession)
+                        page.coverStill = result
+                }, Qt.size(Math.max(1, Math.round(viewport.width * scale)),
+                           Math.max(1, Math.round(viewport.height * scale))))
             }
 
             function commandCatalogue() {
@@ -1401,6 +1454,8 @@ ApplicationWindow {
             Keys.onPressed: if (page.moveSheetByKey(event)) event.accepted = true
 
             onSessionIdChanged: {
+                coverStill = null
+                coverRefresh.restart()
                 persistPosition()
                 sheetPositions = ({})
                 pendingRestore = null
@@ -1484,6 +1539,9 @@ ApplicationWindow {
             }
 
             onCellTextChanged: if (!cellEditing) formulaBar.replaceValue(cellText)
+            onCanCaptureCoverChanged: if (canCaptureCover) coverRefresh.restart()
+            onDocChanged: if (source && canCaptureCover) coverRefresh.restart()
+            Timer { id: coverRefresh; interval: 140; onTriggered: page.captureCover() }
             onSheetSelectionChanged: if (sheet && !restoreInProgress) sheetSnapshot.restart()
             Timer { id: sheetSnapshot; interval: 35; onTriggered: page.snapshotPosition() }
             onActivePanelChanged: if (!activePanel) externalOpenTimer.restart()
@@ -1539,6 +1597,13 @@ ApplicationWindow {
 
             Connections {
                 target: office
+
+                onTilesChanged: if (page.canCaptureCover && !page.source) {
+                    if (!page.coverStill)
+                        page.captureCover()
+                    else
+                        coverRefresh.restart()
+                }
 
                 onBusyChanged: {
                     if (office.busy)
@@ -2958,6 +3023,8 @@ ApplicationWindow {
                 onReadingChanged: {
                     page.snapshotPosition()
                     page.rememberSheetPosition()
+                    if (page.canCaptureCover)
+                        coverRefresh.restart()
                 }
                 onSlideSwipe: if (page.slide) page.movePage(page.pageIndex + direction)
                 onBackRequested: page.back()
@@ -3085,7 +3152,11 @@ ApplicationWindow {
                 allowBackSwipe: page.guardedBackSwipe
                 document: page.doc
                 onTextUpdate: office.input("sourceText", [value])
-                onReadingChanged: page.snapshotPosition()
+                onReadingChanged: {
+                    page.snapshotPosition()
+                    if (page.canCaptureCover)
+                        coverRefresh.restart()
+                }
                 onBackRequested: page.back()
                 onSearchRequested: page.openPanel(page.editing ? "Find and replace" : "Find text", sourceFind)
                 onLineRequested: pageStack.push(sourceLineJump)

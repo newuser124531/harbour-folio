@@ -15,8 +15,8 @@ use the same locations across Folio upgrades.
 3. Open Harpoon, pull down its app list and choose **Add app**. Paste
    `https://github.com/newuser124531/harbour-folio`.
 4. Open the entry for this repository and tap **Install** or **Update**.
-   To test 1.0.2, enable **Include prereleases**, refresh the entry and
-   confirm that the offered version is `1.0.2-1`.
+   To test 1.0.3, enable **Include prereleases**, refresh the entry and
+   confirm that the offered version is `1.0.3-1`.
 5. If Harpoon tracks the old OfficeFish repository address, use the Folio
    URL above. If the installed package is still `harbour-officefish`,
    follow the migration steps below first.
@@ -24,7 +24,7 @@ use the same locations across Folio upgrades.
 ## Direct from GitHub
 
 1. Open [the latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest)
-   or the [1.0.2 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.2)
+   or the [1.0.3 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.3)
    on your phone and download its ARM64 RPM. Releases before 0.2.22 use the
    old package name. The [release history](https://github.com/newuser124531/harbour-folio/releases)
    lists earlier releases.
@@ -38,7 +38,7 @@ use the same locations across Folio upgrades.
    You can turn off **Allow untrusted software** after manual installation.
 
 To install or upgrade to the candidate from a device terminal, run
-`devel-su rpm -Uvh ~/Downloads/harbour-folio-1.0.2-1.aarch64.rpm`
+`devel-su rpm -Uvh ~/Downloads/harbour-folio-1.0.3-1.aarch64.rpm`
 with the verified RPM. Follow the [Harbour device checklist](Harbour-QA.md#device-checklist)
 before submitting the candidate to the Store.
 

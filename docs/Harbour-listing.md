@@ -5,13 +5,13 @@
 | Store name | Newuser Folio |
 | Launcher name | Folio |
 | Category | Office, if offered by the Store |
-| Package | `harbour-folio-1.0.2-1.aarch64.rpm` |
+| Package | `harbour-folio-1.0.3-1.aarch64.rpm` |
 | Platform | ARM64 (`aarch64`), built for Sailfish OS 5.2.0.15. Use the lowest version verified on a device for the Store compatibility claim. |
 | Project website | [Newuser Folio](https://github.com/newuser124531/harbour-folio) |
 | Support | [GitHub Issues](https://github.com/newuser124531/harbour-folio/issues) |
-| Privacy | [Privacy notice](https://github.com/newuser124531/harbour-folio/blob/v1.0.2/docs/Privacy.md) |
+| Privacy | [Privacy notice](https://github.com/newuser124531/harbour-folio/blob/v1.0.3/docs/Privacy.md) |
 | Licence | GNU AGPL v3 only. Bundled components retain their own licences and notices. [Third-party notices](../UPSTREAM.md) |
-| Source | `Newuser-Folio-1.0.2-source.tar.gz` from the [matching release](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.2) |
+| Source | `Newuser-Folio-1.0.3-source.tar.gz` from the [matching release](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.3) |
 | Artwork | [Launcher PNG](../packaging/harbour-folio.png) · [SVG master](../packaging/harbour-folio.svg) |
 
 ## Short description
@@ -35,21 +35,16 @@ mark it up. Core editing works offline without an account.
 
 ## Release notes
 
-Version 1.0.2 brings the native Folio office suite to Jolla Store, with offline
+Version 1.0.3 brings the native Folio office suite to Jolla Store, with offline
 editing for documents, spreadsheets, presentations, PDFs and text files.
 
-## Screenshots to capture after testing
+## Screenshots
 
-Use the built-in **Example documents** from the library menu or local copies
-of public sample files. Capture the 1.0.2 build on the Jolla and review the
-images for private file names, notifications and account details.
-
-| Screenshot | Suggested caption |
+| File | Suggested caption |
 | --- | --- |
-| Formatted document with the editing toolbar | Write and format documents offline |
-| Worksheet with a range selected and the formula bar visible | Edit spreadsheets with formulas and charts |
-| Presentation with the slide strip visible | Edit and present slides |
-| PDF with an annotation or a filled form field | Annotate PDFs and fill forms |
+| [01-document.png](../screenshots/folio/01-document.png) | Write and format documents offline |
+| [02-spreadsheet.png](../screenshots/folio/02-spreadsheet.png) | Work with spreadsheet tables and charts |
+| [03-pdf.png](../screenshots/folio/03-pdf.png) | Highlight and annotate PDFs |
 
 See the [Harbour submission guidance](https://docs.sailfishos.org/Develop/Apps/Harbour/)
 and [QA notes](Harbour-QA.md) before uploading.

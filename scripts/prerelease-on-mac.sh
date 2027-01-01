@@ -6,7 +6,7 @@ repo=newuser124531/harbour-folio
 repo_id=1506377626
 owner=${repo%%/*}
 email=362872423+newuser124531@users.noreply.github.com
-base=f4f1b709dfbe44cc84fe9294fe36b38b41c5f47e
+base=55e0872b537c236d77a1bacc55f5647b12db88e0
 tag="v$version"
 package="$output/$rpm"
 source_package="$output/$source_archive"
@@ -89,7 +89,7 @@ fi
 
 (cd "$output" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
 if [[ $mode == 1 ]]; then
-    release_note='This is the validator-checked Jolla Harbour candidate for testing through Harpoon.'
+    release_note="This is the validator-checked Jolla Harbour candidate. Enable **Include prereleases** in Harpoon and follow the [device checklist](https://github.com/$repo/blob/$tag/docs/Harbour-QA.md#device-checklist)."
 else
     release_note='This uses the existing Harpoon RPM layout and upgrade path.'
 fi

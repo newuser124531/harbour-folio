@@ -2,9 +2,11 @@
 
 ## Build and release
 
-The Folio release guide covers the native RPM and the local prerelease script. Use any migration checks in the guide for changes to the package layout.
+Build with the local Sailfish SDK and publish test builds as GitHub prereleases
+for Harpoon. [Build guide](../DEVELOPMENT.md) · [Release workflow](../scripts/prerelease-on-mac.sh)
 
-Use the native build instructions and release checklist for the current package. Publish test builds as GitHub prereleases for Harpoon. [Build guide](../DEVELOPMENT.md) · [Release workflow](../scripts/prerelease-on-mac.sh)
+The 1.0.0 Store listing and QA notes are ready for review. Record the device
+results and capture current screenshots before submitting. [Harbour listing](Harbour-listing.md) · [QA notes](Harbour-QA.md)
 
 ## Developer reference
 

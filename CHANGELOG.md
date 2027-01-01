@@ -1,5 +1,10 @@
 # Newuser Folio version history
 
+## 1.0.0 — Harbour release candidate
+
+- Package the 0.2.35 editor for testing on ARM64 Sailfish OS before Jolla Store submission.
+- Update Harpoon installation and OfficeFish migration instructions. Add the Store listing and a device checklist.
+
 ## 0.2.35 — 1 January 2027
 
 - Manage all 49 Euro-Office spelling dictionaries from a searchable list.

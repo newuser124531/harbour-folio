@@ -6,7 +6,8 @@ Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
 presentations, PDFs and source files from a single library.
 
-*New screenshots are pending.*
+The [1.0.0 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.0)
+is for device testing through Harpoon.
 
 ## Features
 
@@ -23,7 +24,8 @@ See [Compatibility](docs/Compatibility.md) for the supported formats and save op
 
 ## Installation
 
-Folio targets Sailfish OS 5.2 on ARM64. If you tracked the old OfficeFish repository, update the Harpoon entry URL. The Folio RPM replaces the OfficeFish package during the upgrade.
+Folio targets Sailfish OS 5.2 on ARM64. If you still have the original
+`harbour-officefish` package, follow the [OfficeFish migration guide](docs/Installation.md#migrate-from-officefish).
 
 ### Harpoon
 
@@ -40,10 +42,11 @@ Open [GitHub Releases](https://github.com/newuser124531/harbour-folio/releases),
 ## Getting Started
 
 Open **Folio** from the app grid and choose **Open file**, **Create document**
-or a recent file. Tap **Edit** to make changes and **Done** to return to
-reading. The [user guide](docs/User-guide.md) covers the editor, file options and common workflows.
+or a recent file. Find **Example documents** in the library’s pull-down menu.
+Tap **Edit** to make changes and **Done** to return to reading. The
+[user guide](docs/User-guide.md) covers the editor, file options and common workflows.
 
-[App screenshots](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
+[Screenshots from earlier releases](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
 
 ## Development and maintenance
 
@@ -85,5 +88,6 @@ The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attr
 | [Language coverage](docs/Languages.md) | [Dependencies](UPSTREAM.md) |
 | [Compatibility](docs/Compatibility.md) | [Contributing](CONTRIBUTING.md) |
 | [Privacy](docs/Privacy.md) | [Security](SECURITY.md) |
+| | [Harbour listing](docs/Harbour-listing.md) · [QA notes](docs/Harbour-QA.md) |
 
 [Changelog](CHANGELOG.md) · [Third-party notices](UPSTREAM.md)

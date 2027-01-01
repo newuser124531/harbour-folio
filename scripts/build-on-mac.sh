@@ -12,7 +12,7 @@ if [[ -n ${OFFICEFISH_BUILD_CACHE:-} ]]; then
     [[ -d "$host_cache/vendor" ]] || { printf '%s\n' 'The cache must contain a vendor directory.' >&2; exit 2; }
     mounts+=(--mount "type=bind,src=$host_cache,dst=$container_project/.build")
 elif [[ ! -d "$project/.build/vendor" ]]; then
-    for prior_build in Newuser-Folio-0.2.34 Newuser-Folio-0.2.33 Newuser-Folio-0.2.32 Newuser-Folio-0.2.31 Newuser-Folio-0.2.30 Newuser-Folio-0.2.29 Newuser-Folio-0.2.28 Newuser-Folio-0.2.27-2 Newuser-Folio-0.2.27 Newuser-Folio-0.2.26 Newuser-Folio-0.2.25 Newuser-Folio-0.2.24 Newuser-Folio-0.2.23 Newuser-Folio-0.2.22 OfficeFish-0.2.21 OfficeFish-0.2.20 OfficeFish-0.2.19 OfficeFish-0.2.18 \
+    for prior_build in Newuser-Folio-0.2.35 Newuser-Folio-0.2.34 Newuser-Folio-0.2.33 Newuser-Folio-0.2.32 Newuser-Folio-0.2.31 Newuser-Folio-0.2.30 Newuser-Folio-0.2.29 Newuser-Folio-0.2.28 Newuser-Folio-0.2.27-2 Newuser-Folio-0.2.27 Newuser-Folio-0.2.26 Newuser-Folio-0.2.25 Newuser-Folio-0.2.24 Newuser-Folio-0.2.23 Newuser-Folio-0.2.22 OfficeFish-0.2.21 OfficeFish-0.2.20 OfficeFish-0.2.19 OfficeFish-0.2.18 \
         OfficeFish-0.2.17 OfficeFish-0.2.16-2 OfficeFish-0.2.16 OfficeFish-0.2.15 OfficeFish-0.2.14 \
         OfficeFish-0.2.13 OfficeFish-0.2.12 OfficeFish-0.2.11 OfficeFish-0.2.10 OfficeFish-0.2.9-2 \
         OfficeFish-0.2.9 OfficeFish-0.2.8 OfficeFish-0.2.7 OfficeFish-0.2.6 OfficeFish-0.2.5-reading-controls \

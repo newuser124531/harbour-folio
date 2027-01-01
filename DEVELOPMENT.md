@@ -43,22 +43,25 @@ Build the Store profile using the same local Sailfish SDK image.
 OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
 ```
 
-The candidate RPM, matching source archive and validator report are in
-`out/harbour/`. The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
-runs inside the container. A failing validation leaves the RPM and report available
-for diagnosis. The same dependency cache is reused across profiles. To use a
-cache from another checkout, set `OFFICEFISH_BUILD_CACHE` to its `.build` path.
-To publish the same validated RPM as a GitHub prerelease for device testing
-through Harpoon, run `OFFICEFISH_HARBOUR=1 bash scripts/prerelease-on-mac.sh --reuse-build`.
-The publisher verifies that the RPM and source archive match the recorded validation.
+The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
+runs inside the container. For 1.0.0, inspect these files in `out/harbour/`:
 
-The Store package keeps the existing package name, settings and native chooser.
-Its engine libraries are private, and the base Sailjail profile grants sharing.
-Test a clean install, an upgrade from `harbour-folio`, local document conversion,
-file picking, sharing, printing and photo insertion under Sailjail. Older
-`harbour-officefish` installations can migrate through the normal package first.
-Use the lowest Sailfish OS version and architecture confirmed by device tests
-when submitting to [Jolla Harbour](https://harbour.jolla.com/).
+- `harbour-folio-1.0.0-1.aarch64.rpm`
+- `Newuser-Folio-1.0.0-source.tar.gz`
+- `harbour-validation.log`
+- `harbour-validated.sha256`
+
+Review any validator warnings before submitting. If validation fails, the
+RPM and report remain available for diagnosis. The same dependency cache
+works across profiles. To use a cache from another checkout, set
+`OFFICEFISH_BUILD_CACHE` to its `.build` path.
+
+To publish and verify the same RPM and source archive as a GitHub prerelease,
+run `OFFICEFISH_HARBOUR=1 bash scripts/prerelease-on-mac.sh --reuse-build`.
+Enable prereleases in Harpoon, complete the [device checklist](docs/Harbour-QA.md#device-checklist)
+and capture screenshots for the [Store listing](docs/Harbour-listing.md). Use
+the exact tested RPM and report the Sailfish OS version and architecture
+verified on the device when submitting to [Jolla Harbour](https://harbour.jolla.com/).
 
 ## Publish a prerelease
 
@@ -80,16 +83,16 @@ run the same command with `--reuse-build`.
 
 ## Promote a stable release
 
-Complete the [device checklist](docs/Device-testing.md) for the release
+Complete the [device checklist](docs/Harbour-QA.md#device-checklist) for the release
 candidate. Confirm that the existing GitHub prerelease includes the ARM64
 RPM, its matching source archive and `SHA256SUMS`. In the GitHub release
 editor, update the notes for stable users, select **Latest** and save.
 
 To promote from the CLI, set `tag` to the tested version and run the same
-update against the existing release. The example promotes `v0.2.22`.
+update against the existing release. The example promotes `v1.0.0`.
 
 ```sh
-tag=v0.2.22
+tag=v1.0.0
 gh release edit "$tag" --repo newuser124531/harbour-folio \
     --verify-tag --prerelease=false --latest
 ```

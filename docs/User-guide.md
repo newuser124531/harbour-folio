@@ -21,7 +21,7 @@ tools. The images show earlier versions of the interface.
 Tap **Edit** to type at the cursor or in a cell. Touch and hold to select
 text, then drag the selection handles. **Format** opens the text and
 paragraph controls. The row above it has bold, italic, underline, font
-size, undo, redo, and an arrow for object selection.
+size, undo, redo and the gesture icon for object selection.
 
 In text documents, **Tools** groups Insert, Layout, References, Review,
 and View. Additional groups appear for selected tables, pictures, and
@@ -45,7 +45,7 @@ drawings and pictures within the same editing session. Plain text uses the syste
 The rubbish-bin button deletes the current selection.
 
 Use **Settings → Spelling dictionaries** on the Folio home screen to
-download, update or remove a dictionary. In Word documents, open **Tools →
+find, download, update or remove any of the 49 Euro-Office dictionaries. In Word documents, open **Tools →
 Spelling and language** to change the proofing language of the document body
 and the default for new text. Select a passage first to change only that passage.
 Place the cursor in an underlined word or select it, then open that panel for
@@ -57,6 +57,11 @@ unsaved changes.
 
 Workbooks and presentations use **Tools** and **Format** as well.
 Swipe down from a panel heading to close it.
+
+In a worksheet, drag the round corner of a cell selection to extend the range.
+Tap the Copy icon to copy the range. To fill adjacent cells, choose
+**Tools → Fill by dragging** and drag the square corner. After the fill,
+the corner returns to range selection.
 
 In a formula, tap another cell to insert its address. Touch and hold, then
 drag to reference a range. Switch worksheet tabs to insert a reference from
@@ -98,7 +103,7 @@ and tap **Edit** to open the editor at the current page.
 - Under **Tools**, choose **Text box**, then tap the page to place it and
   type. **Format text box** opens the font and colour controls.
 - Choose **Draw a signature**, draw it, and tap the page to place it.
-  Use the arrow in the editing toolbar to select objects or form fields.
+  Use the gesture icon in the editing toolbar to select objects or form fields.
   Drag inside the outline to move the object or drag the corner to resize.
   Tap the rubbish-bin button to remove the selected line, signature,
   annotation, or ink stroke. Ink erasure remains available under **Tools**.

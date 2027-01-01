@@ -1,5 +1,8 @@
 # Device testing
 
+For the 1.0.0 candidate, start with the [Harbour device checklist](Harbour-QA.md#device-checklist).
+Use this page for the wider editor regression suite.
+
 Install the release candidate on an ARM64 Sailfish device. For a Harpoon
 prerelease, enable prereleases in the entry for this repository. Open the sample
 documents in flight mode.

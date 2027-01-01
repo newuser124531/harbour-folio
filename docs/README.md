@@ -3,6 +3,7 @@
 - [Using Newuser Folio](USING.md)
 - [Developing Newuser Folio](DEVELOPING.md)
 - [Artwork and attribution](BRANDING.md)
+- [Jolla Store listing](Harbour-listing.md) and [QA notes](Harbour-QA.md)
 
 ## Repository files
 

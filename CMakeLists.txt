@@ -8,14 +8,20 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-find_package(Qt5 5.6 REQUIRED COMPONENTS Core DBus Gui Qml Quick)
+find_package(Qt5 5.6 REQUIRED COMPONENTS Core DBus Gui Network Qml Quick)
 find_package(PkgConfig REQUIRED)
 find_package(ZLIB REQUIRED)
 pkg_check_modules(SAILFISH REQUIRED IMPORTED_TARGET sailfishapp)
 
 set(OFFICEFISH_VENDOR "" CACHE PATH "OfficeFish build dependencies")
 set(OFFICEFISH_LICENCE_DIR "${OFFICEFISH_VENDOR}/licenses" CACHE PATH "Staged runtime licence notices")
-set(OFFICEFISH_ENGINE_DIR "/usr/libexec/harbour-folio/engine" CACHE STRING "Installed engine directory")
+set(FOLIO_ENGINE_PATH "libexec/harbour-folio/engine" CACHE STRING "Engine path relative to the install prefix")
+set(FOLIO_LIBRARY_PATH "${FOLIO_ENGINE_PATH}" CACHE STRING "Private libraries relative to the install prefix")
+set(FOLIO_LICENCE_PATH "share/licenses/harbour-folio" CACHE STRING "Notices relative to the install prefix")
+set(OFFICEFISH_ENGINE_DIR "${CMAKE_INSTALL_PREFIX}/${FOLIO_ENGINE_PATH}")
+set(FOLIO_LIBRARY_DIR "${CMAKE_INSTALL_PREFIX}/${FOLIO_LIBRARY_PATH}")
+option(FOLIO_HARBOUR "Build for the Jolla Store" OFF)
+set(FOLIO_RUNTIME_LIBRARIES "" CACHE PATH "Staged private libraries for the Harbour layout")
 set(OFFICEFISH_RUNTIME_DIR "${OFFICEFISH_ENGINE_DIR}" CACHE PATH "Prepared Euro-Office runtime")
 set(CORE_SOURCE_DIR "${OFFICEFISH_VENDOR}/core-source" CACHE PATH "Euro-Office core headers")
 set(CORE_LIBS_DIR "${OFFICEFISH_VENDOR}/core/bin" CACHE PATH "Euro-Office shared libraries")
@@ -48,24 +54,31 @@ target_compile_definitions(source_parsers PRIVATE YAML_VERSION_MAJOR=0 YAML_VERS
 
 add_executable(harbour-folio src/main.cpp src/activation.cpp src/activation.h src/localfile.h src/office.cpp src/office.h
     src/documenttemplate.cpp src/documenttemplate.h src/slidehandout.cpp src/slidehandout.h src/fixedtext.cpp src/fixedtext.h
-    src/uilanguage.cpp src/uilanguage.h
+    src/uilanguage.cpp src/uilanguage.h src/proofing.cpp src/proofing.h src/wordcomparison.cpp src/wordcomparison.h src/pdfredaction.cpp src/pdfredaction.h
     src/conversionprocess.cpp src/conversionprocess.h
     src/documentworker.cpp src/documentworker.h src/filepublish.cpp src/filepublish.h src/documentinput.cpp src/documentinput.h src/recovery.cpp src/recovery.h src/resources.qrc
     src/formats.cpp src/formats.h src/textencoding.cpp src/textencoding.h src/delimited.cpp src/delimited.h src/workbookcheck.cpp src/workbookcheck.h src/configsyntax.cpp src/configsyntax.h src/sourcefile.cpp src/sourcefile.h src/sourcesearch.cpp src/sourcesearch.h src/sourcestyler.cpp src/sourcestyler.h)
 target_compile_definitions(harbour-folio PRIVATE OFFICEFISH_ENGINE_DIR="${OFFICEFISH_ENGINE_DIR}"
     OFFICEFISH_EXAMPLE_DIR="${CMAKE_INSTALL_PREFIX}/share/harbour-folio/examples"
-    OFFICEFISH_NOTICE_DIR="${CMAKE_INSTALL_PREFIX}/share/licenses/harbour-folio"
+    OFFICEFISH_NOTICE_DIR="${CMAKE_INSTALL_PREFIX}/${FOLIO_LICENCE_PATH}"
     OFFICEFISH_VERSION="${PROJECT_VERSION}")
-target_link_libraries(harbour-folio PRIVATE Qt5::Core Qt5::DBus Qt5::Gui Qt5::Qml Qt5::Quick PkgConfig::SAILFISH eoengine source_parsers ZLIB::ZLIB)
+target_link_libraries(harbour-folio PRIVATE Qt5::Core Qt5::DBus Qt5::Gui Qt5::Network Qt5::Qml Qt5::Quick PkgConfig::SAILFISH eoengine source_parsers ZLIB::ZLIB)
 target_link_options(harbour-folio PRIVATE "LINKER:-rpath-link,${CORE_LIBS_DIR}")
-set_target_properties(harbour-folio PROPERTIES INSTALL_RPATH "${OFFICEFISH_ENGINE_DIR}")
+set_target_properties(harbour-folio PROPERTIES INSTALL_RPATH "${FOLIO_LIBRARY_DIR}")
+if(FOLIO_HARBOUR)
+    # Harbour checks DT_RPATH and the exported entry point used by the Silica booster.
+    set_target_properties(harbour-folio PROPERTIES
+        INSTALL_RPATH "$ORIGIN/../${FOLIO_LIBRARY_PATH}" ENABLE_EXPORTS ON)
+    target_link_options(harbour-folio PRIVATE "LINKER:--disable-new-dtags")
+    install(DIRECTORY "${FOLIO_RUNTIME_LIBRARIES}/" DESTINATION "${FOLIO_LIBRARY_PATH}")
+endif()
 
 install(TARGETS harbour-folio RUNTIME DESTINATION bin)
-install(TARGETS eoengine LIBRARY DESTINATION libexec/harbour-folio/engine)
+install(TARGETS eoengine LIBRARY DESTINATION "${FOLIO_LIBRARY_PATH}")
 install(DIRECTORY "${OFFICEFISH_RUNTIME_DIR}/"
-        DESTINATION libexec/harbour-folio/engine
-        PATTERN "x2t" EXCLUDE)
-install(PROGRAMS "${OFFICEFISH_RUNTIME_DIR}/x2t" DESTINATION libexec/harbour-folio/engine)
+        DESTINATION "${FOLIO_ENGINE_PATH}"
+        PATTERN "x2t" EXCLUDE PATTERN "qpdf" EXCLUDE)
+install(PROGRAMS "${OFFICEFISH_RUNTIME_DIR}/x2t" "${OFFICEFISH_RUNTIME_DIR}/qpdf" DESTINATION "${FOLIO_ENGINE_PATH}")
 install(DIRECTORY qml DESTINATION share/harbour-folio)
 install(FILES tests/fixtures/p0-layout.docx tests/fixtures/p0-workbook.xlsx tests/fixtures/slide-deck.pptx
     tests/fixtures/rotated-form.pdf tests/fixtures/format-sample.xps tests/fixtures/outline-sample.djvu
@@ -73,17 +86,18 @@ install(FILES tests/fixtures/p0-layout.docx tests/fixtures/p0-workbook.xlsx test
 install(FILES packaging/harbour-folio.desktop DESTINATION share/applications)
 install(FILES packaging/harbour-folio.png DESTINATION share/icons/hicolor/86x86/apps)
 install(FILES packaging/harbour-folio.svg DESTINATION share/harbour-folio)
-install(DIRECTORY "${OFFICEFISH_LICENCE_DIR}/" DESTINATION share/licenses/harbour-folio)
+install(DIRECTORY "${OFFICEFISH_LICENCE_DIR}/" DESTINATION "${FOLIO_LICENCE_PATH}")
+install(FILES docs/BRANDING.md docs/CC-BY-3.0.txt DESTINATION "${FOLIO_LICENCE_PATH}/artwork")
 
-install(FILES third_party/tree-sitter/LICENSE DESTINATION share/licenses/harbour-folio/tree-sitter)
+install(FILES third_party/tree-sitter/LICENSE DESTINATION "${FOLIO_LICENCE_PATH}/tree-sitter")
 install(FILES third_party/tree-sitter/src/unicode/LICENSE
-        DESTINATION share/licenses/harbour-folio/tree-sitter RENAME LICENSE-Unicode)
-install(FILES third_party/tree-sitter-python/LICENSE DESTINATION share/licenses/harbour-folio/tree-sitter-python)
+        DESTINATION "${FOLIO_LICENCE_PATH}/tree-sitter" RENAME LICENSE-Unicode)
+install(FILES third_party/tree-sitter-python/LICENSE DESTINATION "${FOLIO_LICENCE_PATH}/tree-sitter-python")
 foreach(grammar tree-sitter-javascript tree-sitter-typescript tomlplusplus)
-    install(FILES third_party/${grammar}/LICENSE DESTINATION share/licenses/harbour-folio/${grammar})
+    install(FILES third_party/${grammar}/LICENSE DESTINATION "${FOLIO_LICENCE_PATH}/${grammar}")
 endforeach()
-install(FILES third_party/libyaml/License DESTINATION share/licenses/harbour-folio/libyaml)
-install(FILES third_party/md4c/LICENSE.md DESTINATION share/licenses/harbour-folio/md4c)
+install(FILES third_party/libyaml/License DESTINATION "${FOLIO_LICENCE_PATH}/libyaml")
+install(FILES third_party/md4c/LICENSE.md DESTINATION "${FOLIO_LICENCE_PATH}/md4c")
 
 # Run the same format, codec and preview code used by the app during RPM %check.
 add_executable(officefish-format-checks EXCLUDE_FROM_ALL tests/check-formats.cpp
@@ -102,6 +116,11 @@ add_executable(officefish-system-checks EXCLUDE_FROM_ALL
     tests/check-system.cpp src/conversionprocess.cpp src/uilanguage.cpp src/uilanguage.h src/resources.qrc)
 target_include_directories(officefish-system-checks PRIVATE src)
 target_link_libraries(officefish-system-checks PRIVATE Qt5::Core Threads::Threads)
+
+add_executable(folio-review-checks EXCLUDE_FROM_ALL tests/check-review-tools.cpp
+    src/wordcomparison.cpp src/pdfredaction.cpp)
+target_include_directories(folio-review-checks PRIVATE src)
+target_link_libraries(folio-review-checks PRIVATE Qt5::Core Qt5::Gui)
 
 add_executable(officefish-engine-converter-check EXCLUDE_FROM_ALL tests/check-engine-converter.cpp)
 target_link_libraries(officefish-engine-converter-check PRIVATE Qt5::Core eoengine)

@@ -80,6 +80,13 @@ void DocumentInput::keyPressEvent(QKeyEvent *event)
         return;
     }
 
+    const bool cut = event->matches(QKeySequence::Cut);
+    if (cut || event->matches(QKeySequence::Copy)) {
+        emit copyRequested(cut);
+        event->accept();
+        return;
+    }
+
     static const QHash<int, int> webKeys = {
         {Qt::Key_Backspace, 8}, {Qt::Key_Tab, 9}, {Qt::Key_Return, 13}, {Qt::Key_Enter, 13},
         {Qt::Key_End, 35}, {Qt::Key_Home, 36}, {Qt::Key_Left, 37}, {Qt::Key_Up, 38},

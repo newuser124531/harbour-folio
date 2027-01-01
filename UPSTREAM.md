@@ -26,9 +26,11 @@ packages the pinned ARM64 core build that runs them locally.
 | Bundled component | Matching source and build inputs |
 | --- | --- |
 | Euro-Office core, including the converter, runtime libraries and PDF character maps | [Core source](https://github.com/Euro-Office/core/tree/19b0e394daeaa21457ccdc5d8ebfaaa91449b725), [build scripts](https://github.com/Euro-Office/core/tree/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/scripts), [vcpkg dependencies](https://github.com/Euro-Office/core/blob/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/vcpkg.json), [dependency registries and pins](https://github.com/Euro-Office/core/blob/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/vcpkg-configuration.json), [third-party notices](https://github.com/Euro-Office/core/blob/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/3DPARTY.md), [licence texts](https://github.com/Euro-Office/core/tree/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/LICENSES) |
+| QPDF page assembly helper (Apache-2.0) | [QPDF 12.4.4 source and licence](https://github.com/qpdf/qpdf/tree/007cd91a12f33407b403da68f8610afaf9eefca5) |
+| JPEG support statically linked into QPDF | The official Sailfish SDK's `libjpeg-turbo-static` package. The RPM includes `LICENSE.md`, `README.ijg`, and `libjpeg-turbo/SOURCE.txt` with the exact package and [Sailfish source revision](https://github.com/sailfishos/libjpeg-turbo). |
 | Euro-Office C++ editor engine | [editors-engine source and build files](https://github.com/Euro-Office/editors-engine/tree/10d091199fe1449378a691ac5b6a5ddbd1b4f4a4) |
 | Editor JavaScript, themes, SmartArt and chart assets | [sdkjs source and build files](https://github.com/Euro-Office/sdkjs/tree/052ea87a23667d98541df4f5ed28e6b016d6fcca), [sdkjs third-party notices](https://github.com/Euro-Office/sdkjs/blob/052ea87a23667d98541df4f5ed28e6b016d6fcca/3DPARTY.md), [sdkjs-forms source](https://github.com/Euro-Office/sdkjs-forms/tree/114db448704965637c17a9c381e0e7d062a1187c), [Newuser Folio webpack configuration](scripts/sdk-webpack.cjs), [audited npm shrinkwrap](packaging/sdkjs-build-shrinkwrap.json) |
-| Fonts and font index | [core-fonts source and font licences](https://github.com/Euro-Office/core-fonts/tree/038caeb8d884ad0ef9805afee1074b41f0f630ca). Newuser Folio excludes `ASC.ttf` and builds the font index from the remaining fonts. |
+| Fonts and font index | [Bundled font inventory and sources](docs/Font-licences.md). The build indexes the files listed in [the font inventory](packaging/bundled-fonts.tsv) and installs their licence texts. |
 | Blank DOCX and PPTX templates, and ODP derived from the blank PPTX | [Document templates](https://github.com/Euro-Office/document-templates/tree/7cb6934e648d6d4dacd12aa260286e030cc0883c) |
 | V8 14.6.202.34 | [Source and licence](https://github.com/v8/v8/tree/14.6.202.34), [core build recipe](https://github.com/Euro-Office/core/blob/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/Common/3dParty/v8/nc-build.py) |
 | ICU 74.2 | [Source and licence](https://github.com/unicode-org/icu/tree/release-74-2), [core build recipe](https://github.com/Euro-Office/core/blob/19b0e394daeaa21457ccdc5d8ebfaaa91449b725/Common/3dParty/icu/nc-build.py) |
@@ -50,12 +52,21 @@ assets and native runtime.
 
 The RPM installs licence and attribution files from the pinned upstream
 sources and from the core and JavaScript distributions under
-`/usr/share/licenses/harbour-folio/`. It preserves relative paths for
+`/usr/share/licenses/harbour-folio/` for Harpoon and
+`/usr/share/harbour-folio/licences/` for the Jolla Harbour candidate. It preserves relative paths for
 nested files, including the core `LICENSES/` directory and the notices for
-individual font families. The bundled fonts also retain their embedded
+individual font families. The [launcher artwork attribution](docs/BRANDING.md) and
+the CC BY 3.0 legal code are installed alongside the software notices. The bundled fonts also retain their embedded
 copyright and licence metadata. [Additional runtime notices](packaging/notices/)
 preserves the original licence texts for V8, ICU and the core Hunspell build.
 `engine-runtime-files.txt` lists the staged runtime files. About Newuser Folio links to the tagged release and these credits.
+
+The Harbour build includes the SDK’s private GCC atomic runtime. Its installed
+`gcc-runtime/SOURCE.txt` records the binary package, the matching source RPM and
+the exact [Sailfish GCC source recipe](https://github.com/sailfishos/gcc).
+The RPM includes the [GPLv3 and GCC Runtime Library Exception texts](packaging/harbour/gcc-runtime/).
+The pinned [patchelf](https://github.com/NixOS/patchelf/tree/0.18.0) tool adjusts
+runtime search paths during packaging and stays in the build container.
 
 The Word 97 file in `tests/fixtures` contains two original plain-text test
 paragraphs. It is included in the source archive for the round-trip tests.

@@ -6,10 +6,10 @@ repo=newuser124531/harbour-folio
 repo_id=1506377626
 owner=${repo%%/*}
 email=362872423+newuser124531@users.noreply.github.com
-base=c2453b9856ddf679746464f9ee0df35ddc0d5ac7
+base=8b2332326ed424c7de47e169114f34d8882f0b8f
 tag="v$version"
-package="$project/out/$rpm"
-source_package="$project/out/$source_archive"
+package="$output/$rpm"
+source_package="$output/$source_archive"
 
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 [[ $# == 0 || ($# == 1 && $1 == --reuse-build) ]] || fail "Usage: $0 [--reuse-build]"
@@ -25,8 +25,8 @@ branch=$(gh api "repos/$repo" --jq .default_branch)
 
 # Resolve any pre-existing tag through Git, where an absent ref is distinct
 # from a transport or authentication failure.
-mkdir -p "$project/out"
-work=$(mktemp -d "$project/out/.prerelease.XXXXXX")
+mkdir -p "$output"
+work=$(mktemp -d "$output/.prerelease.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 gitcmd=(git -c credential.helper= -c 'credential.helper=!gh auth git-credential')
 remote="https://github.com/$repo.git"
@@ -49,13 +49,18 @@ fi
 if [[ $# == 0 ]]; then
     bash "$project/scripts/build-on-mac.sh"
 else
-    grep -Fxq "$name $version-$release aarch64" "$project/out/build.log" ||
+    grep -Fxq "$name $version-$release aarch64" "$output/build.log" ||
         fail "The build log does not confirm the requested RPM."
-    grep -Eq '^Verified [0-9]+ source files, RPM metadata and [0-9]+ payload paths\.$' "$project/out/release-scan.txt" ||
+    grep -Eq '^Verified [0-9]+ source files, RPM metadata and [0-9]+ payload paths\.$' "$output/release-scan.txt" ||
         fail "The package privacy scan did not complete."
 fi
-[[ -s "$package" && -s "$source_package" && -s "$project/out/release-scan.txt" ]] ||
+[[ -s "$package" && -s "$source_package" && -s "$output/release-scan.txt" ]] ||
     fail "The build did not produce the RPM, source and verification report."
+if [[ $mode == 1 ]]; then
+    (cd "$output" && shasum -a 256 "$rpm" "$source_archive") > "$work/validated.sha256"
+    cmp -s "$work/validated.sha256" "$output/harbour-validated.sha256" ||
+        fail "The Harbour RPM and source archive must match a completed Harbour validation."
+fi
 tar -xzf "$source_package" -C "$work"
 compiled="$work/$archive_root"
 for path in "${source_paths[@]}"; do
@@ -82,14 +87,19 @@ else
     "${gitcmd[@]}" -C "$repo_checkout" push --atomic origin "$commit:refs/heads/$branch" "$commit:refs/tags/$tag"
 fi
 
-(cd "$project/out" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
+(cd "$output" && shasum -a 256 "$rpm" "$source_archive") > "$work/SHA256SUMS"
+if [[ $mode == 1 ]]; then
+    release_note='This is the validator-checked Jolla Harbour candidate for testing through Harpoon.'
+else
+    release_note='This uses the existing Harpoon RPM layout and upgrade path.'
+fi
 cat > "$work/notes.md" <<NOTES
 Native Sailfish OS ARM64 test release (RPM release $release).
-The Folio artwork is now an editable SVG. The Sailfish launcher uses an
-86 × 86 PNG exported from the same SVG.
+$release_note
 
-[Version history](https://github.com/$repo/blob/$tag/CHANGELOG.md) and the
-[feature tracker](https://github.com/$repo/blob/$tag/docs/OfficeFish-Feature-Tracker.md)
+[Version history](https://github.com/$repo/blob/$tag/CHANGELOG.md),
+[bundled fonts and licences](https://github.com/$repo/blob/$tag/docs/Font-licences.md)
+and the [feature tracker](https://github.com/$repo/blob/$tag/docs/OfficeFish-Feature-Tracker.md)
 record remaining work and device checks.
 
 The attached source is the snapshot used for the RPM. SHA256SUMS covers
@@ -129,4 +139,4 @@ cmp "$work/SHA256SUMS" "$work/downloads/SHA256SUMS"
     printf 'Verified prerelease: https://github.com/%s/releases/tag/%s\n' "$repo" "$tag"
     printf 'Source commit: %s\n' "$commit"
     cat "$work/SHA256SUMS"
-} | tee "$project/out/prerelease-verification.txt"
+} | tee "$output/prerelease-verification.txt"

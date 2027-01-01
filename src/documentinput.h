@@ -21,6 +21,7 @@ signals:
     void replacementRequested(const QVariantMap &context, int start, int end, const QString &text);
     void committed(const QString &text);
     void pasteRequested();
+    void copyRequested(bool cut);
     void editingKey(int code, bool shift, bool control);
 
 protected:

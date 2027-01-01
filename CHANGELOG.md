@@ -1,5 +1,26 @@
 # Newuser Folio version history
 
+## 0.2.27 — 1 January 2027
+
+- RPM revision 2 links the Sailfish SDK’s static JPEG library into QPDF for Harbour and includes the JPEG licence notices.
+- Preserve the verbatim GCC notice during prerelease checks.
+- Paste compatible formatted text and worksheet ranges between open files.
+- Download optional offline spelling dictionaries and compare document text.
+- Merge and extract PDF pages, add text and checkbox fields, and export permanently redacted image-only PDF copies.
+
+## 0.2.26 — 1 January 2027
+
+- Limit bundled fonts to an explicit list with matching licence notices.
+  Update Liberation and include Noto fallbacks for Japanese, Khmer and Tibetan.
+- Identify the modified Euro-Office engine in About and retain the build-specific
+  source link and bundled legal notices.
+
+## 0.2.25
+
+- Add an ARM64 Jolla Harbour build profile with private engine libraries, the original
+  Folio Sailjail identity and a separate output directory.
+- Run the Jolla Harbour RPM validator on the Store candidate.
+
 ## 0.2.24
 
 - Refresh the repository documentation and Newuser artwork.

@@ -1,2 +1,3 @@
 packaging/patches/*.patch -whitespace
+packaging/harbour/gcc-runtime/COPYING.RUNTIME whitespace=-blank-at-eof
 tests/fixtures/*.pdf binary

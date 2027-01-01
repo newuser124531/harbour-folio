@@ -6,6 +6,7 @@ render=$2
 templates=$3
 node=$4
 engine_converter_check=${5:-}
+libraries=${6:-$runtime}
 if [[ ! -x "$runtime/x2t" ]]; then
     printf 'OfficeFish converter is missing or not executable: %s\n' "$runtime/x2t" >&2
     exit 1
@@ -14,7 +15,7 @@ fixtures=$(cd "$(dirname "${BASH_SOURCE[0]}")/fixtures" && pwd)
 test_sources=$(dirname "$fixtures")
 work=$(mktemp -d "$PWD/officefish-smoke.XXXXXX")
 trap 'rm -rf "$work"' EXIT
-export LD_LIBRARY_PATH="$runtime:$(dirname "$render")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$libraries:$(dirname "$render")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export LC_ALL=C.UTF-8
 
 cd "$work"
@@ -446,6 +447,10 @@ assert.match(ods, /table:formula="[^"]*SUM\(/, 'cross-sheet formula missing from
 JS
 
 cp "$fixtures/rotated-form.pdf" rotated-form.pdf
+check rotated-form.pdf "$test_sources/pdf-field-authoring.js" authored-fields.pdf | tee pdf-authoring.log
+grep -Fq 'Folio created editable fields' pdf-authoring.log
+check authored-fields.pdf "$test_sources/pdf-field-authoring-reopen.js" reopened-fields.pdf | tee pdf-authoring-reopen.log
+grep -Fq 'Folio reopened editable fields' pdf-authoring-reopen.log
 check rotated-form.pdf "$test_sources/pdf-form-navigation.js" rotated-copy.pdf 2>&1 | tee rotated-form.log
 grep -Fq 'Rotated PDF fields and annotations checked' rotated-form.log
 if grep -Fq 'pdf: drawing ' rotated-form.log; then

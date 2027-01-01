@@ -84,6 +84,15 @@ void FrameProvider::removeFrame(const QString &id)
 Office::Office(FrameProvider *provider, QObject *parent)
     : QObject(parent), provider_(provider), worker_(new DocumentWorker)
 {
+    connect(this, &Office::proofingInstalled, worker_, &DocumentWorker::loadProofing);
+    connect(&proofing_, &ProofingDownload::finished, this, [this](bool success) {
+        if (success)
+            emit proofingInstalled();
+        emit proofingChanged();
+        emit notice(success ? QStringLiteral("Spelling dictionary installed.")
+                            : QStringLiteral("Could not download or verify the spelling dictionary. Try again when connected."),
+                    !success);
+    });
     interruptedOpen_ = OpenAttempt::recover();
     const QString preferences = recentSettingsFile();
     if (!preferences.isEmpty()) {
@@ -108,27 +117,20 @@ Office::Office(FrameProvider *provider, QObject *parent)
         if (auto *clipboard = QGuiApplication::clipboard())
             clipboard->setText(text);
     });
-    connect(worker_, &DocumentWorker::worksheetCopied, this, [this](const QString &text, const QString &token) {
-        auto *clipboard = QGuiApplication::clipboard();
-        if (!clipboard)
-            return;
-        auto *data = new QMimeData;
-        data->setText(text);
-        if (!token.isEmpty())
-            data->setData(WorksheetClipboard, token.toUtf8());
-        clipboardWorksheetSession_ = document_.value("sessionId").toString();
-        clipboard->setMimeData(data);
-    });
-    connect(worker_, &DocumentWorker::selectionCopied, this, [this](const QString &text, const QString &token) {
+    connect(worker_, &DocumentWorker::selectionCopied, this,
+            [this](const QString &text, const QString &token, bool worksheet, bool portable) {
         auto *clipboard = QGuiApplication::clipboard();
         if (!clipboard)
             return;
         auto *data = new QMimeData;
         if (!text.isEmpty())
             data->setText(text);
-        if (!token.isEmpty())
-            data->setData(SelectionClipboard, token.toUtf8());
-        clipboardSelectionSession_ = document_.value("sessionId").toString();
+        clipboardToken_ = token.toUtf8();
+        if (!clipboardToken_.isEmpty())
+            data->setData(worksheet ? WorksheetClipboard : SelectionClipboard, clipboardToken_);
+        clipboardSourceSession_ = document_.value("sessionId").toString();
+        clipboardEditorKind_ = document_.value("kind").toString();
+        clipboardPortable_ = portable;
         clipboard->setMimeData(data);
     });
     if (auto *clipboard = QGuiApplication::clipboard())
@@ -146,6 +148,7 @@ Office::Office(FrameProvider *provider, QObject *parent)
     });
     connect(this, &Office::createRequested, worker_, &DocumentWorker::create);
     connect(this, &Office::exportRequested, worker_, &DocumentWorker::exportFile);
+    connect(this, &Office::exportPdfCopyRequested, worker_, &DocumentWorker::exportPdfCopy);
     connect(worker_, &DocumentWorker::passwordNeeded, this, &Office::passwordNeeded);
     connect(worker_, &DocumentWorker::fileExported, this, &Office::fileExported);
     connect(this, &Office::closeRequested, worker_, &DocumentWorker::close);
@@ -227,6 +230,8 @@ Office::Office(FrameProvider *provider, QObject *parent)
         if (redraw)
             ++revision_;
         emit documentChanged();
+        if (changedSession)
+            emit clipboardChanged();
         if (redraw)
             emit revisionChanged();
     });
@@ -625,6 +630,20 @@ QVariantList Office::exportFormats() const
     return result;
 }
 
+bool Office::exportPdfCopy(const QString &folder, const QString &name, const QVariantList &items, const QString &mode)
+{
+    if (busy_ || document_.value("formatId").toString() != QStringLiteral("pdf"))
+        return false;
+    const QString directory = QFileInfo(folder).canonicalFilePath();
+    if (!validFileName(name.trimmed(), QStringLiteral("pdf")) || directory.isEmpty() || !QFileInfo(directory).isDir()) {
+        emit notice(QStringLiteral("Choose an existing folder and a filename ending in .pdf."), true);
+        return false;
+    }
+    beginOperation();
+    emit exportPdfCopyRequested(QDir(directory).filePath(name.trimmed()), items, mode);
+    return true;
+}
+
 void Office::exportFile(const QString &folder, const QString &name, const QString &format, int first, int last,
                         const QVariant &draft)
 {
@@ -701,17 +720,37 @@ void Office::edit(const QString &command, const QVariantList &arguments)
     emit editRequested(command, arguments);
 }
 
+void Office::downloadProofing(int lcid)
+{
+    if (proofing_.busy())
+        return;
+    proofing_.start(lcid);
+    emit proofingChanged();
+}
+
 bool Office::clipboardTextAvailable() const
 {
     const auto *clipboard = QGuiApplication::clipboard();
     return clipboard && clipboard->mimeData() && clipboard->mimeData()->hasText();
 }
 
-bool Office::selectionClipboardAvailable() const
+bool Office::richClipboardAvailable(const char *mime) const
 {
     const auto *clipboard = QGuiApplication::clipboard();
-    return clipboard && clipboard->mimeData() && clipboard->mimeData()->hasFormat(SelectionClipboard)
-        && !clipboardSelectionSession_.isEmpty() && clipboardSelectionSession_ == document_.value("sessionId").toString();
+    const auto *data = clipboard ? clipboard->mimeData() : nullptr;
+    if (!data || !data->hasFormat(mime) || clipboardToken_.isEmpty() || data->data(mime) != clipboardToken_)
+        return false;
+    const QString session = document_.value("sessionId").toString();
+    return !session.isEmpty() && (session == clipboardSourceSession_
+        || (clipboardPortable_ && !document_.value("delimited").toBool()
+            && !document_.value("protectedFile").toBool()
+            && document_.value("format").toString() != QStringLiteral("txt")
+            && document_.value("kind").toString() == clipboardEditorKind_));
+}
+
+bool Office::selectionClipboardAvailable() const
+{
+    return richClipboardAvailable(SelectionClipboard);
 }
 
 void Office::pasteEditorSelection()
@@ -732,9 +771,7 @@ void Office::pasteEditorSelection()
 
 bool Office::worksheetClipboardAvailable() const
 {
-    const auto *clipboard = QGuiApplication::clipboard();
-    return clipboard && clipboard->mimeData() && clipboard->mimeData()->hasFormat(WorksheetClipboard)
-        && !clipboardWorksheetSession_.isEmpty() && clipboardWorksheetSession_ == document_.value("sessionId").toString();
+    return richClipboardAvailable(WorksheetClipboard);
 }
 
 void Office::pasteWorksheet(const QString &mode)

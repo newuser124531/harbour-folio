@@ -6,9 +6,12 @@
 #include <QObject>
 #include <QVariant>
 
+#include <map>
 #include <memory>
 
 // Owns the engine and its scratch directory on the rendering and editing thread.
+namespace eo { class Speller; }
+
 class DocumentWorker final : public QObject
 {
     Q_OBJECT
@@ -22,6 +25,7 @@ public slots:
     void open(const QString &path, const QVariantMap &options, const QString &password);
     void create(const QString &path, const QString &format, bool replace, const QString &templatePath);
     void exportFile(const QString &path, const QString &format, int first, int last);
+    void exportPdfCopy(const QString &path, const QVariantList &items, const QString &mode);
     void close(bool discard);
     void copyRecovery(const QString &id, const QString &target);
     void edit(const QString &command, const QVariantList &arguments);
@@ -31,6 +35,7 @@ public slots:
     void save(const QString &destination, bool copy);
     void renameDocument(const QString &name);
     void preparePrint();
+    void loadProofing();
     void shutdown();
 
 signals:
@@ -46,8 +51,7 @@ signals:
     void backgroundError(const QString &message);
     void recoveryChanged();
     void clipboardText(const QString &text);
-    void selectionCopied(const QString &text, const QString &token);
-    void worksheetCopied(const QString &text, const QString &token);
+    void selectionCopied(const QString &text, const QString &token, bool worksheet, bool portable);
     void externalLink(const QString &url);
     void viewNavigation(int index, double x, double y, bool link);
     void thumbnailRendered(const QString &session, int page, const QImage &image);
@@ -57,7 +61,21 @@ private:
     int convert(const QStringList &arguments, int timeout = -1);
     static int convertTask(const wchar_t *path);
     ConversionProcess converter_;
+    bool configureProofing();
+    bool processSpelling();
+    std::map<int, QString> proofingPaths_;
+    std::map<int, std::unique_ptr<eo::Speller>> spellers_;
     bool announceConversion_ = false;
+    // The system clipboard carries an opaque token. Engine data stays in this process.
+    struct Clipboard {
+        QString payload;
+        QString token;
+        QString kind;
+        QString sourceSession;
+        bool worksheet = false;
+        bool portable = false;
+    } clipboard_;
+    QString richClipboard(const QString &token, bool worksheet) const;
     void enablePdfEditing();
     struct Session;
     std::unique_ptr<Session> session_;
@@ -70,5 +88,7 @@ private:
     int pageCount() const;
     bool drawTile(int page, QSize size, QRect area, unsigned char *pixels);
     bool buildOutput(const QString &path, const QString &format, int first, int last, QString *error, bool originalDialect = false);
+    bool assemblePdf(const QString &output, const QVariantList &inputs, bool extract, QString *error);
+    bool redactPdf(const QString &output, const QVariantList &areas, QString *error);
     QImage renderPage(int page, int dpi);
 };

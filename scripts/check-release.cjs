@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-const [root, archiveListing, payloadListing, rpmHeader, version, release] = process.argv.slice(2);
+const [root, archiveListing, payloadListing, rpmHeader, version, release, harbour = '0'] = process.argv.slice(2);
 const source = fs.readFileSync(archiveListing, 'utf8').trimEnd().split('\n');
 const payload = fs.readFileSync(payloadListing, 'utf8').trimEnd().split('\n');
 const header = fs.readFileSync(rpmHeader, 'utf8').trimEnd().split('\n');
@@ -47,11 +47,32 @@ for (const entry of source) {
 }
 assert.ok(payload.includes('/usr/bin/harbour-folio'), 'The native executable is missing');
 assert.ok(payload.includes('/usr/share/applications/harbour-folio.desktop'), 'The launcher is missing');
-assert.ok(payload.includes('/usr/share/licenses/harbour-folio/UPSTREAM.md'), 'Source notices are missing');
+const appRoot = '/usr/share/harbour-folio';
+const isHarbour = harbour === '1';
+const notices = isHarbour ? `${appRoot}/licences` : '/usr/share/licenses/harbour-folio';
+const converter = isHarbour ? `${appRoot}/libexec/engine/x2t` : '/usr/libexec/harbour-folio/engine/x2t';
+assert.ok(payload.includes(`${notices}/UPSTREAM.md`), 'Source notices are missing');
+assert.ok(payload.includes(`${notices}/artwork/CC-BY-3.0.txt`), 'Artwork licence is missing');
+if (isHarbour) {
+    const launcher = new Set([
+        '/usr/bin/harbour-folio', '/usr/share/applications/harbour-folio.desktop',
+        '/usr/share/icons/hicolor/86x86/apps/harbour-folio.png'
+    ]);
+    assert.ok(payload.every(item => item === appRoot || item.startsWith(`${appRoot}/`) || launcher.has(item)),
+              'Harbour payload installs outside the allowed application paths');
+    assert.ok(payload.includes(`${appRoot}/lib/libeoengine.so`), 'The private engine library is missing');
+    assert.ok(payload.includes(`${appRoot}/lib/libatomic.so.1`), 'The private atomic runtime is missing');
+    assert.ok(payload.includes(`${notices}/gcc-runtime/SOURCE.txt`), 'The atomic runtime source reference is missing');
+}
 assert.ok(payload.includes('/usr/share/harbour-folio/qml/harbour-folio.qml'), 'The main QML file is missing');
 assert.ok(payload.includes('/usr/share/icons/hicolor/86x86/apps/harbour-folio.png'), 'The Folio launcher icon is missing');
 assert.ok(payload.includes('/usr/share/harbour-folio/harbour-folio.svg'), 'The Folio vector logo is missing');
-assert.ok(payload.includes('/usr/libexec/harbour-folio/engine/x2t'), 'The native converter is missing');
+assert.ok(payload.includes(converter), 'The native converter is missing');
+assert.ok(payload.includes(converter.replace(/x2t$/, 'qpdf')), 'The PDF page assembler is missing');
+assert.ok(payload.includes(`${notices}/qpdf/LICENSE.txt`), 'The PDF page assembler licence is missing');
+for (const file of ['LICENSE.md', 'README.ijg', 'SOURCE.txt']) {
+    assert.ok(payload.includes(`${notices}/libjpeg-turbo/${file}`), `Missing JPEG notice: ${file}`);
+}
 assert.ok(!payload.some(item => /(?:^|\/)harbour-officefish(?:\.desktop|\.png)?(?:\/|$)/.test(item)),
           'An old package path remains in the RPM');
 assert.ok(!payload.some(item => /\.(apk|dex)$/i.test(item)), 'Unexpected Android component');

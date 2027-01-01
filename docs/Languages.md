@@ -1,5 +1,21 @@
 # Language coverage
 
+## Proofing
+
+**Tools → Spelling and language** offers optional dictionaries from a pinned
+[Euro-Office dictionaries revision](https://github.com/Euro-Office/dictionaries/tree/4743579990510ca71f443abf8a20d584d41be9dd).
+The first catalogue has British English, German (Germany), Spanish (Spain),
+French (France), Italian (Italy), Dutch (Netherlands) and European Portuguese.
+English text, including English tagged with a different regional variant,
+uses the British English dictionary. Install each other language you need.
+
+Folio verifies the download before activating a pack. New releases can
+offer updated packs. The previous installed pack remains usable offline
+until an update is installed. These packs check spelling and offer
+suggestions.
+
+## Interface
+
 Pull down the library menu and open **Language**. Choose a language or
 **Follow system**, then restart Newuser Folio. The 47 choices match AtlasFish
 and DriveFish. The library and common editor controls have translations.

@@ -1,5 +1,17 @@
 # Newuser Folio feature tracker
 
+## 0.2.27 review
+
+| Item | Status | Scope |
+| --- | --- | --- |
+| #126 Rich clipboard | Partial | Cross-file formatted text and worksheet range paste in compatible editors. Verify formulas and formatting on the Jolla. Image and drawing transfer between sessions remains open. |
+| #034 Local spelling | Verify | Seven checked downloads with British English as the English default, local spelling and suggestions, and document or selection language. Check each pack and check offline after restart. |
+| #036 Comparison and mail merge | Partial | Read-only paragraph comparison with the earlier file. Formatting comparison, tracked-change output and mail merge remain open. |
+| #085 Merge, split and extract | Partial | Append files to a new PDF, or export a vector page range. One-step split and full document-level fidelity remain open. |
+| #086 Fillable PDF fields | Verify | Create named text and checkbox fields. Verify save, fill, required flags, rotation and undo in independent viewers. |
+| #092 Redaction | Verify | Export a fresh image-only PDF with all marked pixels replaced before encoding. Test rotated pages and inspect the exported streams. |
+| #091 Certificate signatures | Open | Certificate verification remains open. |
+
 **Baseline:** OfficeFish 0.2.3 and main at commit 59b41ee, reviewed on 22 December 2026. **Target:** a native Sailfish OS office suite with offline viewing, editing, creation and export. The tables retain that baseline. The reviews record implementation, acceptance checks and additions to the tracker.
 
 [0.2.20 review](#0220-review) · [0.2.19 review](#0219-review) · [0.2.17 review](#0217-review) · [0.2.16 review](#0216-review) · [0.2.15 review](#0215-review) · [0.2.13 review](#0213-review) · [0.2.12 review](#0212-review) · [0.2.11 review](#0211-review) · [0.2.10 review](#0210-review) · [0.2.9 review](#029-review) · [0.2.8 review](#028-review) · [0.2.7 review](#027-review) · [0.2.6 review](#026-review) · [Functional features](#functional-features) · [UI and UX improvements](#ui-and-ux-improvements) · [Verification and release](#verification-and-release) · [File-format compatibility](#file-format-compatibility) · [Feasibility limits](#feasibility-limits) · [References](#references)

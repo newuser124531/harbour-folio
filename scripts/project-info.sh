@@ -9,3 +9,10 @@ archive_root="Newuser-Folio-$version"
 source_archive="$archive_root-source.tar.gz"
 source_paths=(.gitattributes .gitignore CMakeLists.txt LICENSE README.md DEVELOPMENT.md UPSTREAM.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
               docs packaging qml scripts src tests third_party translations)
+
+mode=${OFFICEFISH_HARBOUR:-0}
+case "$mode" in
+    0) output="$project/out" ;;
+    1) output="$project/out/harbour" ;;
+    *) printf '%s\n' 'OFFICEFISH_HARBOUR must be 0 or 1.' >&2; exit 2 ;;
+esac

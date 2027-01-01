@@ -1,4 +1,12 @@
 (function (editor, api) {
+    editor.proofingLanguage = function (lcid) {
+        var document = api.WordControl.m_oLogicDocument;
+        if (document.IsSelectionUse())
+            api.put_TextPrLang(lcid);
+        else
+            api.asc_setDefaultLanguage(lcid);
+    };
+
     function watermark() {
         var properties = api.asc_GetWatermarkProps();
         var type = properties.get_Type();

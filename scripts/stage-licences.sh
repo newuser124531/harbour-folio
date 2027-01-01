@@ -21,7 +21,7 @@ copy_notice() {
     esac
 }
 
-for component in core-source editors-engine sdkjs sdkjs-forms core-fonts document-templates editors-engine/third_party/hunspell; do
+for component in core-source editors-engine sdkjs sdkjs-forms document-templates editors-engine/third_party/hunspell; do
     source="$cache/$component"
     target="$destination/${component##*/}"
     git -C "$source" ls-files -z | while IFS= read -r -d '' path; do

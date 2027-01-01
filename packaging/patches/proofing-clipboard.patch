@@ -1,0 +1,32 @@
+--- a/src/engine.js
++++ b/src/engine.js
+@@ -2290,8 +2290,9 @@
+ 		// Documents copy the internal format as {sBase64, text, drawingUrls}, presentations as a string
+ 		var internal = data[clipboardFormat.Internal];
+ 		return JSON.stringify({
+-			"text": data[clipboardFormat.Text] || "",
+-			"internal": (internal && internal.sBase64) || (typeof internal === "string" ? internal : "")
++			"text": data[clipboardFormat.Text] || "",
++			"hasMedia": !!(internal && internal.drawingUrls && Object.keys(internal.drawingUrls).length),
++			"internal": (internal && internal.sBase64) || (typeof internal === "string" ? internal : "")
+ 		});
+ 	};
+ 
+@@ -3782,7 +3783,7 @@
+ 	var spelling = { languages: {}, missing: {}, queue: [], property: null };
+ 	api.SpellCheckApi = {
+ 		checkDictionary: function (lang) {
+-			if (spelling.languages[lang])
++			if (spelling.languages[(lang & 1023) === 9 ? 2057 : lang])
+ 				return true;
+ 			spelling.missing[lang] = true;
+ 			return false;
+@@ -3825,7 +3826,6 @@
+ 
+ 	// The queued requests, as JSON: [{type, usrWords, usrLang, ...}]
+ 	engine["takeSpellRequests"] = function () {
+-		var requests = spelling.queue;
+-		spelling.queue = [];
++		var requests = spelling.queue.splice(0, 24);
+ 		return JSON.stringify(requests);
+ 	};

@@ -9,9 +9,13 @@
 #include "slidehandout.h"
 #include "documenttemplate.h"
 #include "fixedtext.h"
+#include "proofing.h"
+#include "wordcomparison.h"
+#include "pdfredaction.h"
 
 #include "Document.h"
 #include "DrawingDocument.h"
+#include "Speller.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -283,10 +287,6 @@ struct DocumentWorker::Session {
     bool recoveryStored = false;
     bool recovered = false;
     QString path;
-    QString worksheetClipboard;
-    QString worksheetClipboardToken;
-    QString selectionClipboard;
-    QString selectionClipboardToken;
     QString format;
     QString kind;
     QString formatId;
@@ -427,6 +427,8 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
 
     const bool pdfViewer = detected.kind == "pdf" && !draft.valid();
     auto setSession = [&] {
+        if (!clipboard_.portable)
+            clipboard_ = {};
         session_->workspace = std::move(workspace);
         session_->path = canonical;
         session_->format = format;
@@ -453,10 +455,6 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
         session_->page = 0;
         session_->pendingWrite = draft.valid();
         session_->geometry.clear();
-        session_->worksheetClipboard.clear();
-        session_->worksheetClipboardToken.clear();
-        session_->selectionClipboard.clear();
-        session_->selectionClipboardToken.clear();
         session_->tools.clear();
         session_->slides.clear();
         session_->pageSizes.clear();
@@ -482,7 +480,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
         connect(session_->layoutTimer, &QTimer::timeout, this, [this] {
             if (session_->engine) {
                 run(*session_->engine, QStringLiteral("tick"), {20});
-                if (!refresh())
+                if (!refresh(processSpelling()))
                     emit backgroundError(QStringLiteral("Euro-Office could not finish laying out the document."));
             }
         });
@@ -578,6 +576,7 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
         session_->slides = engineJson(*session_->engine, L"eoEngine.getSlides()").array().toVariantList();
     if (session_->kind == "pdf" && session_->engine->Execute(L"eoEngine.kind") != "pdf")
         session_->kind = "word"; // The engine exposes its editable PDF forms as word documents.
+    configureProofing();
     if (!refresh(true)) {
         session_->engine.reset();
         session_->workspace.reset();
@@ -596,8 +595,100 @@ void DocumentWorker::open(const QString &path, const QVariantMap &options, const
     emit operationFinished(message, false);
 }
 
+void DocumentWorker::loadProofing()
+{
+    if (configureProofing())
+        refresh(true);
+}
+
+bool DocumentWorker::configureProofing()
+{
+    if (!session_->engine || session_->kind != "word" || session_->format == "txt")
+        return false;
+    std::map<int, QString> installed;
+    QVariantList ids;
+    for (const auto &item : ProofingDownload::catalogue()) {
+        const int id = item.toMap().value("id").toInt();
+        const QString path = ProofingDownload::installedDirectory(id);
+        if (path.isEmpty())
+            continue;
+        installed.emplace(id, path);
+        ids.append(id);
+    }
+    if (proofingPaths_ != installed) {
+        spellers_.clear();
+        proofingPaths_ = std::move(installed);
+    }
+    run(*session_->engine, "setSpellCheck", {!ids.isEmpty()});
+    return run(*session_->engine, "setSpellLanguages", {QVariant(ids)}).isEmpty();
+}
+
+bool DocumentWorker::processSpelling()
+{
+    if (!session_->engine || session_->kind != "word" || proofingPaths_.empty())
+        return false;
+    auto &editor = *session_->engine;
+    const auto requests = engineJson(editor, L"eoEngine.takeSpellRequests()").array();
+    QJsonArray results;
+    for (const auto &request : requests) {
+        auto result = request.toObject();
+        const QString type = result.value("type").toString();
+        if (type != "spell" && type != "suggest")
+            continue;
+        const auto words = result.value("usrWords").toArray();
+        const auto languages = result.value("usrLang").toArray();
+        QJsonArray answers;
+        for (int i = 0; i < words.size(); ++i) {
+            int id = languages.at(i).toInt();
+            if ((id & 1023) == 9)
+                id = 2057;
+            const auto path = proofingPaths_.find(id);
+            eo::Speller *speller = nullptr;
+            if (path != proofingPaths_.end()) {
+                auto &instance = spellers_[id];
+                if (!instance) {
+                    const QString stem = QDir(path->second).filePath(ProofingDownload::localeName(id));
+                    instance = std::make_unique<eo::Speller>(
+                        QFile::encodeName(stem + ".aff").toStdString(), QFile::encodeName(stem + ".dic").toStdString());
+                }
+                if (instance->IsLoaded())
+                    speller = instance.get();
+            }
+            const auto word = words.at(i).toString().toUtf8().toStdString();
+            if (type == "spell") {
+                answers.append(!speller || speller->Spell(word));
+            } else {
+                QJsonArray suggestions;
+                if (speller) {
+                    for (const auto &value : speller->Suggest(word))
+                        suggestions.append(QString::fromUtf8(value.data(), int(value.size())));
+                }
+                answers.append(suggestions);
+            }
+        }
+        result.insert(type == "spell" ? "usrCorrect" : "usrSuggest", answers);
+        results.append(result);
+    }
+    return !results.isEmpty() && run(editor, "spellResults",
+        {QString::fromUtf8(QJsonDocument(results).toJson(QJsonDocument::Compact))}).isEmpty();
+}
+
+QString DocumentWorker::richClipboard(const QString &token, bool worksheet) const
+{
+    if (token.isEmpty() || token != clipboard_.token || worksheet != clipboard_.worksheet
+            || clipboard_.kind != session_->kind)
+        return {};
+    if (session_->workspace->path() == clipboard_.sourceSession
+            || (clipboard_.portable && !session_->protectedFile && !session_->delimited
+                && session_->format != QStringLiteral("txt")))
+        return clipboard_.payload;
+    return {};
+}
+
 void DocumentWorker::close(bool discard)
 {
+    if (!clipboard_.portable)
+        clipboard_ = {};
     if (session_->layoutTimer)
         session_->layoutTimer->stop();
     if (session_->recoveryTimer)
@@ -908,6 +999,7 @@ bool DocumentWorker::refresh(bool redraw, bool followSelection)
         {"saveFormat", saveFormat}, {"mimeType", formatForSuffix(session_->formatId).mimeTypes.value(0)}, {"modified", session_->pendingWrite || state.value("modified").toBool()},
         {"page", session_->page}, {"pageCount", count}, {"pageSizes", session_->pageSizes},
         {"mobileView", state.value("mobileView").toBool()}, {"inputContext", inputContext},
+        {"proofingWord", state.value("spelling").toMap().value("word")},
         {"widthMm", size.width()}, {"heightMm", size.height()}, {"cursor", state.value("cursor")},
         {"selection", state.value("selection")}, {"selectedCell", selectedCell},
         {"column", col}, {"row", row}, {"columnEdges", cols}, {"rowEdges", rows},
@@ -944,7 +1036,9 @@ bool DocumentWorker::refresh(bool redraw, bool followSelection)
     const QString link = state.value("openUrl").toString();
     if (!link.isEmpty())
         emit externalLink(link);
-    if (state.value("layoutPending").toBool() && !session_->layoutTimer->isActive())
+    const bool pendingSpelling = session_->kind == "word" && !proofingPaths_.empty()
+        && state.value("spelling").toMap().value("pending").toBool();
+    if ((state.value("layoutPending").toBool() || pendingSpelling) && !session_->layoutTimer->isActive())
         session_->layoutTimer->start();
     return state.value("error").toString().isEmpty();
 }
@@ -1055,7 +1149,7 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
     const bool readCommand = command == "point" || command == "select" || command == "copyText"
         || command == "find" || command == "outline" || command == "statistics" || command == "followLink" || command == "wordLinkAt"
         || command == "pdfFind" || command == "pdfOutline" || command == "pdfLinkAt" || command == "pdfFields"
-        || command == "pdfSelectView" || command == "pdfAnnotations" || command == "endFind";
+        || command == "pdfSelectView" || command == "pdfAnnotations" || command == "endFind" || command == "compareWord";
     if (session_->readOnly && !readCommand) {
         fail(QStringLiteral("This document is open for viewing."));
         return;
@@ -1251,6 +1345,22 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
         session_->page = page;
         run(engine, "setCurrentPage", {page});
         error = run(engine, "editPage", {page});
+        redraw = true;
+    } else if (command == "pdfInsertField" && session_->kind == "pdf" && args.size() == 8) {
+        const auto size = session_->pageSizes.value(args.first().toInt()).toSizeF();
+        const QPointF first(args.at(1).toDouble(), args.at(2).toDouble());
+        const QPointF last(args.at(3).toDouble(), args.at(4).toDouble());
+        const QRectF field = QRectF(first, last).normalized();
+        const QString kind = args.at(5).toString(), name = args.at(6).toString().trimmed();
+        static const QRegularExpression invalidName(QStringLiteral("[.\\x00-\\x1f]"));
+        if (!QRectF(QPointF(), size).contains(field) || field.width() < 3 || field.height() < 3
+                || (kind != "text" && kind != "checkbox") || name.isEmpty() || name.size() > 120
+                || invalidName.match(name).hasMatch()) {
+            fail(QStringLiteral("Choose a unique field name and an area at least 3 mm wide and high."));
+            return;
+        }
+        error = run(engine, "insertFolioPdfField", args);
+        session_->tools.remove("pdfFields");
         redraw = true;
     } else if (command == "pdfPageAction" && session_->kind == "pdf" && args.size() >= 2) {
         const int index = args.at(1).toInt();
@@ -1596,15 +1706,12 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
                 fail(QStringLiteral("The editor could not copy this selection."));
                 return;
             }
-            if (cells) {
-                session_->worksheetClipboard = payload;
-                session_->worksheetClipboardToken = payload.isEmpty() ? QString() : QUuid::createUuid().toString();
-                emit worksheetCopied(text, session_->worksheetClipboardToken);
-            } else {
-                session_->selectionClipboard = payload;
-                session_->selectionClipboardToken = payload.isEmpty() ? QString() : QUuid::createUuid().toString();
-                emit selectionCopied(text, session_->selectionClipboardToken);
-            }
+            const bool portable = !session_->protectedFile && !session_->delimited && !selectedObject
+                && !copied.value("hasMedia").toBool() && session_->format != QStringLiteral("txt")
+                && (cells || session_->kind == "word" || session_->kind == "slide");
+            clipboard_ = {payload, payload.isEmpty() ? QString() : QUuid::createUuid().toString(),
+                          session_->kind, session_->workspace->path(), cells, portable};
+            emit selectionCopied(text, clipboard_.token, cells, portable);
         }
         if (deleting || cutting) {
             if (pdfObject) {
@@ -1619,17 +1726,17 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             redraw = true;
         }
     } else if (command == "pasteEditorSelection" && args.size() == 2) {
-        const QString token = args.at(1).toString();
-        if (token.isEmpty() || token != session_->selectionClipboardToken || session_->selectionClipboard.isEmpty()) {
-            fail(QStringLiteral("This object or formatted selection is from another editing session."));
+        const QString payload = richClipboard(args.at(1).toString(), false);
+        if (payload.isEmpty()) {
+            fail(QStringLiteral("Copy the formatted selection again or paste as text."));
             return;
         }
-        error = run(engine, "paste", {args.first(), session_->selectionClipboard});
+        error = run(engine, "paste", {args.first(), payload});
         redraw = true;
     } else if (command == "pasteWorksheet" && session_->kind == "sheet" && args.size() == 3) {
         const QString mode = args.at(0).toString();
-        const QString token = args.at(2).toString();
-        const bool internal = !token.isEmpty() && token == session_->worksheetClipboardToken && !session_->worksheetClipboard.isEmpty();
+        const QString payload = richClipboard(args.at(2).toString(), true);
+        const bool internal = !payload.isEmpty();
         QString text = args.at(1).toString();
         if ((mode == "transpose" || mode == "values") && !internal) {
             TableRows rows;
@@ -1654,7 +1761,7 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
             }
             text = tableText(rows, '\t');
         }
-        error = run(engine, command, {mode, text, internal ? session_->worksheetClipboard : QString()});
+        error = run(engine, command, {mode, text, payload});
         redraw = true;
     } else if (command == "pdfLinkAt" && session_->kind == "pdf" && args.size() == 3) {
         const int index = args.first().toInt();
@@ -1778,6 +1885,50 @@ void DocumentWorker::edit(const QString &command, const QVariantList &args)
         session_->tools.insert("outline", engineJson(engine, L"eoEngine.getOutline()").array().toVariantList());
     } else if (command == "statistics" && session_->kind == "word") {
         session_->tools.insert("statistics", engineJson(engine, L"eoEngine.getStatistics()").object().toVariantMap());
+    } else if (command == "compareWord" && session_->kind == "word" && args.size() == 1) {
+        const QString path = QFileInfo(args.first().toString()).canonicalFilePath();
+        if (path.isEmpty() || session_->protectedFile || session_->formatId == "pdf"
+                || detectFormat(path, &error).kind != QStringLiteral("word")) {
+            fail(QStringLiteral("Choose an unprotected word-processing document."));
+            return;
+        }
+        const QScopedValueRollback<bool> foreground(announceConversion_, true);
+        QTemporaryDir job(QDir(session_->workspace->path()).filePath("compare-XXXXXX"));
+        if (!job.isValid()) {
+            fail(QStringLiteral("Could not prepare the comparison."));
+            return;
+        }
+        const QString current = QDir(job.path()).filePath(QStringLiteral("current.txt"));
+        const QString earlier = QDir(job.path()).filePath(QStringLiteral("earlier.txt"));
+        if (!buildOutput(current, QStringLiteral("txt"), -1, -1, &error)
+                || convert({path, earlier, EngineDir + "/bundled-fonts"}) != 0) {
+            fail(converter_.cancelled() ? QStringLiteral("Comparison cancelled.")
+                 : QStringLiteral("Could not extract text from both documents."));
+            return;
+        }
+        QByteArray currentBytes, earlierBytes;
+        QString currentText, earlierText;
+        TextEncoding currentEncoding, earlierEncoding;
+        if (!readBytes(current, &currentBytes, &error) || !readBytes(earlier, &earlierBytes, &error)
+                || !currentEncoding.decode(currentBytes, {}, &currentText)
+                || !earlierEncoding.decode(earlierBytes, {}, &earlierText)) {
+            fail(QStringLiteral("Could not read the text produced by the converter."));
+            return;
+        }
+        session_->tools.insert("wordComparison", QVariantMap{
+            {"name", QFileInfo(path).fileName()}, {"changes", compareWordText(earlierText, currentText)}});
+    } else if (command == "proofingLanguage" && session_->kind == "word" && args.size() == 1) {
+        const int id = args.first().toInt();
+        if (ProofingDownload::localeName(id).isEmpty()) {
+            fail(QStringLiteral("Choose an available proofing language."));
+            return;
+        }
+        error = run(engine, command, {id});
+        redraw = true;
+    } else if ((command == "replaceMisspelled" || command == "ignoreMisspelled")
+               && session_->kind == "word" && args.size() == 1 && !proofingPaths_.empty()) {
+        error = run(engine, command, args);
+        redraw = true;
     } else if (command == "wordWatermark" && session_->kind == "word") {
         session_->tools.insert("watermark", engineJson(engine, L"eoEngine.wordWatermark()").object().toVariantMap());
     } else if (command == "setWordWatermark" && session_->kind == "word" && args.size() == 1) {
@@ -2619,6 +2770,111 @@ void DocumentWorker::save(const QString &destination, bool copy)
         emit operationFinished(notice, false);
         emit fileSaved(target);
     }
+}
+
+// The assembler receives absolute paths as argv entries, never as shell text.
+bool DocumentWorker::assemblePdf(const QString &output, const QVariantList &inputs, bool extract, QString *error)
+{
+    const QDir job(QFileInfo(output).absolutePath());
+    const QString first = job.filePath(QStringLiteral("current.pdf"));
+    if (!buildOutput(first, QStringLiteral("pdf"), -1, -1, error))
+        return false;
+    QStringList arguments{first, QStringLiteral("--pages"), QStringLiteral(".")};
+    QMap<QString, QByteArray> originals;
+    if (extract) {
+        const int start = inputs.value(0).toInt(), end = inputs.value(1).toInt();
+        if (inputs.size() != 2 || start < 1 || end < start || end > pageCount()) {
+            *error = QStringLiteral("Choose an existing page range.");
+            return false;
+        }
+        arguments.append(QStringLiteral("%1-%2").arg(start).arg(end));
+    }
+    for (const auto &value : extract ? QVariantList() : inputs) {
+        const QString path = QFileInfo(value.toString()).canonicalFilePath();
+        if (path.isEmpty() || !QFileInfo(path).isFile() || detectFormat(path, error).id != QStringLiteral("pdf")) {
+            *error = QStringLiteral("Choose readable local PDF files.");
+            return false;
+        }
+        const QByteArray digest = fingerprint(path);
+        if (digest.isEmpty()) {
+            *error = QStringLiteral("A PDF could not be read.");
+            return false;
+        }
+        originals.insert(path, digest);
+        arguments.append(path);
+    }
+    arguments.append(QStringLiteral("--"));
+    arguments.append(output);
+    if (converter_.run(EngineDir + "/qpdf", arguments, job.path(),
+                       [this](unsigned int id) { emit conversionChanged(id); }) != 0) {
+        *error = converter_.cancelled() ? QStringLiteral("Merge cancelled.")
+                                     : (extract ? QStringLiteral("Could not extract the selected pages.")
+                                        : QStringLiteral("Could not merge these PDFs. Check for damaged or protected files."));
+        return false;
+    }
+    for (auto it = originals.cbegin(); it != originals.cend(); ++it) {
+        if (fingerprint(it.key()) != it.value()) {
+            *error = QStringLiteral("A PDF changed during the merge. Try again.");
+            return false;
+        }
+    }
+    return supportedOutput(output, QStringLiteral("pdf"));
+}
+
+bool DocumentWorker::redactPdf(const QString &output, const QVariantList &areas, QString *error)
+{
+    const int count = pageCount();
+    if (count < 1)
+        return false;
+    QMultiMap<int, QRectF> masks;
+    for (const auto &value : areas) {
+        const auto area = value.toList();
+        if (area.size() != 5)
+            return false;
+        const int page = area.at(0).toInt();
+        const auto size = session_->pageSizes.value(page).toSizeF();
+        const QRectF bounds(QPointF(), size);
+        const QRectF mask = QRectF(QPointF(area.at(1).toDouble(), area.at(2).toDouble()),
+                                  QPointF(area.at(3).toDouble(), area.at(4).toDouble())).normalized();
+        if (page < 0 || page >= count || !mask.isValid() || !bounds.contains(mask)) {
+            *error = QStringLiteral("Keep both redaction corners inside the same page.");
+            return false;
+        }
+        masks.insert(page, mask);
+    }
+
+    QVector<QSizeF> pages;
+    for (int page = 0; page < count; ++page)
+        pages.append(session_->pageSizes.value(page).toSizeF());
+    QFile file(output);
+    return file.open(QIODevice::WriteOnly)
+        && writeRedactedPdf(&file, pages, masks, [this](int page, int dpi) { return renderPage(page, dpi); }, error)
+        && file.flush() && supportedOutput(output, QStringLiteral("pdf"));
+}
+
+void DocumentWorker::exportPdfCopy(const QString &path, const QVariantList &items, const QString &mode)
+{
+    const bool redact = mode == "redact", extract = mode == "extract";
+    if ((!redact && !extract && mode != "merge") || session_->formatId != "pdf"
+            || session_->protectedFile || !session_->workspace || items.isEmpty()) {
+        fail(QStringLiteral("Open an unprotected PDF and choose the pages or areas to include."));
+        return;
+    }
+    if (QFileInfo::exists(path)) {
+        fail(QStringLiteral("A file with that name already exists."));
+        return;
+    }
+    const QScopedValueRollback<bool> foreground(announceConversion_, true);
+    QTemporaryDir staging(QDir(session_->workspace->path()).filePath("pdf-output-XXXXXX"));
+    const QString output = QDir(staging.path()).filePath(QStringLiteral("output.pdf"));
+    QString error;
+    if (!staging.isValid() || !(redact ? redactPdf(output, items, &error) : assemblePdf(output, items, extract, &error))
+            || !writeNewFile(output, path, &error)) {
+        fail(error.isEmpty() ? QStringLiteral("The PDF copy could not be saved.") : error);
+        return;
+    }
+    emit operationFinished(QStringLiteral("Saved %1").arg(QFileInfo(path).fileName()), false);
+    emit fileExported(path);
 }
 
 void DocumentWorker::exportFile(const QString &path, const QString &format, int first, int last)

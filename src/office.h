@@ -1,5 +1,7 @@
 #pragma once
 
+#include "proofing.h"
+
 #include <QImage>
 #include <QElapsedTimer>
 #include <QHash>
@@ -42,6 +44,8 @@ class Office final : public QObject
     Q_PROPERTY(QVariantList recentFiles READ recentFiles NOTIFY recentFilesChanged)
     Q_PROPERTY(QString interruptedOpen READ interruptedOpen CONSTANT)
     Q_PROPERTY(QVariantList recoveryFiles READ recoveryFiles NOTIFY recoveryFilesChanged)
+    Q_PROPERTY(QVariantList proofingLanguages READ proofingLanguages NOTIFY proofingChanged)
+    Q_PROPERTY(bool proofingDownloading READ proofingDownloading NOTIFY proofingChanged)
     Q_PROPERTY(bool clipboardTextAvailable READ clipboardTextAvailable NOTIFY clipboardChanged)
     Q_PROPERTY(bool selectionClipboardAvailable READ selectionClipboardAvailable NOTIFY clipboardChanged)
     Q_PROPERTY(bool worksheetClipboardAvailable READ worksheetClipboardAvailable NOTIFY clipboardChanged)
@@ -61,6 +65,9 @@ public:
     QString interruptedOpen() const { return interruptedOpen_; }
     QVariantList recoveryFiles() const;
     bool clipboardTextAvailable() const;
+    QVariantList proofingLanguages() const { return ProofingDownload::catalogue(); }
+    bool proofingDownloading() const { return proofing_.busy(); }
+    Q_INVOKABLE void downloadProofing(int lcid);
     bool worksheetClipboardAvailable() const;
     bool selectionClipboardAvailable() const;
 
@@ -79,6 +86,7 @@ public:
     Q_INVOKABLE QString formattedJson(const QString &text) const;
     Q_INVOKABLE QVariantMap textPreview(const QString &path, const QString &codec) const;
     Q_INVOKABLE QString defaultFolder() const;
+    Q_INVOKABLE bool exportPdfCopy(const QString &folder, const QString &name, const QVariantList &items, const QString &mode);
     Q_INVOKABLE QString containingFolder(const QString &path) const;
     Q_INVOKABLE QString parentFolder(const QString &path) const;
     Q_INVOKABLE QVariantList folders(const QString &path) const;
@@ -123,6 +131,8 @@ signals:
     void recentFilesChanged();
     void recoveryFilesChanged();
     void clipboardChanged();
+    void proofingChanged();
+    void proofingInstalled();
     void externalLink(const QString &url);
     void viewNavigation(int index, double x, double y, bool link);
     void notice(const QString &message, bool error);
@@ -135,6 +145,7 @@ signals:
     void openRequested(const QString &path, const QVariantMap &options, const QString &password);
     void createRequested(const QString &path, const QString &format, bool replace, const QString &templatePath);
     void exportRequested(const QString &path, const QString &format, int first, int last);
+    void exportPdfCopyRequested(const QString &path, const QVariantList &items, const QString &mode);
     void closeRequested(bool discard);
     void recoveryCopyRequested(const QString &id, const QString &target);
     void editRequested(const QString &command, const QVariantList &arguments);
@@ -167,8 +178,12 @@ private:
     DocumentWorker *worker_;
     unsigned int conversionId_ = 0;
     std::unique_ptr<QTemporaryDir> cameraWorkspace_;
-    QString clipboardWorksheetSession_;
-    QString clipboardSelectionSession_;
+    QString clipboardSourceSession_;
+    QString clipboardEditorKind_;
+    QByteArray clipboardToken_;
+    ProofingDownload proofing_;
+    bool clipboardPortable_ = false;
+    bool richClipboardAvailable(const char *mime) const;
     QVariantMap document_;
     bool busy_ = false;
     int revision_ = 0;

@@ -84,7 +84,7 @@ Page {
                         width: parent.width - 2 * x
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: "Newuser Folio provides native, offline editing on Sailfish OS using Euro-Office, which is based on ONLYOFFICE by Ascensio System SIA."
+                        text: "Newuser Folio uses a modified Euro-Office engine based on the original ONLYOFFICE software developed by Ascensio System SIA. The engine and Sailfish OS integration changes for this release are dated 1 January 2027."
                     }
                     Label {
                         x: Theme.horizontalPageMargin

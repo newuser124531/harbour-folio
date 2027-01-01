@@ -24,6 +24,7 @@ PinchArea {
     property int requestedPage: -1
     property bool positioning: false
     property int pagedIndex: 0
+    property var redactions: []
     property real zoom: 1
     property real pinchStartZoom: 1
     readonly property real gap: sheet ? 0 : 2 * Theme.paddingSmall
@@ -529,6 +530,19 @@ PinchArea {
                     width: 2
                     height: Math.abs((cursor.y2 || 0) - (cursor.y1 || 0)) * paper.geometry.scale
                     color: "#007d73"
+                }
+
+                Repeater {
+                    model: canvas.redactions
+                    delegate: Rectangle {
+                        visible: modelData[0] === paper.geometry.index
+                        x: Math.min(modelData[1], modelData[3]) * paper.geometry.scale
+                        y: Math.min(modelData[2], modelData[4]) * paper.geometry.scale
+                        width: Math.abs(modelData[3] - modelData[1]) * paper.geometry.scale
+                        height: Math.abs(modelData[4] - modelData[2]) * paper.geometry.scale
+                        color: "#bf181818"
+                        border.color: Theme.highlightColor
+                    }
                 }
 
                 Repeater {

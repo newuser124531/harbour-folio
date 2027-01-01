@@ -1,0 +1,38 @@
+--- a/src/pdf.js
++++ b/src/pdf.js
+@@ -1287,6 +1287,35 @@
+ 	// Form fields: taps fill them (see the restriction in the viewer's setup). A combo box or
+ 	// list box being filled is in the state (pdf.field); the app shows its options.
+ 
++	engine["insertFolioPdfField"] = function (page, x1, y1, x2, y2, kind, name, required) {
++		var info = doc.GetPageInfo(page);
++		if (!canEditPdfObjects() || !info || info.IsDeleteLock())
++			throw new Error("This PDF page is locked for editing.");
++		if (doc.GetField(name))
++			throw new Error("That field name is already in use.");
++		var type = kind === "checkbox" ? AscPDF.FIELD_TYPES.checkbox : AscPDF.FIELD_TYPES.text;
++		finishComposing();
++		doc.BlurActiveObject();
++		viewer.currentPage = page;
++		var matrix = doc.pagesTransform[page].normal;
++		var a = toViewer(page, x1, y1), b = toViewer(page, x2, y2);
++		var ax = matrix.TransformPointX(a[0], a[1]), ay = matrix.TransformPointY(a[0], a[1]);
++		var bx = matrix.TransformPointX(b[0], b[1]), by = matrix.TransformPointY(b[0], b[1]);
++		var rect = [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)];
++		doc.DoAction(function () {
++			var field = doc.CreateField(name, type, rect);
++			field.SetRequired(required);
++			field.SetTooltip(name);
++			field.SetBorderColor([0]);
++			field.SetBorderStyle(AscPDF.BORDER_TYPES.solid);
++			field.SetBorderWidth(1);
++			if (!doc.AddField(field, page, false))
++				throw new Error("The field could not be added.");
++			return true;
++		}, AscDFH.historydescription_Pdf_AddField, api);
++		state["dirtyPages"][page] = true;
++	};
++
+ 	// Chooses the option at index of that field
+ 	engine["selectFieldOption"] = function (index) {
+ 		finishComposing();

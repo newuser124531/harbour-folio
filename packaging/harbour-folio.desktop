@@ -14,7 +14,7 @@ MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document
 ExecDBus=harbour-folio --dbus
 OrganizationName=newuser124531
 ApplicationName=harbour-officefish
-Permissions=Documents;Downloads;RemovableMedia;Sharing;Camera
+Permissions=Documents;Downloads;RemovableMedia;Sharing;Camera;Internet
 
 [X-Share Method documents]
 Description=Open in Newuser Folio

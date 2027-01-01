@@ -35,6 +35,31 @@ bash scripts/install-on-jolla.sh "$JOLLA_SSH_TARGET"
 The install script verifies the transferred RPM before upgrading it. See
 [Device testing](docs/Device-testing.md) for the Jolla checks and log command.
 
+## Check a Jolla Harbour candidate
+
+Build the Store profile using the same local Sailfish SDK image.
+
+```sh
+OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
+```
+
+The candidate RPM, matching source archive and validator report are in
+`out/harbour/`. The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
+runs inside the container. A failing validation leaves the RPM and report available
+for diagnosis. The same dependency cache is reused across profiles. To use a
+cache from another checkout, set `OFFICEFISH_BUILD_CACHE` to its `.build` path.
+To publish the same validated RPM as a GitHub prerelease for device testing
+through Harpoon, run `OFFICEFISH_HARBOUR=1 bash scripts/prerelease-on-mac.sh --reuse-build`.
+The publisher verifies that the RPM and source archive match the recorded validation.
+
+The Store package keeps the existing package name, settings and native chooser.
+Its engine libraries are private, and the base Sailjail profile grants sharing.
+Test a clean install, an upgrade from `harbour-folio`, local document conversion,
+file picking, sharing, printing and photo insertion under Sailjail. Older
+`harbour-officefish` installations can migrate through the normal package first.
+Use the lowest Sailfish OS version and architecture confirmed by device tests
+when submitting to [Jolla Harbour](https://harbour.jolla.com/).
+
 ## Publish a prerelease
 
 Sign in to GitHub CLI as the repository owner. From the versioned source

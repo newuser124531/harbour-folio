@@ -216,6 +216,9 @@ ApplicationWindow {
             property string connectorPreset: "bentConnector3"
             property string signatureImage: ""
             property bool placingNote: false
+            property var pdfAreaStart: null
+            property var newPdfField: null
+            property var redactions: []
             property real noteX: 0
             property real noteY: 0
             property int selectionStep: 0
@@ -621,6 +624,8 @@ ApplicationWindow {
                 selectionStep = 0
                 openEditorAfterPoint = false
                 placingNote = false
+                redactions = []
+                pdfAreaStart = null
                 editing = false
             }
 
@@ -636,6 +641,9 @@ ApplicationWindow {
                 if (office.busy)
                     return
                 if (inkMode || placement) {
+                    if (placement === "pdfRedaction")
+                        redactions = []
+                    pdfAreaStart = null
                     inkMode = ""
                     placement = ""
                     signatureImage = ""
@@ -1102,7 +1110,9 @@ ApplicationWindow {
                         commitCell(function() { page.selectCell(column, row, false) })
                     return
                 }
-                if (placement === "connector") {
+                if (placement === "pdfRedaction" || placement === "pdfField") {
+                    markPdfArea(index, x, y)
+                } else if (placement === "connector") {
                     placeConnector(index, x, y)
                 } else if (placement === "pdfText") {
                     placement = ""
@@ -1379,6 +1389,9 @@ ApplicationWindow {
                 selectionStep = 0
                 openEditorAfterPoint = false
                 placingNote = false
+                redactions = []
+                pdfAreaStart = null
+                newPdfField = null
                 shareAfterSave = false
                 shareWhenActive = false
                 sharePath = ""
@@ -1735,6 +1748,21 @@ ApplicationWindow {
                                 onClicked: page.openWordTools(title, modelData)
                             }
                         }
+                        ToolRow {
+                            title: "Compare document text"
+                            visible: !page.doc.protectedFile && page.doc.formatId !== "pdf"
+                            onClicked: {
+                                page.hidePanel()
+                                pageStack.push(wordComparePage)
+                            }
+                        }
+                        ToolRow {
+                            title: "Spelling and language"
+                            onClicked: {
+                                page.hidePanel()
+                                pageStack.push(proofingPage)
+                            }
+                        }
                         Loader { width: parent.width; sourceComponent: clipboardTools }
                     }
                     VerticalScrollDecorator {}
@@ -1829,6 +1857,8 @@ ApplicationWindow {
             Component { id: commentsPage; PdfNotesPage { comments: true; openNote: page.openComment } }
             Component { id: notePage; PdfNotePage {} }
             Component { id: reviewChangesPage; ReviewChangesPage {} }
+            Component { id: proofingPage; ProofingPage {} }
+            Component { id: wordComparePage; WordComparePage {} }
             Component {
                 id: pdfAnnotationPage
                 PdfAnnotationsPage {
@@ -2785,6 +2815,7 @@ ApplicationWindow {
                 current: visible && page.status === PageStatus.Active
                 presenting: page.presenting
                 document: page.doc
+                redactions: page.redactions
                 sheet: page.sheet
                 slide: page.slide
                 formulaSelecting: formulaBar.formula
@@ -2908,7 +2939,10 @@ ApplicationWindow {
                 textContext: page.wordEditing ? (page.doc.inputContext || ({})) : ({})
                 onReplacementRequested: office.input("replaceWordInput", [context, start, end, text])
                 onCommitted: office.input("typeText", [text])
-                onPasteRequested: page.pasteDocumentText()
+                onPasteRequested: page.selectionAction("paste")
+                onCopyRequested: if (page.canCopySelection && (!cut || page.canDeleteSelection)) {
+                    page.selectionAction(cut ? "cut" : "copy")
+                }
                 onEditingKey: office.input("inputKey", [code, shift, control])
 
                 Label {
@@ -2955,14 +2989,33 @@ ApplicationWindow {
                     onClicked: office.cancelConversion()
                 }
 
+                Row {
+                    width: parent.width
+                    visible: page.placement === "pdfRedaction" || page.redactions.length > 0
+                    CompactButton {
+                        width: parent.width / 2
+                        text: "Undo mark"
+                        enabled: page.redactions.length > 0
+                        onClicked: page.redactions = page.redactions.slice(0, -1)
+                    }
+                    CompactButton {
+                        width: parent.width / 2
+                        text: "Export redacted copy"
+                        enabled: page.redactions.length > 0 && !office.busy
+                        onClicked: pageStack.push(pdfCopyPage, {mode: "redact", items: page.redactions})
+                    }
+                }
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * x
                     visible: (!page.opened && office.busy) || !!page.message || page.selectionStep > 0 || page.placingNote
+                             || page.placement === "pdfField" || page.placement === "pdfRedaction"
                     color: !office.busy && page.errorMessage ? Theme.errorColor : Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeSmall
                     text: !page.opened && office.busy ? qsTranslate("OfficeFish", "Opening…")
                           : page.placingNote ? "Tap the page to place the note"
+                          : (page.placement === "pdfRedaction" || page.placement === "pdfField")
+                            ? (page.pdfAreaStart ? "Tap the opposite corner" : "Tap the first corner")
                           : page.selectionStep === 1 ? "Long-press or tap the start of the selection"
                           : page.selectionStep === 2 ? "Tap the end of the selection" : page.message
                     textFormat: Text.PlainText
@@ -3266,6 +3319,38 @@ ApplicationWindow {
                     }
                 }
             }
+            function markPdfArea(index, x, y) {
+                if (!pdfAreaStart || pdfAreaStart[0] !== index) {
+                    pdfAreaStart = [index, x, y]
+                    return
+                }
+                if (Math.abs(pdfAreaStart[1] - x) < 3 || Math.abs(pdfAreaStart[2] - y) < 3) {
+                    message = "Choose an area at least 3 mm wide and high"
+                    return
+                }
+                var bounds = pdfAreaStart.concat([x, y])
+                pdfAreaStart = null
+                if (placement === "pdfRedaction") {
+                    redactions = redactions.concat([bounds])
+                    return
+                }
+                placement = ""
+                office.edit("pdfInsertField", bounds.concat(newPdfField))
+                newPdfField = null
+            }
+
+            Component { id: pdfCopyPage; PdfCopyPage {} }
+            Component {
+                id: pdfFieldDialog
+                PdfFieldDialog {
+                    onAccepted: {
+                        page.newPdfField = [fieldKind, fieldName, fieldRequired]
+                        page.pdfAreaStart = null
+                        page.selectingObjects = false
+                        page.placement = "pdfField"
+                    }
+                }
+            }
             Component { id: pdfInkColour; ColourPage {} }
             Component { id: pdfDrawingStyles; DrawingStylePage {} }
             Component { id: pdfInkWidth; MeasurementDialog {} }
@@ -3283,6 +3368,25 @@ ApplicationWindow {
                     return
                 }
                 inkMode = ""
+                if (name === "pages")
+                    redactions = []
+                if (name === "redact") {
+                    selectingObjects = false
+                    pdfAreaStart = null
+                    placement = "pdfRedaction"
+                    hidePanel()
+                    return
+                }
+                if (name === "merge") {
+                    hidePanel()
+                    pageStack.push(pdfCopyPage)
+                    return
+                }
+                if (name === "field") {
+                    hidePanel()
+                    pageStack.push(pdfFieldDialog)
+                    return
+                }
                 if (name === "text") {
                     selectingObjects = false
                     hidePanel()
@@ -3374,6 +3478,14 @@ ApplicationWindow {
                         ToolRow { title: "Draw a line"; onClicked: page.beginConnector() }
                         SectionTitle { text: "Edit" }
                         ToolRow { title: "Form fields"; onClicked: page.pdfAction("forms") }
+                        ToolRow { title: "Add a fillable field"; onClicked: page.pdfAction("field") }
+                        ToolRow { title: "Merge PDFs"; onClicked: page.pdfAction("merge") }
+                        ToolRow { title: "Extract PDF pages"; onClicked: {
+                            page.hidePanel()
+                            page.stopDocumentInput()
+                            pageStack.push(pdfCopyPage, {mode: "extract"})
+                        } }
+                        ToolRow { title: "Redact areas"; onClicked: page.pdfAction("redact") }
                         ToolRow { title: "Organise pages"; onClicked: page.pdfAction("pages") }
                         ToolRow {
                             title: "Format text box"

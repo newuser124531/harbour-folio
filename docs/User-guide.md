@@ -34,11 +34,18 @@ Swipe right from the left edge of a Tools submenu, or tap its back chevron,
 to return to Tools.
 
 Use **Tools → Find a command** to search by action or category. **Copy**,
-**Cut** and **Paste** are in Tools. Formatted selections and supported
-objects retain their format when pasted within the same editing session.
-Plain text uses the system clipboard. Tap the rubbish-bin button to delete
-selected text, a supported object, or the contents of selected spreadsheet
-cells.
+**Cut** and **Paste** are in Tools. Copy formatted text between compatible
+word documents or presentations, or copy a range between worksheets in
+different workbooks. In the destination, choose **Paste** for formatting
+and formulas, or **Paste text** for plain text. Copy drawings and pictures
+within the same editing session. Plain text uses the system clipboard.
+The rubbish-bin button deletes the current selection.
+
+In Word documents, open **Tools → Spelling and language** to download a
+dictionary, change the document's default proofing language or apply a
+language to selected text. Place the cursor in a flagged word to review
+suggestions. **Tools → Compare document text** shows paragraph additions
+and removals against an earlier file, including current unsaved text.
 
 **Save changes** is under Document options. **Done** also offers to save
 unsaved changes.
@@ -103,6 +110,19 @@ and tap **Edit** to open the editor at the current page.
   image or shape. Use **Edit PDF page**
   in **Document options** to convert an eligible page's existing content
   into editable objects.
+- In Edit mode, open **Tools → Merge PDFs**, then add files in the order
+  they should follow the current document. **Extract PDF pages** makes a
+  new PDF from the chosen range. Keep the originals for document-wide
+  information such as bookmarks and signatures.
+- **Add a fillable field** creates a named text field or checkbox. Choose
+  its type and whether it is required, then tap opposite corners on the
+  page. Save and reopen the PDF to fill it.
+- **Redact areas** marks rectangles using two corners on each page. Cover
+  all the sensitive areas, review the visible marks, then choose **Export
+  redacted copy**. Folio writes a new PDF from rendered pages with the
+  marked pixels replaced. The copy is image-only and has no original text
+  layer, annotations, interactive fields or attachments. The original stays
+  available.
 - Open **Comments** to list or place a comment or browse annotations.
   Tap a comment to edit it.
   Save and reopen to confirm edits and placement. Password-protected PDFs

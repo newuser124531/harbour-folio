@@ -1,6 +1,6 @@
 # Newuser Folio version history
 
-## 1.0.6 — Harbour release candidate
+## 1.0.6 — Stable
 
 - Launch Folio directly from the app grid and forward files to the running instance.
 - Show the Folio icon on the app cover and overlay the Open and Create actions on the document preview.

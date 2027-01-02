@@ -27,10 +27,12 @@ and in the app under **About → Licence and credits**.
 
 ## Device checklist
 
-Install `harbour-folio-1.0.6-1.aarch64.rpm` from Harpoon with **Include prereleases**
-enabled. Record the device model, Sailfish OS version, release tag and RPM SHA-256.
-Use copies of files you can safely edit. Open from the app grid and File Browser
-so the tests exercise the regular Sailjail launch paths.
+Install the stable `harbour-folio-1.0.6-1.aarch64.rpm` through Harpoon.
+Device testing confirmed that 1.0.6 opens without restarting the home screen
+and that the app cover works. Record the device model, Sailfish OS version,
+release tag and RPM SHA-256 for the full checklist. Use copies of files you
+can safely edit. Open from the app grid and File Browser so the tests
+exercise the regular Sailjail launch paths.
 
 | Check | Expected result |
 | --- | --- |
@@ -54,7 +56,7 @@ file for regressions. Log collection and the wider test matrix are in
 
 1. Review `out/harbour/harbour-validation.log`, including any warnings.
 2. Confirm the RPM and matching source archive checksums against
-   `out/harbour/harbour-validated.sha256` and the prerelease `SHA256SUMS`.
+   `out/harbour/harbour-validated.sha256` and the release's `SHA256SUMS`.
 3. Attach the tested RPM to the Harbour submission and use the versioned
    source link, listing text and screenshots in the [Store listing](Harbour-listing.md).
    Supply the confirmed device and Sailfish OS details with these QA notes.

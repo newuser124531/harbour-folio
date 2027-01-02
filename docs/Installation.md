@@ -14,19 +14,17 @@ previous app profile before first opening the update.
    See the [Harpoon installation guide](https://github.com/JuhaniLehtimaeki/Harpoon#installing).
 3. Open Harpoon, pull down its app list and choose **Add app**. Paste
    `https://github.com/newuser124531/harbour-folio`.
-4. Open the entry for this repository and tap **Install** or **Update**.
-   To test 1.0.6, enable **Include prereleases**, refresh the entry and
-   confirm that the offered version is `1.0.6-1`.
+4. Refresh the Folio entry and tap **Install** or **Update**. Harpoon lists
+   `1.0.6-1` with prereleases disabled.
 5. If Harpoon tracks the old OfficeFish repository address, use the Folio
    URL above. If the installed package is still `harbour-officefish`,
    follow the migration steps below first.
 
 ## Direct from GitHub
 
-1. Open [the latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest)
-   or the [1.0.6 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.6)
-   on your phone and download its ARM64 RPM. Releases before 0.2.22 use the
-   old package name. The [release history](https://github.com/newuser124531/harbour-folio/releases)
+1. Download the ARM64 RPM for the [latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest).
+   Releases before 0.2.22 use the old package name. The
+   [release history](https://github.com/newuser124531/harbour-folio/releases)
    lists earlier releases.
 2. If the release includes `SHA256SUMS`, compare the RPM's SHA-256 digest
    with its entry in that file. Use `sha256sum` on Sailfish OS or Linux, or
@@ -37,10 +35,9 @@ previous app profile before first opening the update.
 4. Open **Folio** from the app grid. Repeat with a newer RPM to update.
    You can turn off **Allow untrusted software** after manual installation.
 
-To install or upgrade to the candidate from a device terminal, run
+To install or upgrade to 1.0.6 from a device terminal, run
 `devel-su rpm -Uvh ~/Downloads/harbour-folio-1.0.6-1.aarch64.rpm`
-with the verified RPM. Follow the [Harbour device checklist](Harbour-QA.md#device-checklist)
-before submitting the candidate to the Store.
+with the verified RPM.
 
 ## Copy your previous Folio profile
 
@@ -64,8 +61,8 @@ If `rpm -q harbour-officefish` reports an installed version, close the app
 and install the ARM64 RPM from [v0.2.22](https://github.com/newuser124531/harbour-folio/releases/tag/v0.2.22).
 This transition RPM replaces `harbour-officefish` with `harbour-folio` in one
 upgrade. Check that `rpm -q harbour-folio` reports the new package, copy your
-previous profile as described above, then update to the candidate. If Sailfish asks for a
-default app for a file type, choose **Folio** again.
+previous profile as described above, then update to the latest stable release.
+If Sailfish asks for a default app for a file type, choose **Folio** again.
 
 See [Development](../DEVELOPMENT.md) for building from the matching source
 archive and installing over SSH.

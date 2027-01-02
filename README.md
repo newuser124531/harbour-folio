@@ -6,8 +6,8 @@ Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
 presentations, PDFs and source files from a single library.
 
-The [1.0.6 Harbour candidate](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.6)
-is for device testing through Harpoon.
+Folio 1.0.6 is available as a stable release through Harpoon and GitHub.
+[Download Folio 1.0.6](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.6)
 
 ## Features
 
@@ -31,11 +31,11 @@ Folio targets Sailfish OS 5.2 on ARM64. For an upgrade from 1.0.3 or earlier, se
 
 1. Download the Harpoon RPM for your device from [Harpoon releases](https://github.com/JuhaniLehtimaeki/Harpoon/releases), then open it in Sailfish OS to install Harpoon.
 2. Open Harpoon, pull down the app list, choose **Add app** and enter `https://github.com/newuser124531/harbour-folio`.
-3. Select Newuser Folio and choose **Install** or **Update**. For test builds, enable **Include prereleases** for the entry and refresh it.
+3. Refresh the Folio entry, then choose **Install** or **Update**.
 
 ### GitHub directly
 
-Open [GitHub Releases](https://github.com/newuser124531/harbour-folio/releases), choose the release or prerelease you want and download the `harbour-folio` RPM for your device. Verify it against the checksum supplied with that release and open it in Sailfish OS to install it.
+Download the `harbour-folio` ARM64 RPM, verify it against the release's `SHA256SUMS` file and open it in Sailfish OS to install it. [Latest stable release](https://github.com/newuser124531/harbour-folio/releases/latest)
 
 [Installation and updates](docs/Installation.md)
 

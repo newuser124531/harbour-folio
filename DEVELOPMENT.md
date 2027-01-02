@@ -44,10 +44,10 @@ OFFICEFISH_HARBOUR=1 bash scripts/build-on-mac.sh
 ```
 
 The [Jolla Harbour validator](https://github.com/sailfishos/sdk-harbour-rpmvalidator)
-runs inside the container. For 1.0.5, inspect these files in `out/harbour/`:
+runs inside the container. For 1.0.6, inspect these files in `out/harbour/`:
 
-- `harbour-folio-1.0.5-1.aarch64.rpm`
-- `Newuser-Folio-1.0.5-source.tar.gz`
+- `harbour-folio-1.0.6-1.aarch64.rpm`
+- `Newuser-Folio-1.0.6-source.tar.gz`
 - `harbour-validation.log`
 - `harbour-validated.sha256`
 
@@ -74,9 +74,8 @@ bash scripts/prerelease-on-mac.sh
 
 The script verifies the repository identity, checks the source diff before
 building, and checks that the packaged source matches the staged files. It
-advances the default branch and sets the
-version tag in one Git push. This preserves the gallery and other repository
-files outside the source package. It attaches the ARM64 RPM, matching source
+advances the default branch and sets the version tag in one Git push.
+It attaches the ARM64 RPM, matching source
 archive and `SHA256SUMS` to a GitHub prerelease, then verifies the release
 downloads. To retry an interrupted upload of an already verified local build,
 run the same command with `--reuse-build`.

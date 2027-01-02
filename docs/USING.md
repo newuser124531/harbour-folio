@@ -9,12 +9,13 @@ Open **Folio** and choose **Open file** or **Create document**. Use **Edit** to 
 Folio targets Sailfish OS 5.2 on ARM64. If you still have the original
 OfficeFish package, [migrate to Folio](Installation.md#migrate-from-officefish) first.
 
-Use **Include prereleases** in Harpoon for test builds. The installation guide also covers how to download and verify an RPM from GitHub. [Installation and updates](../docs/Installation.md)
+Use **Include prereleases** in Harpoon for test builds. The installation guide
+also covers how to download and verify an RPM from GitHub. [Installation and updates](Installation.md)
 
 ## User reference
 
-- [User guide](../docs/User-guide.md)
-- [Screenshots](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
-- [Language coverage](../docs/Languages.md)
-- [Compatibility](../docs/Compatibility.md)
-- [Privacy](../docs/Privacy.md)
+- [User guide](User-guide.md)
+- [Screenshots](../README.md#screenshots)
+- [Language coverage](Languages.md)
+- [Compatibility](Compatibility.md)
+- [Privacy](Privacy.md)

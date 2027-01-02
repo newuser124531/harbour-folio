@@ -4,10 +4,17 @@
 
 Newuser Folio, formerly OfficeFish, is a native, offline office suite for
 Sailfish OS. Create, read and edit local documents, spreadsheets,
-presentations, PDFs and source files from a single library.
+presentations, PDFs and source files. The launcher shows **Folio**.
 
-Folio 1.0.6 is available as a stable release through Harpoon and GitHub.
-[Download Folio 1.0.6](https://github.com/newuser124531/harbour-folio/releases/tag/v1.0.6)
+## Screenshots
+
+<p>
+  <a href="screenshots/folio/01-document.png"><img src="screenshots/folio/01-document.png" width="190" alt="Editing a formatted document in Folio"></a>
+  <a href="screenshots/folio/02-spreadsheet.png"><img src="screenshots/folio/02-spreadsheet.png" width="190" alt="Working with a spreadsheet and chart in Folio"></a>
+  <a href="screenshots/folio/03-pdf.png"><img src="screenshots/folio/03-pdf.png" width="190" alt="Reading a PDF with highlights and notes in Folio"></a>
+</p>
+
+[Screenshot files and sample documents](screenshots/folio/README.md)
 
 ## Features
 
@@ -46,8 +53,6 @@ or a recent file. Find **Example documents** in the library’s pull-down menu.
 Tap **Edit** to make changes and **Done** to return to reading. The
 [user guide](docs/User-guide.md) covers the editor, file options and common workflows.
 
-[Screenshots](screenshots/folio/README.md)
-
 ## Development and maintenance
 
 I want to be transparent about my work on this app:
@@ -84,7 +89,7 @@ The app icon adapts Jolla’s Sailfish icon template under Creative Commons Attr
 | --- | --- |
 | [Installation and updates](docs/Installation.md) | [Build and release](DEVELOPMENT.md) |
 | [User guide](docs/User-guide.md) | [Architecture](docs/Architecture.md) |
-| [Screenshots](screenshots/folio/README.md) | [Maintenance](DEVELOPMENT.md#maintenance) |
+| [Screenshots](#screenshots) | [Maintenance](DEVELOPMENT.md#maintenance) |
 | [Language coverage](docs/Languages.md) | [Dependencies](UPSTREAM.md) |
 | [Compatibility](docs/Compatibility.md) | [Contributing](CONTRIBUTING.md) |
 | [Privacy](docs/Privacy.md) | [Security](SECURITY.md) |

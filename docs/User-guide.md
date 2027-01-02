@@ -1,8 +1,8 @@
 # Newuser Folio user guide
 
-The [screenshot gallery](https://github.com/newuser124531/harbour-folio/tree/main/screenshots)
-shows the library, document and workbook editors, source editor and PDF
-tools. The images show earlier versions of the interface.
+The [screenshots](../README.md#screenshots) show the document and workbook
+editors and the PDF reader. The same [sample documents](../screenshots/folio/README.md)
+are available to download.
 
 ## Open and create
 

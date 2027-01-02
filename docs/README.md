@@ -16,6 +16,6 @@
 | [`qml`](../qml) | Sailfish interface |
 | [`packaging`](../packaging) | RPM packaging |
 | [`tests`](../tests) | Tests |
-| [`screenshots`](../screenshots) | Screenshot captures |
+| [`screenshots/folio/`](../screenshots/folio) | Images for the [README](../README.md#screenshots) and Jolla Store listing |
 
 [Changelog](../CHANGELOG.md) · [Third-party notices](../UPSTREAM.md)
